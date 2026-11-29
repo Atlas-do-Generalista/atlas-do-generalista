@@ -168,7 +168,7 @@ export const MENTAL_STATUS_FIELDS: ClinicalQuestion[] = [
       { value: 'irritavel', label: 'Irritável' },
       { value: 'euforico', label: 'Eufórico / exaltado' },
       { value: 'disforico', label: 'Disfórico' },
-      { value: 'labial', label: 'Lábil' },
+      { value: 'labil', label: 'Lábil' },
     ],
   },
   {
@@ -187,7 +187,7 @@ export const MENTAL_STATUS_FIELDS: ClinicalQuestion[] = [
     id: 'psicomotricidade',
     text: 'Psicomotricidade',
     options: [
-      { value: 'normoativa', label: 'Sem alterações observáveis' },
+      { value: 'normoatividade', label: 'Sem alterações observáveis' },
       { value: 'agitacao', label: 'Agitação psicomotora' },
       { value: 'retardo', label: 'Retardo psicomotor' },
       { value: 'acatisia', label: 'Acatisia' },
@@ -406,5 +406,5 @@ export function composeMentalStateSummary(
   if (lines.length === 0 && notes.length === 0) {
     return `${intro} Exame do estado mental não realizado ou não registrado.`;
   }
-  return [intro, 'Exame do estado mental:', ...lines, ...notes].join('\\n');
+  return [intro, 'Exame do estado mental:', ...lines, ...notes].join('\n');
 }
