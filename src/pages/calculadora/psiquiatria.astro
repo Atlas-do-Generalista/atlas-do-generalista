@@ -27,6 +27,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <div class="eyebrow">MOTOR DE DECISÃO CLÍNICA · SAÚDE MENTAL</div>
       <h1>Avaliação Psiquiátrica</h1>
       <p>Registre o exame do estado mental, acompanhe sintomas ao longo do tempo e gere uma síntese pronta para o prontuário.</p>
+      <p class="scope-note">Instrumentos PHQ-9 e EGPA apresentados nesta página são versões para adultos. Não aplique automaticamente em crianças e adolescentes.</p>
     </header>
 
     <section class="card patient-card">
@@ -120,6 +121,17 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <span class="instrument-tag">9 itens · 0 a 27 pontos</span>
         </div>
 
+        <label class="field full-field" for="depression-diagnosis">
+          <span>Condição em acompanhamento</span>
+          <select id="depression-diagnosis">
+            <option value="">Não especificada</option>
+            <option value="Transtorno depressivo maior / episódio depressivo">Transtorno depressivo maior / episódio depressivo</option>
+            <option value="Transtorno depressivo persistente">Transtorno depressivo persistente</option>
+            <option value="Sintomas depressivos em investigação">Sintomas depressivos em investigação</option>
+            <option value="Outro transtorno do humor">Outro transtorno do humor</option>
+          </select>
+          <small>O PHQ-9 monitora sintomas e não confirma o diagnóstico.</small>
+        </label>
         <div class="question-list">
           {
             PHQ9_ITEMS.map((question, index) => (
@@ -199,6 +211,19 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <span class="instrument-tag">5 itens · 0 a 20 pontos</span>
         </div>
 
+        <label class="field full-field" for="anxiety-diagnosis">
+          <span>Condição em acompanhamento</span>
+          <select id="anxiety-diagnosis">
+            <option value="">Não especificada</option>
+            <option value="Transtorno de ansiedade generalizada">Transtorno de ansiedade generalizada</option>
+            <option value="Transtorno do pânico">Transtorno do pânico</option>
+            <option value="Transtorno de ansiedade social">Transtorno de ansiedade social</option>
+            <option value="Fobia específica">Fobia específica</option>
+            <option value="Agorafobia">Agorafobia</option>
+            <option value="Sintomas ansiosos em investigação">Sintomas ansiosos em investigação</option>
+          </select>
+          <small>A EGPA acompanha gravidade e prejuízo da ansiedade; não define o subtipo diagnóstico.</small>
+        </label>
         <div class="question-list">
           {
             EGPA_ITEMS.map((question, index) => (
@@ -383,8 +408,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     createdAt: string;
     patient: { code: string; sex: string; age: number | null };
     mentalState?: { findings: Record<string, string>; observations: string; summary: string };
-    phq9?: { responses: Array<number | null>; score: ScoreRecord; functionalImpact: string; treatment: string; adherence: string; effects: string; maniaHistory: string };
-    egpa?: { responses: Array<number | null>; score: ScoreRecord; treatment: string; adherence: string; effects: string };
+    phq9?: { diagnosis: string; responses: Array<number | null>; score: ScoreRecord; functionalImpact: string; treatment: string; adherence: string; effects: string; maniaHistory: string };
+    egpa?: { diagnosis: string; responses: Array<number | null>; score: ScoreRecord; treatment: string; adherence: string; effects: string };
     safety: Record<string, string>;
   };
 
@@ -628,6 +653,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const phq = scorePhq9(phqAnswers);
     if (phq.answered > 0) {
       lines.push('**Depressão · PHQ-9**');
+      const diagnosis = ($('#depression-diagnosis') as HTMLSelectElement).value;
+      if (diagnosis) lines.push('Condição em acompanhamento: ' + diagnosis + '.');
       lines.push(phq.complete
         ? 'Pontuação: ' + phq.score + '/27 (' + phq.severity + '). ' + (phq.positiveScreen ? 'Rastreamento positivo pelo ponto de corte do MS (≥9).' : 'Abaixo do ponto de corte do MS (≥9).')
         : 'Questionário incompleto: ' + phq.answered + '/9 itens respondidos.');
@@ -649,6 +676,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const egpa = scoreEgpa(egpaAnswers);
     if (egpa.answered > 0) {
       lines.push('**Ansiedade · EGPA**');
+      const diagnosis = ($('#anxiety-diagnosis') as HTMLSelectElement).value;
+      if (diagnosis) lines.push('Condição em acompanhamento: ' + diagnosis + '.');
       lines.push(egpa.complete
         ? 'Pontuação: ' + egpa.score + '/20. Interpretar a evolução dos itens e do total em conjunto com a avaliação clínica; não há faixas oficiais de gravidade para a soma.'
         : 'Escala incompleta: ' + egpa.answered + '/5 itens respondidos.');
@@ -725,6 +754,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       patient: currentPatient,
       mentalState,
       phq9: hasPhq ? {
+        diagnosis: ($('#depression-diagnosis') as HTMLSelectElement).value,
         responses: phqAnswers,
         score: phqScore,
         functionalImpact: ($('#phq-function') as HTMLSelectElement).value,
@@ -734,6 +764,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         maniaHistory: ($('#depression-mania') as HTMLSelectElement).value,
       } : undefined,
       egpa: hasEgpa ? {
+        diagnosis: ($('#anxiety-diagnosis') as HTMLSelectElement).value,
         responses: egpaAnswers,
         score: egpaScore,
         treatment: ($('#anxiety-treatment') as HTMLTextAreaElement).value.trim(),
@@ -905,6 +936,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .eyebrow { color:var(--sl-color-accent-high); font-size:.72rem; font-weight:800; letter-spacing:.08em; margin-bottom:7px; }
   .page-header h1 { font-size:clamp(1.9rem,4vw,2.6rem); margin:0 0 8px; color:var(--sl-color-white); }
   .page-header p { color:var(--sl-color-gray-2); font-size:.95rem; line-height:1.55; margin:0; }
+  .page-header .scope-note { margin-top:9px; color:var(--sl-color-gray-4); font-size:.75rem; }
   .card { background:var(--sl-color-bg-nav); border:1px solid var(--sl-color-gray-5); border-radius:14px; padding:20px; margin-bottom:18px; }
   .section-heading { display:flex; align-items:flex-start; gap:12px; margin-bottom:18px; }
   .step-number { display:grid; place-items:center; flex:0 0 30px; width:30px; height:30px; border-radius:50%; background:var(--sl-color-accent-high); color:white; font-weight:800; font-size:.76rem; }
