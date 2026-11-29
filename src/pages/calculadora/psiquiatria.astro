@@ -61,6 +61,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <input id="patient-dob" type="date" />
         </label>
         <label class="field">
+          <span>Data da avaliação</span>
+          <input id="visit-date" type="date" />
+        </label>
+        <label class="field">
           <span>Ocupação / trabalho</span>
           <input id="patient-occupation" type="text" maxlength="120" placeholder="Ocupação atual" />
         </label>
@@ -546,9 +550,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   function isPatientIdentity(value: unknown): value is PatientIdentity {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
     const candidate = value as Record<string, unknown>;
-    return typeof candidate.code === 'string' &&
+    const requiredFieldsValid = typeof candidate.code === 'string' &&
       typeof candidate.sex === 'string' &&
       (candidate.age === null || (typeof candidate.age === 'number' && Number.isFinite(candidate.age)));
+    const optionalTextFields = ['dateOfBirth', 'occupation', 'religion', 'maritalStatus', 'parity', 'companion'];
+    return requiredFieldsValid && optionalTextFields.every((key) =>
+      candidate[key] === undefined || typeof candidate[key] === 'string',
+    );
   }
 
   function isPsychiatryRecord(value: unknown): value is PsychiatryRecord {
@@ -833,8 +841,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     if (p.companion) identity.push('acompanhante: ' + p.companion);
     if (identity.length) lines.push('ID: ' + identity.join('; ') + '.');
 
-    const append = (label: string, value: string) => {
-      const clean = value.trim();
+    const append = (label: string, value?: string) => {
+      const clean = (value || '').trim();
       if (clean) lines.push(label + ': ' + clean.replace(/[.\s]+$/, '') + '.');
     };
 
