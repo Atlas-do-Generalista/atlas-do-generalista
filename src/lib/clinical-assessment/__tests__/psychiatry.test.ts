@@ -12,6 +12,13 @@ describe('Avaliação psiquiátrica estruturada', () => {
     expect(result.score).toBeUndefined();
   });
 
+  it('sinaliza o item 9 positivo mesmo quando os demais itens estão incompletos', () => {
+    const result = scorePhq9([null, null, null, null, null, null, null, null, 1]);
+    expect(result.complete).toBe(false);
+    expect(result.score).toBeUndefined();
+    expect(result.suicideItemPositive).toBe(true);
+  });
+
   it('calcula PHQ-9 e sinaliza rastreio positivo conforme Linha de Cuidado do MS', () => {
     const result = scorePhq9([1, 1, 1, 1, 1, 1, 1, 1, 1]);
     expect(result.complete).toBe(true);
