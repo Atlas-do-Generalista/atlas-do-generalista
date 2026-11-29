@@ -400,15 +400,56 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   })[char] || char);
 
+  function isPatientIdentity(value: unknown): value is { code: string; sex: string; age: number | null } {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const candidate = value as Record<string, unknown>;
+    return typeof candidate.code === 'string' &&
+      typeof candidate.sex === 'string' &&
+      (candidate.age === null || (typeof candidate.age === 'number' && Number.isFinite(candidate.age)));
+  }
+
+  function isPsychiatryRecord(value: unknown): value is PsychiatryRecord {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const candidate = value as Record<string, unknown>;
+    if (
+      typeof candidate.id !== 'string' ||
+      typeof candidate.date !== 'string' ||
+      typeof candidate.createdAt !== 'string' ||
+      !isPatientIdentity(candidate.patient) ||
+      !candidate.safety ||
+      typeof candidate.safety !== 'object' ||
+      Array.isArray(candidate.safety)
+    ) return false;
+
+    const validScale = (scale: unknown, max: number, total: number) => {
+      if (scale === undefined) return true;
+      if (!scale || typeof scale !== 'object' || Array.isArray(scale)) return false;
+      const item = scale as Record<string, unknown>;
+      const score = item.score;
+      if (!Array.isArray(item.responses) || item.responses.length !== total) return false;
+      if (!score || typeof score !== 'object' || Array.isArray(score)) return false;
+      const scoreData = score as Record<string, unknown>;
+      if (typeof scoreData.complete !== 'boolean' || typeof scoreData.answered !== 'number') return false;
+      return item.responses.every((answer) =>
+        answer === null || (typeof answer === 'number' && Number.isInteger(answer) && answer >= 0 && answer <= max),
+      );
+    };
+
+    return validScale(candidate.phq9, 3, 9) && validScale(candidate.egpa, 4, 5);
+  }
+
   const defaultPatient = { code: '', sex: '', age: null as number | null };
   const storedState = getPatientSession();
   const storedPsychiatry = storedState.specificAssessments?.psychiatry as Partial<PsychiatrySession> | undefined;
-  let patient = storedPsychiatry?.patient || {
+  const savedPatient = storedPsychiatry?.patient;
+  let patient = isPatientIdentity(savedPatient) ? savedPatient : {
     code: '',
     sex: String(storedState.general?.sexo || ''),
     age: storedState.general?.idade == null ? null : Number(storedState.general.idade),
   };
-  let records: PsychiatryRecord[] = Array.isArray(storedPsychiatry?.records) ? [...storedPsychiatry.records] : [];
+  let records: PsychiatryRecord[] = Array.isArray(storedPsychiatry?.records)
+    ? storedPsychiatry.records.filter(isPsychiatryRecord)
+    : [];
   let latestNote = '';
 
   const codeInput = $('#patient-code') as HTMLInputElement;
@@ -799,12 +840,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     reader.onload = () => {
       try {
         const imported = JSON.parse(String(reader.result || '')) as Partial<PsychiatrySession> & { format?: string };
-        if (imported.format !== 'atlas-generalista-psychiatry-followup' || imported.schemaVersion !== 1 || !Array.isArray(imported.records)) {
+        if (
+          imported.format !== 'atlas-generalista-psychiatry-followup' ||
+          imported.schemaVersion !== 1 ||
+          !Array.isArray(imported.records) ||
+          !isPatientIdentity(imported.patient) ||
+          !imported.records.every(isPsychiatryRecord)
+        ) {
           throw new Error('Formato incompatível.');
         }
         if (records.length > 0 && !confirm('Substituir o histórico atual pelo arquivo importado?')) return;
-        records = imported.records as PsychiatryRecord[];
-        patient = imported.patient || defaultPatient;
+        records = imported.records;
+        patient = imported.patient;
         codeInput.value = patient.code || '';
         sexInput.value = patient.sex || '';
         ageInput.value = patient.age == null ? '' : String(patient.age);
