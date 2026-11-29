@@ -393,28 +393,47 @@ export function composeMentalStateSummary(
   const demographicParts: string[] = [];
   const normalizedSex = String(sex ?? '').toLowerCase();
   if (normalizedSex === 'feminino' || normalizedSex === 'masculino') {
-    demographicParts.push(`sexo ${normalizedSex}`);
+    demographicParts.push('sexo ' + normalizedSex);
   } else if (normalizedSex === 'outro') {
     demographicParts.push('sexo registrado como outro/não aplicável');
   }
-  if (age !== undefined && String(age).trim() !== '') demographicParts.push(`${age} anos`);
+  if (age !== undefined && String(age).trim() !== '') demographicParts.push(String(age) + ' anos');
 
-  const lines = MENTAL_STATUS_FIELDS
+  const clauses = MENTAL_STATUS_FIELDS
     .map((field) => {
       const value = findings[field.id];
       if (!value) return '';
       const option = field.options.find((item) => item.value === value);
-      return option ? `- **${field.text}:** ${option.label}.` : '';
+      if (!option) return '';
+      const label = option.label.charAt(0).toLowerCase() + option.label.slice(1);
+      const descriptions: Record<string, string> = {
+        apresentacao: 'apresentação geral ' + label,
+        atitude: 'atitude na entrevista ' + label,
+        contato: 'contato ' + label,
+        consciencia: 'nível de consciência descrito como ' + label,
+        atencao: 'atenção ' + label,
+        orientacao: 'orientação ' + label,
+        memoria: 'memória ' + label,
+        sensopercepcao: 'sensopercepção ' + label,
+        linguagem: 'linguagem e fala ' + label,
+        pensamento_curso: 'curso do pensamento ' + label,
+        pensamento_forma: 'forma do pensamento ' + label,
+        pensamento_conteudo: 'conteúdo do pensamento: ' + label,
+        humor: 'humor ' + label,
+        afeto: 'afeto ' + label,
+        psicomotricidade: 'psicomotricidade ' + label,
+        volicao: 'volição e pragmatismo ' + label,
+        juizo_critica: 'juízo crítico e insight ' + label,
+      };
+      return descriptions[field.id] || field.text.toLowerCase() + ': ' + label;
     })
     .filter(Boolean);
 
-  const intro = demographicParts.length
-    ? `Paciente (${demographicParts.join(', ')}).`
-    : 'Paciente sem dados demográficos informados.';
-
-  const notes = observations?.trim() ? [`- **Observações:** ${observations.trim()}`] : [];
-  if (lines.length === 0 && notes.length === 0) {
-    return `${intro} Exame do estado mental não realizado ou não registrado.`;
+  const intro = demographicParts.length ? 'Paciente (' + demographicParts.join(', ') + '). ' : '';
+  const observationsText = observations?.trim() ? 'Observações adicionais: ' + observations.trim() : '';
+  const narrative = [...clauses, observationsText].filter(Boolean).join('; ');
+  if (!narrative) {
+    return intro + 'Exame psíquico não realizado ou não registrado.';
   }
-  return [intro, 'Exame do estado mental:', ...lines, ...notes].join('\n');
+  return intro + 'Exame psíquico: ' + narrative + '.';
 }
