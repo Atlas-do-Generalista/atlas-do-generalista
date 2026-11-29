@@ -394,6 +394,8 @@ export function composeMentalStateSummary(
   const normalizedSex = String(sex ?? '').toLowerCase();
   if (normalizedSex === 'feminino' || normalizedSex === 'masculino') {
     demographicParts.push(`sexo ${normalizedSex}`);
+  } else if (normalizedSex === 'outro') {
+    demographicParts.push('sexo registrado como outro/não aplicável');
   }
   if (age !== undefined && String(age).trim() !== '') demographicParts.push(`${age} anos`);
 
