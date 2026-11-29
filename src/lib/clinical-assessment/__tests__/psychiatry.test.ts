@@ -57,4 +57,15 @@ describe('Avaliação psiquiátrica estruturada', () => {
     const result = composeMentalStateSummary({});
     expect(result).toContain('não realizado ou não registrado');
   });
+
+  it('preserva o sexo registrado como outro/não aplicável na síntese', () => {
+    const result = composeMentalStateSummary({ humor: 'eutimico' }, 'outro');
+    expect(result).toContain('sexo registrado como outro/não aplicável');
+  });
+
+  it('não calcula EGPA incompleta', () => {
+    const result = scoreEgpa([1, 2, null, 0, 1]);
+    expect(result.complete).toBe(false);
+    expect(result.score).toBeUndefined();
+  });
 });
