@@ -342,6 +342,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         </div>
       </div>
       <p class="field-help warning-text">O arquivo exportado contém dados de saúde em texto aberto. Proteja o arquivo, evite identificadores diretos e use os meios institucionais autorizados para armazená-lo.</p>
+      <div id="history-trends" class="history-trends"></div>
       <div id="history-table" class="history-table">
         <p class="empty-state">Nenhuma avaliação registrada nesta sessão.</p>
       </div>
@@ -706,10 +707,35 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const container = $('#history-table') as HTMLDivElement;
     const heading = $('#history-patient-label') as HTMLElement;
     heading.textContent = patient.code ? 'Paciente: ' + patient.code + ' · ' + records.length + ' avaliação(ões)' : 'Nenhum paciente selecionado.';
+    const trendsContainer = $('#history-trends') as HTMLDivElement;
     if (records.length === 0) {
+      trendsContainer.innerHTML = '';
       container.innerHTML = '<p class="empty-state">Nenhuma avaliação registrada nesta sessão.</p>';
       return;
     }
+
+    const chronological = [...records].sort((a, b) => a.date.localeCompare(b.date));
+    const makeTrend = (label: string, maximum: number, values: Array<{ date: string; score: number }>) => {
+      if (values.length === 0) return '';
+      const recent = values.slice(-8);
+      const bars = recent.map((item) => {
+        const width = Math.max(0, Math.min(100, (item.score / maximum) * 100));
+        return '<div class="trend-row"><small>' + escapeHtml(item.date) + '</small><div class="trend-track"><span style="width:' + width + '%"></span></div><strong>' + item.score + '/' + maximum + '</strong></div>';
+      }).join('');
+      return '<section class="trend-card"><h4>' + label + '</h4>' + bars + '</section>';
+    };
+    const phqValues = chronological
+      .filter((record) => record.phq9?.score.complete && typeof record.phq9.score.score === 'number')
+      .map((record) => ({ date: record.date, score: record.phq9!.score.score! }));
+    const egpaValues = chronological
+      .filter((record) => record.egpa?.score.complete && typeof record.egpa.score.score === 'number')
+      .map((record) => ({ date: record.date, score: record.egpa!.score.score! }));
+    trendsContainer.innerHTML =
+      '<div class="trend-grid">' +
+      makeTrend('PHQ-9 · sintomas depressivos', 27, phqValues) +
+      makeTrend('EGPA · sintomas ansiosos', 20, egpaValues) +
+      '</div>';
+
     const rows = [...records].sort((a, b) => b.date.localeCompare(a.date)).map((record) => {
       const phq = record.phq9 ? (record.phq9.score.complete ? String(record.phq9.score.score) + '/27' : 'Incompleto') : '—';
       const egpa = record.egpa ? (record.egpa.score.complete ? String(record.egpa.score.score) + '/20' : 'Incompleta') : '—';
@@ -887,6 +913,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .action-feedback.error { color:#f87171; }
   .note-output { min-height:110px; }
   .history-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-top:28px; padding-top:17px; border-top:1px solid var(--sl-color-gray-6); }
+  .history-trends { margin-top:16px; }
+  .trend-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .trend-card { min-width:0; padding:12px; border:1px solid var(--sl-color-gray-6); border-radius:9px; background:var(--sl-color-bg); }
+  .trend-card h4 { margin:0 0 10px; color:var(--sl-color-white); font-size:.82rem; }
+  .trend-row { display:grid; grid-template-columns:76px minmax(40px,1fr) 48px; align-items:center; gap:8px; margin:7px 0; }
+  .trend-row small { color:var(--sl-color-gray-4); font-size:.68rem; }
+  .trend-track { height:8px; border-radius:99px; overflow:hidden; background:var(--sl-color-gray-6); }
+  .trend-track span { display:block; height:100%; border-radius:99px; background:var(--sl-color-accent); }
+  .trend-row strong { color:var(--sl-color-gray-2); font-size:.7rem; text-align:right; }
   .history-table { overflow-x:auto; margin-top:12px; }
   .history-table table { width:100%; border-collapse:collapse; font-size:.78rem; }
   .history-table th,.history-table td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--sl-color-gray-6); white-space:nowrap; }
@@ -906,5 +941,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     .score-panel { align-items:flex-start; flex-direction:column; }
     .action-row > button { width:100%; }
     .history-heading { align-items:flex-start; }
+    .trend-grid { grid-template-columns:1fr; }
+    .trend-row { grid-template-columns:70px minmax(35px,1fr) 44px; }
   }
 </style>
