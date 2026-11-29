@@ -49,7 +49,7 @@ describe('Avaliação psiquiátrica estruturada', () => {
       42,
     );
     expect(result).toContain('sexo feminino');
-    expect(result).toContain('**Humor:** Deprimido.');
+    expect(result).toContain('humor deprimido');
     expect(result).not.toContain('Orientação:');
   });
 
@@ -81,7 +81,7 @@ describe('Avaliação psiquiátrica estruturada', () => {
     expect(result).toContain('contato superficial');
     expect(result).toContain('humor deprimido');
     expect(result).not.toContain('não avaliado');
-    expect(result).not.toContain('\\n- ');
+    expect(result).not.toContain('\n- ');
   });
 
   it('mantém os dados de identificação antes do texto corrido quando fornecidos', () => {
