@@ -318,12 +318,20 @@ export function scorePhq9(responses: Array<number | string | null | undefined>):
     (value): value is number => value !== null && Number.isInteger(value) && value >= 0 && value <= 3,
   );
   const complete = validValues.length === PHQ9_ITEMS.length;
+  const suicideItemValue = values[8];
+  const suicideItemPositive =
+    suicideItemValue !== null &&
+    Number.isInteger(suicideItemValue) &&
+    suicideItemValue >= 1 &&
+    suicideItemValue <= 3;
+
   if (!complete) {
     return {
       answered: validValues.length,
       totalItems: PHQ9_ITEMS.length,
       complete: false,
       maximum: 27,
+      suicideItemPositive,
     };
   }
 
@@ -343,7 +351,7 @@ export function scorePhq9(responses: Array<number | string | null | undefined>):
     maximum: 27,
     severity,
     positiveScreen: score >= 9,
-    suicideItemPositive: values[8] !== null && values[8]! > 0,
+    suicideItemPositive,
   };
 }
 
