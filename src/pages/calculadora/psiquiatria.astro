@@ -1,0 +1,1040 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import {
+  EGPA_ITEMS,
+  MENTAL_STATUS_FIELDS,
+  PHQ9_ITEMS,
+  PHQ9_RESPONSE_OPTIONS,
+} from '../../lib/clinical-assessment/psychiatry';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Avaliação Psiquiátrica',
+    description: 'Exame do estado mental e acompanhamento longitudinal de sintomas depressivos e ansiosos.',
+    tableOfContents: false,
+  }}
+>
+  <main class="psychiatry-page">
+    <div class="topbar">
+      <a class="back-link" href={base + '/calculadora/'}>← Voltar ao Motor de Decisão Clínica</a>
+      <span class="privacy-note"><span class="privacy-dot"></span> Processamento local · sem envio de dados clínicos</span>
+    </div>
+
+    <header class="page-header">
+      <div class="eyebrow">MOTOR DE DECISÃO CLÍNICA · SAÚDE MENTAL</div>
+      <h1>Avaliação Psiquiátrica</h1>
+      <p>Registre o exame do estado mental, acompanhe sintomas ao longo do tempo e gere uma síntese pronta para o prontuário.</p>
+      <p class="scope-note">Instrumentos PHQ-9 e EGPA apresentados nesta página são versões para adultos. Não aplique automaticamente em crianças e adolescentes.</p>
+    </header>
+
+    <section class="card patient-card">
+      <div class="section-heading">
+        <span class="step-number">01</span>
+        <div>
+          <h2>Identificação da avaliação</h2>
+          <p>Use um código ou iniciais. Evite inserir CPF, CNS ou nome completo.</p>
+        </div>
+      </div>
+      <div class="patient-grid">
+        <label class="field">
+          <span>Código / iniciais do paciente <b>*</b></span>
+          <input id="patient-code" type="text" maxlength="50" placeholder="Ex.: P-024 ou M.A.S." autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Sexo registrado</span>
+          <select id="patient-sex">
+            <option value="">Não informado</option>
+            <option value="feminino">Feminino</option>
+            <option value="masculino">Masculino</option>
+            <option value="outro">Outro / não aplicável</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Idade (anos)</span>
+          <input id="patient-age" type="number" min="0" max="120" inputmode="numeric" placeholder="Não informada" />
+        </label>
+        <label class="field">
+          <span>Data da avaliação</span>
+          <input id="visit-date" type="date" />
+        </label>
+      </div>
+      <p class="field-help">O sexo é um dado de identificação clínica. Ele não determina identidade de gênero, comportamento ou diagnóstico psiquiátrico.</p>
+    </section>
+
+    <section class="card mental-card">
+      <div class="section-heading">
+        <span class="step-number">02</span>
+        <div>
+          <h2>Exame do estado mental</h2>
+          <p>Selecione apenas o que foi efetivamente avaliado. Campos vazios serão registrados como não avaliados.</p>
+        </div>
+      </div>
+      <div class="mse-grid">
+        {
+          MENTAL_STATUS_FIELDS.map((field) => (
+            <label class="field" for={'mse-' + field.id}>
+              <span>{field.text}</span>
+              <select id={'mse-' + field.id} data-mental-field={field.id}>
+                <option value="">Não avaliado</option>
+                {field.options.map((option) => (
+                  <option value={option.value}>{option.label}</option>
+                ))}
+              </select>
+            </label>
+          ))
+        }
+      </div>
+      <label class="field full-field" for="mse-observations">
+        <span>Observações adicionais</span>
+        <textarea id="mse-observations" rows="3" placeholder="Descreva achados específicos, contexto da entrevista ou limitações da avaliação."></textarea>
+      </label>
+      <div class="inline-actions">
+        <button type="button" class="btn-secondary" id="btn-preview-mse">Pré-visualizar exame psíquico</button>
+        <span class="field-help">A prévia não presume normalidade nos campos não preenchidos.</span>
+      </div>
+      <div id="mse-preview" class="preview-box" aria-live="polite">A prévia do exame será exibida aqui.</div>
+    </section>
+
+    <section class="card followup-card">
+      <div class="section-heading">
+        <span class="step-number">03</span>
+        <div>
+          <h2>Acompanhamento longitudinal</h2>
+          <p>Abra o formulário correspondente ao quadro acompanhado. Os instrumentos devem ser reaplicados de forma consistente nas consultas seguintes.</p>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Formulários de acompanhamento">
+        <button type="button" class="tab-button active" role="tab" aria-selected="true" data-tab="depression">Depressão · PHQ-9</button>
+        <button type="button" class="tab-button" role="tab" aria-selected="false" data-tab="anxiety">Ansiedade · EGPA</button>
+      </div>
+
+      <section class="tab-panel active" role="tabpanel" data-panel="depression">
+        <div class="instrument-heading">
+          <div>
+            <h3>PHQ-9 · Sintomas depressivos</h3>
+            <p>Considere as duas últimas semanas. Marque uma resposta por item.</p>
+          </div>
+          <span class="instrument-tag">9 itens · 0 a 27 pontos</span>
+        </div>
+
+        <label class="field full-field" for="depression-diagnosis">
+          <span>Condição em acompanhamento</span>
+          <select id="depression-diagnosis">
+            <option value="">Não especificada</option>
+            <option value="Transtorno depressivo maior / episódio depressivo">Transtorno depressivo maior / episódio depressivo</option>
+            <option value="Transtorno depressivo persistente">Transtorno depressivo persistente</option>
+            <option value="Sintomas depressivos em investigação">Sintomas depressivos em investigação</option>
+            <option value="Outro transtorno do humor">Outro transtorno do humor</option>
+          </select>
+          <small>O PHQ-9 monitora sintomas e não confirma o diagnóstico.</small>
+        </label>
+        <div class="question-list">
+          {
+            PHQ9_ITEMS.map((question, index) => (
+              <div class="scale-question">
+                <label for={'phq-' + index}>{(index + 1) + '. ' + question.text}</label>
+                <select id={'phq-' + index} data-phq-item={index}>
+                  <option value="">Selecione uma resposta</option>
+                  {PHQ9_RESPONSE_OPTIONS.map((option) => (
+                    <option value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="score-panel" id="phq-score-panel" aria-live="polite">
+          <div><span class="score-label">PHQ-9</span><strong id="phq-score">Incompleto</strong></div>
+          <p id="phq-interpretation">Responda aos nove itens para calcular a pontuação.</p>
+        </div>
+
+        <div id="phq-suicide-alert" class="safety-alert" hidden role="alert">
+          <strong>Resposta positiva ao item 9.</strong>
+          <p>Investigue diretamente ideação de morte/suicídio, intenção, plano, acesso a meios, tentativas prévias e fatores de proteção. O PHQ-9 não classifica o risco de suicídio e esta resposta não deve ser usada isoladamente para definir conduta.</p>
+        </div>
+
+        <label class="field full-field" for="phq-function">
+          <span>Quanto os sintomas dificultaram o trabalho, as tarefas de casa ou os relacionamentos?</span>
+          <select id="phq-function">
+            <option value="">Não avaliado</option>
+            <option value="nenhuma">Nenhuma dificuldade</option>
+            <option value="alguma">Alguma dificuldade</option>
+            <option value="muita">Muita dificuldade</option>
+            <option value="extrema">Dificuldade extrema</option>
+          </select>
+          <small>Este item funcional é registrado à parte e não entra na soma do PHQ-9.</small>
+        </label>
+
+        <div class="clinical-followup-grid">
+          <label class="field" for="depression-treatment">
+            <span>Tratamento atual</span>
+            <textarea id="depression-treatment" rows="2" placeholder="Medicação, dose, psicoterapia ou outras intervenções."></textarea>
+          </label>
+          <label class="field" for="depression-adherence">
+            <span>Adesão desde a última consulta</span>
+            <select id="depression-adherence">
+              <option value="">Não avaliada</option>
+              <option value="adequada">Adequada</option>
+              <option value="parcial">Parcial</option>
+              <option value="baixa">Baixa</option>
+              <option value="nao_se_aplica">Não se aplica</option>
+            </select>
+          </label>
+          <label class="field" for="depression-effects">
+            <span>Efeitos adversos / tolerabilidade</span>
+            <textarea id="depression-effects" rows="2" placeholder="Registrar efeitos adversos e impacto funcional."></textarea>
+          </label>
+          <label class="field" for="depression-mania">
+            <span>História de mania / hipomania</span>
+            <select id="depression-mania">
+              <option value="">Não avaliada</option>
+              <option value="ausente">Negada após investigação</option>
+              <option value="presente">História sugestiva / presente</option>
+              <option value="duvidosa">Duvidosa / requer avaliação</option>
+            </select>
+            <small>Investigue bipolaridade antes de considerar depressão unipolar e durante respostas atípicas a antidepressivos.</small>
+          </label>
+        </div>
+        <aside class="followup-guidance">
+          <strong>Ritmo de acompanhamento · referência do Ministério da Saúde</strong>
+          <p>Na fase aguda, planeje reavaliações próximas após início ou ajuste do tratamento; a Linha de Cuidado descreve fase aguda de cerca de 2–3 meses e fase de continuidade de 4–6 meses. Após remissão, o tratamento costuma ser mantido por pelo menos 6–9 meses, podendo ser mais longo quando há risco de recaída. Ajuste o intervalo conforme gravidade, risco, resposta e tolerabilidade.</p>
+          <a href="https://linhasdecuidado.saude.gov.br/portal/depressao/" target="_blank" rel="noopener noreferrer">Consultar Linha de Cuidado da Depressão</a>
+        </aside>
+      </section>
+
+      <section class="tab-panel" role="tabpanel" data-panel="anxiety" hidden>
+        <div class="instrument-heading">
+          <div>
+            <h3>EGPA · Gravidade e prejuízo da ansiedade</h3>
+            <p>Considere a última semana. Marque uma resposta por item.</p>
+          </div>
+          <span class="instrument-tag">5 itens · 0 a 20 pontos</span>
+        </div>
+
+        <label class="field full-field" for="anxiety-diagnosis">
+          <span>Condição em acompanhamento</span>
+          <select id="anxiety-diagnosis">
+            <option value="">Não especificada</option>
+            <option value="Transtorno de ansiedade generalizada">Transtorno de ansiedade generalizada</option>
+            <option value="Transtorno do pânico">Transtorno do pânico</option>
+            <option value="Transtorno de ansiedade social">Transtorno de ansiedade social</option>
+            <option value="Fobia específica">Fobia específica</option>
+            <option value="Agorafobia">Agorafobia</option>
+            <option value="Sintomas ansiosos em investigação">Sintomas ansiosos em investigação</option>
+          </select>
+          <small>A EGPA acompanha gravidade e prejuízo da ansiedade; não define o subtipo diagnóstico.</small>
+        </label>
+        <div class="question-list">
+          {
+            EGPA_ITEMS.map((question, index) => (
+              <div class="scale-question">
+                <label for={'egpa-' + index}>{(index + 1) + '. ' + question.text}</label>
+                <select id={'egpa-' + index} data-egpa-item={index}>
+                  <option value="">Selecione uma resposta</option>
+                  {question.options.map((option) => (
+                    <option value={option.value} title={option.detail}>{option.label}</option>
+                  ))}
+                </select>
+                <small class="question-hint" id={'egpa-hint-' + index}></small>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="score-panel" id="egpa-score-panel" aria-live="polite">
+          <div><span class="score-label">EGPA</span><strong id="egpa-score">Incompleta</strong></div>
+          <p id="egpa-interpretation">Responda aos cinco itens para calcular a pontuação.</p>
+        </div>
+
+        <div class="clinical-followup-grid">
+          <label class="field" for="anxiety-treatment">
+            <span>Tratamento atual</span>
+            <textarea id="anxiety-treatment" rows="2" placeholder="Medicação, dose, psicoterapia ou outras intervenções."></textarea>
+          </label>
+          <label class="field" for="anxiety-adherence">
+            <span>Adesão desde a última consulta</span>
+            <select id="anxiety-adherence">
+              <option value="">Não avaliada</option>
+              <option value="adequada">Adequada</option>
+              <option value="parcial">Parcial</option>
+              <option value="baixa">Baixa</option>
+              <option value="nao_se_aplica">Não se aplica</option>
+            </select>
+          </label>
+          <label class="field" for="anxiety-effects">
+            <span>Efeitos adversos / tolerabilidade</span>
+            <textarea id="anxiety-effects" rows="2" placeholder="Registrar efeitos adversos e impacto funcional."></textarea>
+          </label>
+        </div>
+        <p class="instrument-caveat">A EGPA total varia de 0 a 20. A Linha de Cuidado do Ministério da Saúde recomenda seu uso para monitorar a evolução, mas não estabelece faixas de gravidade por pontuação total. Compare a trajetória e os itens com a avaliação clínica.</p>
+        <aside class="followup-guidance">
+          <strong>Ritmo de acompanhamento · referência do Ministério da Saúde</strong>
+          <p>Após iniciar medicação, a Linha de Cuidado sugere retorno em cerca de 1 semana para adesão e efeitos adversos, e nova reavaliação por volta da 4ª semana. Em remissão, o acompanhamento pode ser mensal; após estabilização e a partir do 4º mês, pode passar a cada 2 meses. Individualize conforme gravidade, risco e resposta.</p>
+          <a href="https://linhasdecuidado.saude.gov.br/portal/ansiedade/" target="_blank" rel="noopener noreferrer">Consultar Linha de Cuidado da Ansiedade</a>
+        </aside>
+      </section>
+    </section>
+
+    <section class="card safety-card">
+      <div class="section-heading">
+        <span class="step-number">04</span>
+        <div>
+          <h2>Segurança e risco de suicídio</h2>
+          <p>Revise em todas as consultas. Não é uma escala de risco nem substitui avaliação clínica individualizada.</p>
+        </div>
+      </div>
+      <div class="safety-grid">
+        <label class="field" for="risk-death">
+          <span>Ideias de morte</span>
+          <select id="risk-death">
+            <option value="">Não avaliado</option>
+            <option value="ausente">Ausentes após investigação</option>
+            <option value="presente">Presentes</option>
+          </select>
+        </label>
+        <label class="field" for="risk-suicidal">
+          <span>Ideação suicida atual</span>
+          <select id="risk-suicidal">
+            <option value="">Não avaliada</option>
+            <option value="ausente">Ausente após investigação</option>
+            <option value="presente">Presente</option>
+          </select>
+        </label>
+        <label class="field" for="risk-plan">
+          <span>Plano suicida</span>
+          <select id="risk-plan">
+            <option value="">Não avaliado</option>
+            <option value="ausente">Ausente após investigação</option>
+            <option value="presente">Presente</option>
+          </select>
+        </label>
+        <label class="field" for="risk-intent">
+          <span>Intenção / expectativa de agir</span>
+          <select id="risk-intent">
+            <option value="">Não avaliada</option>
+            <option value="ausente">Ausente após investigação</option>
+            <option value="presente">Presente</option>
+          </select>
+        </label>
+        <label class="field" for="risk-means">
+          <span>Acesso a meios potencialmente letais</span>
+          <select id="risk-means">
+            <option value="">Não avaliado</option>
+            <option value="ausente">Sem acesso identificado</option>
+            <option value="presente">Acesso presente</option>
+          </select>
+        </label>
+        <label class="field" for="risk-attempt">
+          <span>Tentativa prévia ou recente</span>
+          <select id="risk-attempt">
+            <option value="">Não avaliada</option>
+            <option value="ausente">Negada</option>
+            <option value="previa">Tentativa prévia</option>
+            <option value="recente">Tentativa recente</option>
+          </select>
+        </label>
+      </div>
+      <label class="field full-field" for="risk-protection">
+        <span>Fatores de proteção, rede de apoio e plano de segurança</span>
+        <textarea id="risk-protection" rows="3" placeholder="Registrar fatores protetores, pessoas de referência, ações de segurança e encaminhamentos."></textarea>
+      </label>
+      <div id="risk-warning" class="safety-alert" hidden role="alert">
+        <strong>Atenção: achado de risco preenchido.</strong>
+        <p>Faça avaliação clínica imediata e documente a conduta. A ferramenta não calcula risco nem determina alta, internação ou encaminhamento automaticamente.</p>
+      </div>
+    </section>
+
+    <section class="card output-card">
+      <div class="section-heading">
+        <span class="step-number">05</span>
+        <div>
+          <h2>Síntese e histórico</h2>
+          <p>Gere uma nota, registre a avaliação e acompanhe os resultados em consultas sucessivas.</p>
+        </div>
+      </div>
+      <div class="action-row">
+        <button type="button" class="btn-primary" id="btn-generate-note">Gerar síntese para o prontuário</button>
+        <button type="button" class="btn-secondary" id="btn-save-record">Registrar avaliação no histórico</button>
+        <button type="button" class="btn-secondary" id="btn-copy-note">Copiar síntese</button>
+      </div>
+      <p id="action-feedback" class="action-feedback" role="status" aria-live="polite"></p>
+      <div id="note-output" class="note-output">A síntese será exibida aqui após gerar a nota.</div>
+
+      <div class="history-heading">
+        <div>
+          <h3>Histórico de acompanhamento</h3>
+          <p id="history-patient-label">Nenhum paciente selecionado.</p>
+        </div>
+        <div class="history-actions">
+          <button type="button" class="btn-small" id="btn-export">Exportar histórico JSON</button>
+          <button type="button" class="btn-small" id="btn-import">Importar histórico</button>
+          <input id="file-import" type="file" accept="application/json,.json" hidden />
+        </div>
+      </div>
+      <p class="field-help warning-text">O arquivo exportado contém dados de saúde em texto aberto. Proteja o arquivo, evite identificadores diretos e use os meios institucionais autorizados para armazená-lo.</p>
+      <div id="history-trends" class="history-trends"></div>
+      <div id="history-table" class="history-table">
+        <p class="empty-state">Nenhuma avaliação registrada nesta sessão.</p>
+      </div>
+      <button type="button" class="btn-danger-ghost" id="btn-clear-history">Apagar histórico desta sessão</button>
+    </section>
+
+    <footer class="sources">
+      <strong>Referências de estrutura e instrumentos</strong>
+      <p>Sanches M et al. <a href="https://cursosextensao.usp.br/pluginfile.php/972802/mod_folder/content/0/O%20exame%20do%20estado%20mental.pdf" target="_blank" rel="noopener noreferrer">O exame do estado mental. É possível sistematizá-lo?</a> Arq Med Hosp Fac Cienc Med Santa Casa São Paulo. 2005;50(1):18-23.</p>
+      <p>Ministério da Saúde. <a href="https://linhasdecuidado.saude.gov.br/portal/depressao/" target="_blank" rel="noopener noreferrer">Linha de Cuidado da Depressão no adulto</a> · <a href="https://linhasdecuidado.saude.gov.br/portal/ansiedade/" target="_blank" rel="noopener noreferrer">Linha de Cuidado dos Transtornos de Ansiedade no adulto</a> · <a href="https://linhasdecuidado.saude.gov.br/resources/EscalaGravidadePrejuizo.pdf" target="_blank" rel="noopener noreferrer">EGPA (PDF)</a>.</p>
+    </footer>
+  </main>
+</StarlightPage>
+
+<script>
+  import {
+    EGPA_ITEMS,
+    composeMentalStateSummary,
+    scoreEgpa,
+    scorePhq9,
+  } from '../../lib/clinical-assessment/psychiatry';
+  import { getPatientSession, updateSpecificAssessment } from '../../lib/patient-state/session-store';
+
+  type ScoreRecord = {
+    answered: number;
+    totalItems: number;
+    complete: boolean;
+    score?: number;
+    maximum: number;
+    severity?: string;
+    positiveScreen?: boolean;
+    suicideItemPositive?: boolean;
+  };
+
+  type PsychiatryRecord = {
+    id: string;
+    date: string;
+    createdAt: string;
+    patient: { code: string; sex: string; age: number | null };
+    mentalState?: { findings: Record<string, string>; observations: string; summary: string };
+    phq9?: { diagnosis: string; responses: Array<number | null>; score: ScoreRecord; functionalImpact: string; treatment: string; adherence: string; effects: string; maniaHistory: string };
+    egpa?: { diagnosis: string; responses: Array<number | null>; score: ScoreRecord; treatment: string; adherence: string; effects: string };
+    safety: Record<string, string>;
+  };
+
+  type PsychiatrySession = {
+    schemaVersion: 1;
+    patient: { code: string; sex: string; age: number | null };
+    records: PsychiatryRecord[];
+  };
+
+  const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector);
+  const $$ = <T extends HTMLElement>(selector: string) => Array.from(document.querySelectorAll<T>(selector));
+  const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[char] || char);
+
+  function isPatientIdentity(value: unknown): value is { code: string; sex: string; age: number | null } {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const candidate = value as Record<string, unknown>;
+    return typeof candidate.code === 'string' &&
+      typeof candidate.sex === 'string' &&
+      (candidate.age === null || (typeof candidate.age === 'number' && Number.isFinite(candidate.age)));
+  }
+
+  function isPsychiatryRecord(value: unknown): value is PsychiatryRecord {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const candidate = value as Record<string, unknown>;
+    if (
+      typeof candidate.id !== 'string' ||
+      typeof candidate.date !== 'string' ||
+      typeof candidate.createdAt !== 'string' ||
+      !isPatientIdentity(candidate.patient) ||
+      !candidate.safety ||
+      typeof candidate.safety !== 'object' ||
+      Array.isArray(candidate.safety)
+    ) return false;
+
+    const validScale = (scale: unknown, max: number, total: number) => {
+      if (scale === undefined) return true;
+      if (!scale || typeof scale !== 'object' || Array.isArray(scale)) return false;
+      const item = scale as Record<string, unknown>;
+      const score = item.score;
+      if (!Array.isArray(item.responses) || item.responses.length !== total) return false;
+      if (!score || typeof score !== 'object' || Array.isArray(score)) return false;
+      const scoreData = score as Record<string, unknown>;
+      if (typeof scoreData.complete !== 'boolean' || typeof scoreData.answered !== 'number') return false;
+      return item.responses.every((answer) =>
+        answer === null || (typeof answer === 'number' && Number.isInteger(answer) && answer >= 0 && answer <= max),
+      );
+    };
+
+    return validScale(candidate.phq9, 3, 9) && validScale(candidate.egpa, 4, 5);
+  }
+
+  const defaultPatient = { code: '', sex: '', age: null as number | null };
+  const storedState = getPatientSession();
+  const storedPsychiatry = storedState.specificAssessments?.psychiatry as Partial<PsychiatrySession> | undefined;
+  const savedPatient = storedPsychiatry?.patient;
+  let patient = isPatientIdentity(savedPatient) ? savedPatient : {
+    code: '',
+    sex: String(storedState.general?.sexo || ''),
+    age: storedState.general?.idade == null ? null : Number(storedState.general.idade),
+  };
+  let records: PsychiatryRecord[] = Array.isArray(storedPsychiatry?.records)
+    ? storedPsychiatry.records.filter(isPsychiatryRecord)
+    : [];
+  let latestNote = '';
+
+  const codeInput = $('#patient-code') as HTMLInputElement;
+  const sexInput = $('#patient-sex') as HTMLSelectElement;
+  const ageInput = $('#patient-age') as HTMLInputElement;
+  const dateInput = $('#visit-date') as HTMLInputElement;
+  const noteOutput = $('#note-output') as HTMLDivElement;
+  const feedback = $('#action-feedback') as HTMLParagraphElement;
+
+  function localDate(): string {
+    const now = new Date();
+    return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  }
+
+  dateInput.value = localDate();
+  codeInput.value = patient.code || '';
+  sexInput.value = patient.sex || '';
+  ageInput.value = patient.age == null ? '' : String(patient.age);
+
+  function getPatientFromForm() {
+    const age = ageInput.value.trim() ? Number(ageInput.value) : null;
+    return {
+      code: codeInput.value.trim(),
+      sex: sexInput.value,
+      age: age !== null && Number.isFinite(age) && age >= 0 ? age : null,
+    };
+  }
+
+  function persistSession() {
+    patient = getPatientFromForm();
+    const payload: PsychiatrySession = { schemaVersion: 1, patient, records };
+    updateSpecificAssessment('psychiatry', payload);
+    renderHistory();
+  }
+
+  function showFeedback(message: string, isError = false) {
+    feedback.textContent = message;
+    feedback.classList.toggle('error', isError);
+  }
+
+  function activateTab(tabName: string) {
+    $$('.tab-button').forEach((button) => {
+      const active = button.getAttribute('data-tab') === tabName;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-selected', String(active));
+    });
+    $$('.tab-panel').forEach((panel) => {
+      const active = panel.getAttribute('data-panel') === tabName;
+      panel.classList.toggle('active', active);
+      panel.toggleAttribute('hidden', !active);
+    });
+  }
+
+  $$('.tab-button').forEach((button) => {
+    button.addEventListener('click', () => activateTab(button.getAttribute('data-tab') || 'depression'));
+  });
+
+  function collectScaleAnswers(attribute: string, count: number): Array<number | null> {
+    return Array.from({ length: count }, (_, index) => {
+      const input = $<HTMLSelectElement>('select[' + attribute + '="' + index + '"]');
+      return !input || input.value === '' ? null : Number(input.value);
+    });
+  }
+
+  function updatePhqScore() {
+    const result = scorePhq9(collectScaleAnswers('data-phq-item', 9));
+    const scoreEl = $('#phq-score') as HTMLElement;
+    const interpretation = $('#phq-interpretation') as HTMLElement;
+    const alert = $('#phq-suicide-alert') as HTMLElement;
+    const panel = $('#phq-score-panel') as HTMLElement;
+
+    if (!result.complete) {
+      scoreEl.textContent = 'Incompleto (' + result.answered + '/9)';
+      interpretation.textContent = 'Preencha os nove itens para calcular o total. Respostas ausentes não são consideradas zero.';
+      panel.classList.remove('score-high');
+      alert.hidden = !result.suicideItemPositive;
+      if (result.suicideItemPositive) {
+        interpretation.textContent += ' O item 9 já foi positivo: faça avaliação específica sem aguardar o preenchimento dos demais itens.';
+      }
+      return result;
+    }
+
+    scoreEl.textContent = String(result.score) + '/27 · ' + result.severity;
+    interpretation.textContent = result.positiveScreen
+      ? 'Rastreamento positivo pelo ponto de corte ≥ 9 adotado na Linha de Cuidado do Ministério da Saúde. O resultado não estabelece diagnóstico.'
+      : 'Abaixo do ponto de corte ≥ 9 da Linha de Cuidado do Ministério da Saúde. Um resultado baixo não substitui avaliação clínica.';
+    panel.classList.toggle('score-high', Boolean(result.score && result.score >= 15));
+    alert.hidden = !result.suicideItemPositive;
+    return result;
+  }
+
+  function updateEgpaScore() {
+    const result = scoreEgpa(collectScaleAnswers('data-egpa-item', 5));
+    const scoreEl = $('#egpa-score') as HTMLElement;
+    const interpretation = $('#egpa-interpretation') as HTMLElement;
+
+    if (!result.complete) {
+      scoreEl.textContent = 'Incompleta (' + result.answered + '/5)';
+      interpretation.textContent = 'Preencha os cinco itens para calcular o total. Respostas ausentes não são consideradas zero.';
+      return result;
+    }
+
+    scoreEl.textContent = String(result.score) + '/20';
+    interpretation.textContent = 'Use o total e os itens individuais para acompanhar a evolução entre consultas. Não há faixas oficiais de gravidade definidas para a soma total.';
+    return result;
+  }
+
+  $$<HTMLSelectElement>('[data-phq-item]').forEach((input) => input.addEventListener('change', updatePhqScore));
+  $$<HTMLSelectElement>('[data-egpa-item]').forEach((input) => {
+    input.addEventListener('change', () => {
+      const index = Number(input.dataset.egpaItem);
+      const option = EGPA_ITEMS[index]?.options.find((item) => item.value === input.value);
+      const hint = $('#egpa-hint-' + index);
+      if (hint) hint.textContent = option?.detail || '';
+      updateEgpaScore();
+    });
+  });
+
+  function getMentalState() {
+    const findings = Object.fromEntries(
+      $$<HTMLSelectElement>('[data-mental-field]')
+        .filter((input) => input.value)
+        .map((input) => [input.dataset.mentalField || '', input.value]),
+    ) as Record<string, string>;
+    const observations = ($('#mse-observations') as HTMLTextAreaElement).value.trim();
+    const hasContent = Object.keys(findings).length > 0 || Boolean(observations);
+    if (!hasContent) return undefined;
+    return {
+      findings,
+      observations,
+      summary: composeMentalStateSummary(findings, sexInput.value, ageInput.value ? Number(ageInput.value) : undefined, observations),
+    };
+  }
+
+  $('#btn-preview-mse')?.addEventListener('click', () => {
+    const mental = getMentalState();
+    $('#mse-preview')!.textContent = mental?.summary || 'Exame do estado mental não realizado ou não registrado.';
+  });
+
+  function getSafetyData(): Record<string, string> {
+    const ids = ['risk-death', 'risk-suicidal', 'risk-plan', 'risk-intent', 'risk-means', 'risk-attempt'];
+    const result: Record<string, string> = {};
+    ids.forEach((id) => {
+      const input = $<HTMLSelectElement>('#' + id);
+      if (input?.value) result[id] = input.value;
+    });
+    const notes = ($('#risk-protection') as HTMLTextAreaElement).value.trim();
+    if (notes) result.notes = notes;
+    return result;
+  }
+
+  function updateSafetyWarning() {
+    const riskValues = getSafetyData();
+    const concerning = ['risk-death', 'risk-suicidal', 'risk-plan', 'risk-intent', 'risk-means'].some((id) => riskValues[id] === 'presente') ||
+      riskValues['risk-attempt'] === 'recente';
+    $('#risk-warning')!.toggleAttribute('hidden', !concerning);
+  }
+
+  ['risk-death', 'risk-suicidal', 'risk-plan', 'risk-intent', 'risk-means', 'risk-attempt'].forEach((id) => {
+    $<HTMLSelectElement>('#' + id)?.addEventListener('change', updateSafetyWarning);
+  });
+
+  function buildNote(): string {
+    const p = getPatientFromForm();
+    const date = dateInput.value || localDate();
+    const lines: string[] = [
+      '### Avaliação psiquiátrica · ' + date,
+      '**Identificação:** ' + (p.code || 'Não informada') + (p.age !== null ? ' · ' + p.age + ' anos' : '') + (p.sex ? ' · sexo ' + p.sex : ''),
+      '',
+    ];
+
+    const mental = getMentalState();
+    if (mental) lines.push('**Exame do estado mental**', mental.summary, '');
+
+    const phqAnswers = collectScaleAnswers('data-phq-item', 9);
+    const phq = scorePhq9(phqAnswers);
+    if (phq.answered > 0) {
+      lines.push('**Depressão · PHQ-9**');
+      const diagnosis = ($('#depression-diagnosis') as HTMLSelectElement).value;
+      if (diagnosis) lines.push('Condição em acompanhamento: ' + diagnosis + '.');
+      lines.push(phq.complete
+        ? 'Pontuação: ' + phq.score + '/27 (' + phq.severity + '). ' + (phq.positiveScreen ? 'Rastreamento positivo pelo ponto de corte do MS (≥9).' : 'Abaixo do ponto de corte do MS (≥9).')
+        : 'Questionário incompleto: ' + phq.answered + '/9 itens respondidos.');
+      const functional = ($('#phq-function') as HTMLSelectElement).value;
+      if (functional) lines.push('Impacto funcional: ' + functional + '.');
+      const treatment = ($('#depression-treatment') as HTMLTextAreaElement).value.trim();
+      const adherence = ($('#depression-adherence') as HTMLSelectElement).value;
+      const effects = ($('#depression-effects') as HTMLTextAreaElement).value.trim();
+      const mania = ($('#depression-mania') as HTMLSelectElement).value;
+      if (treatment) lines.push('Tratamento atual: ' + treatment);
+      if (adherence) lines.push('Adesão: ' + adherence + '.');
+      if (effects) lines.push('Efeitos adversos: ' + effects);
+      if (mania) lines.push('História de mania/hipomania: ' + mania + '.');
+      if (phq.suicideItemPositive) lines.push('**Atenção:** item 9 positivo; requer avaliação específica de suicidabilidade, não substituída pela pontuação do PHQ-9.');
+      lines.push('');
+    }
+
+    const egpaAnswers = collectScaleAnswers('data-egpa-item', 5);
+    const egpa = scoreEgpa(egpaAnswers);
+    if (egpa.answered > 0) {
+      lines.push('**Ansiedade · EGPA**');
+      const diagnosis = ($('#anxiety-diagnosis') as HTMLSelectElement).value;
+      if (diagnosis) lines.push('Condição em acompanhamento: ' + diagnosis + '.');
+      lines.push(egpa.complete
+        ? 'Pontuação: ' + egpa.score + '/20. Interpretar a evolução dos itens e do total em conjunto com a avaliação clínica; não há faixas oficiais de gravidade para a soma.'
+        : 'Escala incompleta: ' + egpa.answered + '/5 itens respondidos.');
+      const treatment = ($('#anxiety-treatment') as HTMLTextAreaElement).value.trim();
+      const adherence = ($('#anxiety-adherence') as HTMLSelectElement).value;
+      const effects = ($('#anxiety-effects') as HTMLTextAreaElement).value.trim();
+      if (treatment) lines.push('Tratamento atual: ' + treatment);
+      if (adherence) lines.push('Adesão: ' + adherence + '.');
+      if (effects) lines.push('Efeitos adversos: ' + effects);
+      lines.push('');
+    }
+
+    const safety = getSafetyData();
+    if (Object.keys(safety).length > 0) {
+      lines.push('**Segurança / suicidabilidade**');
+      const labels: Record<string, string> = {
+        'risk-death': 'Ideias de morte',
+        'risk-suicidal': 'Ideação suicida atual',
+        'risk-plan': 'Plano suicida',
+        'risk-intent': 'Intenção',
+        'risk-means': 'Acesso a meios',
+        'risk-attempt': 'Tentativa prévia/recente',
+        notes: 'Fatores de proteção / plano de segurança',
+      };
+      Object.entries(safety).forEach(([key, value]) => lines.push((labels[key] || key) + ': ' + value + '.'));
+      lines.push('');
+    }
+    lines.push('_Instrumentos auxiliares; interpretar em conjunto com entrevista, exame clínico e julgamento profissional._');
+    return lines.join('\n');
+  }
+
+  $('#btn-generate-note')?.addEventListener('click', () => {
+    latestNote = buildNote();
+    noteOutput.textContent = latestNote;
+    showFeedback('Síntese gerada.');
+  });
+
+  $('#btn-copy-note')?.addEventListener('click', async () => {
+    if (!latestNote) latestNote = buildNote();
+    noteOutput.textContent = latestNote;
+    try {
+      await navigator.clipboard.writeText(latestNote);
+      showFeedback('Síntese copiada.');
+    } catch {
+      showFeedback('Não foi possível copiar automaticamente. Selecione o texto e copie manualmente.', true);
+    }
+  });
+
+  function collectRecord(): PsychiatryRecord | null {
+    const currentPatient = getPatientFromForm();
+    if (!currentPatient.code) {
+      showFeedback('Informe um código ou iniciais do paciente antes de registrar.', true);
+      return null;
+    }
+    const visitDate = dateInput.value || localDate();
+    const mentalState = getMentalState();
+    const phqAnswers = collectScaleAnswers('data-phq-item', 9);
+    const phqScore = scorePhq9(phqAnswers);
+    const egpaAnswers = collectScaleAnswers('data-egpa-item', 5);
+    const egpaScore = scoreEgpa(egpaAnswers);
+    const hasPhq = phqScore.answered > 0;
+    const hasEgpa = egpaScore.answered > 0;
+    const safety = getSafetyData();
+
+    if (!mentalState && !hasPhq && !hasEgpa && Object.keys(safety).length === 0) {
+      showFeedback('Preencha ao menos uma seção antes de registrar a avaliação.', true);
+      return null;
+    }
+
+    return {
+      id: 'psych_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+      date: visitDate,
+      createdAt: new Date().toISOString(),
+      patient: currentPatient,
+      mentalState,
+      phq9: hasPhq ? {
+        diagnosis: ($('#depression-diagnosis') as HTMLSelectElement).value,
+        responses: phqAnswers,
+        score: phqScore,
+        functionalImpact: ($('#phq-function') as HTMLSelectElement).value,
+        treatment: ($('#depression-treatment') as HTMLTextAreaElement).value.trim(),
+        adherence: ($('#depression-adherence') as HTMLSelectElement).value,
+        effects: ($('#depression-effects') as HTMLTextAreaElement).value.trim(),
+        maniaHistory: ($('#depression-mania') as HTMLSelectElement).value,
+      } : undefined,
+      egpa: hasEgpa ? {
+        diagnosis: ($('#anxiety-diagnosis') as HTMLSelectElement).value,
+        responses: egpaAnswers,
+        score: egpaScore,
+        treatment: ($('#anxiety-treatment') as HTMLTextAreaElement).value.trim(),
+        adherence: ($('#anxiety-adherence') as HTMLSelectElement).value,
+        effects: ($('#anxiety-effects') as HTMLTextAreaElement).value.trim(),
+      } : undefined,
+      safety,
+    };
+  }
+
+  function renderHistory() {
+    const container = $('#history-table') as HTMLDivElement;
+    const heading = $('#history-patient-label') as HTMLElement;
+    heading.textContent = patient.code ? 'Paciente: ' + patient.code + ' · ' + records.length + ' avaliação(ões)' : 'Nenhum paciente selecionado.';
+    const trendsContainer = $('#history-trends') as HTMLDivElement;
+    if (records.length === 0) {
+      trendsContainer.innerHTML = '';
+      container.innerHTML = '<p class="empty-state">Nenhuma avaliação registrada nesta sessão.</p>';
+      return;
+    }
+
+    const chronological = [...records].sort((a, b) => a.date.localeCompare(b.date));
+    const makeTrend = (label: string, maximum: number, values: Array<{ date: string; score: number }>) => {
+      if (values.length === 0) return '';
+      const recent = values.slice(-8);
+      const bars = recent.map((item) => {
+        const width = Math.max(0, Math.min(100, (item.score / maximum) * 100));
+        return '<div class="trend-row"><small>' + escapeHtml(item.date) + '</small><div class="trend-track"><span style="width:' + width + '%"></span></div><strong>' + item.score + '/' + maximum + '</strong></div>';
+      }).join('');
+      return '<section class="trend-card"><h4>' + label + '</h4>' + bars + '</section>';
+    };
+    const phqValues = chronological
+      .filter((record) => record.phq9?.score.complete && typeof record.phq9.score.score === 'number')
+      .map((record) => ({ date: record.date, score: record.phq9!.score.score! }));
+    const egpaValues = chronological
+      .filter((record) => record.egpa?.score.complete && typeof record.egpa.score.score === 'number')
+      .map((record) => ({ date: record.date, score: record.egpa!.score.score! }));
+    trendsContainer.innerHTML =
+      '<div class="trend-grid">' +
+      makeTrend('PHQ-9 · sintomas depressivos', 27, phqValues) +
+      makeTrend('EGPA · sintomas ansiosos', 20, egpaValues) +
+      '</div>';
+
+    const rows = [...records].sort((a, b) => b.date.localeCompare(a.date)).map((record) => {
+      const phq = record.phq9 ? (record.phq9.score.complete ? String(record.phq9.score.score) + '/27' : 'Incompleto') : '—';
+      const egpa = record.egpa ? (record.egpa.score.complete ? String(record.egpa.score.score) + '/20' : 'Incompleta') : '—';
+      return '<tr><td>' + escapeHtml(record.date) + '</td><td>' + escapeHtml(record.patient.code) + '</td><td>' + phq + '</td><td>' + egpa + '</td><td><button type="button" class="remove-record" data-remove-record="' + escapeHtml(record.id) + '">Excluir</button></td></tr>';
+    }).join('');
+    container.innerHTML = '<table><thead><tr><th>Data</th><th>Paciente</th><th>PHQ-9</th><th>EGPA</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  $('#btn-save-record')?.addEventListener('click', () => {
+    const record = collectRecord();
+    if (!record) return;
+    if (records.length > 0 && records.some((item) => item.patient.code !== record.patient.code)) {
+      showFeedback('Este histórico contém outro código de paciente. Exporte ou apague o histórico antes de trocar.', true);
+      return;
+    }
+    records.push(record);
+    persistSession();
+    showFeedback('Avaliação registrada no histórico desta sessão.');
+  });
+
+  $('#history-table')?.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    const button = target.closest<HTMLButtonElement>('[data-remove-record]');
+    if (!button) return;
+    const id = button.getAttribute('data-remove-record');
+    if (!id || !confirm('Excluir esta avaliação do histórico?')) return;
+    records = records.filter((record) => record.id !== id);
+    persistSession();
+    showFeedback('Avaliação excluída.');
+  });
+
+  $('#btn-export')?.addEventListener('click', () => {
+    if (records.length === 0) {
+      showFeedback('Não há histórico para exportar.', true);
+      return;
+    }
+    const payload = {
+      format: 'atlas-generalista-psychiatry-followup',
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      patient,
+      records,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'atlas-psiquiatria-' + (patient.code.replace(/[^a-zA-Z0-9_-]/g, '_') || 'historico') + '.json';
+    anchor.click();
+    URL.revokeObjectURL(url);
+    showFeedback('Histórico exportado. Proteja o arquivo: ele contém dados de saúde.');
+  });
+
+  $('#btn-import')?.addEventListener('click', () => ($('#file-import') as HTMLInputElement).click());
+  $('#file-import')?.addEventListener('change', () => {
+    const input = $('#file-import') as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(String(reader.result || '')) as Partial<PsychiatrySession> & { format?: string };
+        if (
+          imported.format !== 'atlas-generalista-psychiatry-followup' ||
+          imported.schemaVersion !== 1 ||
+          !Array.isArray(imported.records) ||
+          !isPatientIdentity(imported.patient) ||
+          !imported.records.every(isPsychiatryRecord)
+        ) {
+          throw new Error('Formato incompatível.');
+        }
+        if (records.length > 0 && !confirm('Substituir o histórico atual pelo arquivo importado?')) return;
+        records = imported.records;
+        patient = imported.patient;
+        codeInput.value = patient.code || '';
+        sexInput.value = patient.sex || '';
+        ageInput.value = patient.age == null ? '' : String(patient.age);
+        persistSession();
+        showFeedback('Histórico importado nesta sessão.');
+      } catch {
+        showFeedback('Arquivo inválido ou incompatível com o formato do Atlas.', true);
+      } finally {
+        input.value = '';
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  $('#btn-clear-history')?.addEventListener('click', () => {
+    if (!confirm('Apagar todas as avaliações psiquiátricas desta sessão? Exporte antes, se precisar manter o histórico.')) return;
+    records = [];
+    patient = getPatientFromForm();
+    updateSpecificAssessment('psychiatry', { schemaVersion: 1, patient, records });
+    renderHistory();
+    showFeedback('Histórico apagado desta sessão.');
+  });
+
+  [codeInput, sexInput, ageInput].forEach((input) => {
+    input.addEventListener('change', () => {
+      const current = getPatientFromForm();
+      if (records.length > 0 && records.some((record) => record.patient.code !== current.code)) {
+        showFeedback('O código do paciente não pode ser alterado enquanto houver histórico. Exporte ou apague antes.', true);
+        codeInput.value = patient.code;
+        return;
+      }
+      patient = current;
+      persistSession();
+    });
+  });
+
+  updatePhqScore();
+  updateEgpaScore();
+  updateSafetyWarning();
+  renderHistory();
+</script>
+
+<style>
+  .psychiatry-page { width: 100%; padding: 8px 0 40px; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:24px; padding-bottom:12px; border-bottom:1px solid var(--sl-color-gray-5); }
+  .back-link { color:var(--sl-color-gray-2); text-decoration:none; font-size:.88rem; }
+  .back-link:hover { color:var(--sl-color-white); }
+  .privacy-note { display:inline-flex; align-items:center; gap:7px; color:var(--sl-color-gray-3); font-size:.75rem; }
+  .privacy-dot { width:8px; height:8px; border-radius:50%; background:#16a34a; }
+  .page-header { margin-bottom:24px; max-width:850px; }
+  .eyebrow { color:var(--sl-color-accent-high); font-size:.72rem; font-weight:800; letter-spacing:.08em; margin-bottom:7px; }
+  .page-header h1 { font-size:clamp(1.9rem,4vw,2.6rem); margin:0 0 8px; color:var(--sl-color-white); }
+  .page-header p { color:var(--sl-color-gray-2); font-size:.95rem; line-height:1.55; margin:0; }
+  .page-header .scope-note { margin-top:9px; color:var(--sl-color-gray-4); font-size:.75rem; }
+  .card { background:var(--sl-color-bg-nav); border:1px solid var(--sl-color-gray-5); border-radius:14px; padding:20px; margin-bottom:18px; }
+  .section-heading { display:flex; align-items:flex-start; gap:12px; margin-bottom:18px; }
+  .step-number { display:grid; place-items:center; flex:0 0 30px; width:30px; height:30px; border-radius:50%; background:var(--sl-color-accent-high); color:white; font-weight:800; font-size:.76rem; }
+  .section-heading h2 { margin:0 0 3px; font-size:1.08rem; color:var(--sl-color-white); }
+  .section-heading p { margin:0; color:var(--sl-color-gray-3); font-size:.8rem; line-height:1.45; }
+  .patient-grid,.mse-grid,.clinical-followup-grid,.safety-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+  .field { display:flex; flex-direction:column; gap:6px; min-width:0; color:var(--sl-color-gray-2); font-size:.82rem; font-weight:600; }
+  .field b { color:#f87171; }
+  .field input,.field select,.field textarea,.scale-question select { box-sizing:border-box; width:100%; min-width:0; border:1px solid var(--sl-color-gray-5); border-radius:8px; background:var(--sl-color-bg); color:var(--sl-color-white); font:inherit; font-weight:400; padding:9px 10px; }
+  .field textarea { resize:vertical; line-height:1.45; }
+  .field input:focus,.field select:focus,.field textarea:focus,.scale-question select:focus { outline:2px solid color-mix(in srgb,var(--sl-color-accent) 50%,transparent); outline-offset:1px; border-color:var(--sl-color-accent); }
+  .field small,.field-help { color:var(--sl-color-gray-4); font-size:.72rem; font-weight:400; line-height:1.4; }
+  .full-field { margin-top:14px; }
+  .mse-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .inline-actions,.action-row,.history-actions { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+  .inline-actions { margin-top:14px; }
+  .btn-primary,.btn-secondary,.btn-small,.btn-danger-ghost { display:inline-flex; align-items:center; justify-content:center; border-radius:8px; padding:9px 13px; font:inherit; font-size:.8rem; font-weight:650; cursor:pointer; }
+  .btn-primary { background:var(--sl-color-accent); border:1px solid var(--sl-color-accent); color:white; }
+  .btn-primary:hover { background:var(--sl-color-accent-high); }
+  .btn-secondary,.btn-small { background:transparent; border:1px solid var(--sl-color-gray-5); color:var(--sl-color-gray-2); }
+  .btn-secondary:hover,.btn-small:hover { border-color:var(--sl-color-accent); color:var(--sl-color-white); }
+  .btn-small { padding:6px 9px; font-size:.72rem; }
+  .btn-danger-ghost { margin-top:12px; padding:6px 0; border:0; color:#f87171; background:transparent; }
+  .btn-danger-ghost:hover { text-decoration:underline; }
+  .preview-box,.note-output { background:var(--sl-color-bg); border:1px solid var(--sl-color-gray-6); border-radius:9px; padding:13px 15px; margin-top:12px; color:var(--sl-color-gray-2); font-size:.83rem; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .tabs { display:flex; gap:7px; flex-wrap:wrap; padding:4px; border-radius:10px; background:var(--sl-color-bg); margin-bottom:16px; }
+  .tab-button { flex:1 1 180px; border:1px solid transparent; border-radius:7px; padding:10px 12px; background:transparent; color:var(--sl-color-gray-3); font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; }
+  .tab-button.active { background:var(--sl-color-bg-nav); border-color:var(--sl-color-gray-5); color:var(--sl-color-white); }
+  .tab-panel[hidden] { display:none; }
+  .tab-panel { padding-top:3px; }
+  .instrument-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .instrument-heading h3,.history-heading h3 { margin:0 0 3px; color:var(--sl-color-white); font-size:.98rem; }
+  .instrument-heading p,.history-heading p { margin:0; color:var(--sl-color-gray-3); font-size:.76rem; }
+  .instrument-tag { padding:4px 8px; border-radius:5px; background:var(--sl-color-gray-6); color:var(--sl-color-gray-2); font-size:.69rem; white-space:nowrap; }
+  .question-list { display:flex; flex-direction:column; gap:9px; }
+  .scale-question { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(205px,.8fr); align-items:center; gap:10px; padding:11px 12px; border:1px solid var(--sl-color-gray-6); border-radius:9px; background:var(--sl-color-bg); }
+  .scale-question label { color:var(--sl-color-gray-1); font-size:.81rem; line-height:1.4; }
+  .scale-question select { font-size:.78rem; }
+  .question-hint { grid-column:1/-1; color:var(--sl-color-gray-4); font-size:.72rem; }
+  .score-panel { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:13px; padding:12px 14px; border:1px solid var(--sl-color-gray-5); border-radius:9px; background:var(--sl-color-bg); flex-wrap:wrap; }
+  .score-panel div { display:flex; flex-direction:column; gap:2px; }
+  .score-label { color:var(--sl-color-gray-4); text-transform:uppercase; font-size:.68rem; letter-spacing:.06em; font-weight:800; }
+  .score-panel strong { color:var(--sl-color-white); font-size:1.15rem; }
+  .score-panel p { margin:0; max-width:550px; color:var(--sl-color-gray-3); font-size:.73rem; line-height:1.4; }
+  .score-panel.score-high { border-color:#dc7777; }
+  .score-panel.score-high strong { color:#f87171; }
+  .safety-alert { margin-top:13px; padding:12px 14px; border-radius:9px; border:1px solid #dc7777; border-left:4px solid #dc2626; background:rgba(220,38,38,.09); color:var(--sl-color-gray-1); font-size:.8rem; line-height:1.45; }
+  .safety-alert p { margin:4px 0 0; }
+  .instrument-caveat { color:var(--sl-color-gray-4); font-size:.73rem; line-height:1.45; margin:12px 0 0; }
+  .followup-guidance { margin-top:14px; padding:12px 14px; border:1px solid var(--sl-color-gray-6); border-radius:9px; background:var(--sl-color-bg); color:var(--sl-color-gray-3); font-size:.75rem; line-height:1.5; }
+  .followup-guidance strong { color:var(--sl-color-white); }
+  .followup-guidance p { margin:5px 0; }
+  .followup-guidance a { color:var(--sl-color-accent-high); }
+  .safety-card { border-color:color-mix(in srgb,#dc7777 45%,var(--sl-color-gray-5)); }
+  .action-row { margin-bottom:8px; }
+  .action-feedback { min-height:1em; margin:8px 0; color:#16a34a; font-size:.77rem; }
+  .action-feedback.error { color:#f87171; }
+  .note-output { min-height:110px; }
+  .history-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-top:28px; padding-top:17px; border-top:1px solid var(--sl-color-gray-6); }
+  .history-trends { margin-top:16px; }
+  .trend-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .trend-card { min-width:0; padding:12px; border:1px solid var(--sl-color-gray-6); border-radius:9px; background:var(--sl-color-bg); }
+  .trend-card h4 { margin:0 0 10px; color:var(--sl-color-white); font-size:.82rem; }
+  .trend-row { display:grid; grid-template-columns:76px minmax(40px,1fr) 48px; align-items:center; gap:8px; margin:7px 0; }
+  .trend-row small { color:var(--sl-color-gray-4); font-size:.68rem; }
+  .trend-track { height:8px; border-radius:99px; overflow:hidden; background:var(--sl-color-gray-6); }
+  .trend-track span { display:block; height:100%; border-radius:99px; background:var(--sl-color-accent); }
+  .trend-row strong { color:var(--sl-color-gray-2); font-size:.7rem; text-align:right; }
+  .history-table { overflow-x:auto; margin-top:12px; }
+  .history-table table { width:100%; border-collapse:collapse; font-size:.78rem; }
+  .history-table th,.history-table td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--sl-color-gray-6); white-space:nowrap; }
+  .history-table th { color:var(--sl-color-gray-3); font-weight:700; }
+  .history-table td { color:var(--sl-color-gray-2); }
+  .remove-record { border:0; background:transparent; color:#f87171; cursor:pointer; font:inherit; font-size:.74rem; }
+  .empty-state { color:var(--sl-color-gray-4); font-size:.8rem; padding:13px 4px; }
+  .warning-text { color:#f59e0b; margin:12px 0 0; }
+  .sources { margin-top:24px; padding-top:15px; border-top:1px solid var(--sl-color-gray-6); color:var(--sl-color-gray-3); font-size:.72rem; line-height:1.5; }
+  .sources p { margin:6px 0; }
+  .sources a { color:var(--sl-color-accent-high); }
+  @media (max-width:900px) { .mse-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:650px) {
+    .card { padding:15px; }
+    .patient-grid,.mse-grid,.clinical-followup-grid,.safety-grid { grid-template-columns:1fr; }
+    .scale-question { grid-template-columns:1fr; }
+    .score-panel { align-items:flex-start; flex-direction:column; }
+    .action-row > button { width:100%; }
+    .history-heading { align-items:flex-start; }
+    .trend-grid { grid-template-columns:1fr; }
+    .trend-row { grid-template-columns:70px minmax(35px,1fr) 44px; }
+  }
+</style>
