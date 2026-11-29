@@ -200,6 +200,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <small>Investigue bipolaridade antes de considerar depressão unipolar e durante respostas atípicas a antidepressivos.</small>
           </label>
         </div>
+        <aside class="followup-guidance">
+          <strong>Ritmo de acompanhamento · referência do Ministério da Saúde</strong>
+          <p>Na fase aguda, planeje reavaliações próximas após início ou ajuste do tratamento; a Linha de Cuidado descreve fase aguda de cerca de 2–3 meses e fase de continuidade de 4–6 meses. Após remissão, o tratamento costuma ser mantido por pelo menos 6–9 meses, podendo ser mais longo quando há risco de recaída. Ajuste o intervalo conforme gravidade, risco, resposta e tolerabilidade.</p>
+          <a href="https://linhasdecuidado.saude.gov.br/portal/depressao/" target="_blank" rel="noopener noreferrer">Consultar Linha de Cuidado da Depressão</a>
+        </aside>
       </section>
 
       <section class="tab-panel" role="tabpanel" data-panel="anxiety" hidden>
@@ -267,6 +272,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           </label>
         </div>
         <p class="instrument-caveat">A EGPA total varia de 0 a 20. A Linha de Cuidado do Ministério da Saúde recomenda seu uso para monitorar a evolução, mas não estabelece faixas de gravidade por pontuação total. Compare a trajetória e os itens com a avaliação clínica.</p>
+        <aside class="followup-guidance">
+          <strong>Ritmo de acompanhamento · referência do Ministério da Saúde</strong>
+          <p>Após iniciar medicação, a Linha de Cuidado sugere retorno em cerca de 1 semana para adesão e efeitos adversos, e nova reavaliação por volta da 4ª semana. Em remissão, o acompanhamento pode ser mensal; após estabilização e a partir do 4º mês, pode passar a cada 2 meses. Individualize conforme gravidade, risco e resposta.</p>
+          <a href="https://linhasdecuidado.saude.gov.br/portal/ansiedade/" target="_blank" rel="noopener noreferrer">Consultar Linha de Cuidado da Ansiedade</a>
+        </aside>
       </section>
     </section>
 
@@ -986,6 +996,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .safety-alert { margin-top:13px; padding:12px 14px; border-radius:9px; border:1px solid #dc7777; border-left:4px solid #dc2626; background:rgba(220,38,38,.09); color:var(--sl-color-gray-1); font-size:.8rem; line-height:1.45; }
   .safety-alert p { margin:4px 0 0; }
   .instrument-caveat { color:var(--sl-color-gray-4); font-size:.73rem; line-height:1.45; margin:12px 0 0; }
+  .followup-guidance { margin-top:14px; padding:12px 14px; border:1px solid var(--sl-color-gray-6); border-radius:9px; background:var(--sl-color-bg); color:var(--sl-color-gray-3); font-size:.75rem; line-height:1.5; }
+  .followup-guidance strong { color:var(--sl-color-white); }
+  .followup-guidance p { margin:5px 0; }
+  .followup-guidance a { color:var(--sl-color-accent-high); }
   .safety-card { border-color:color-mix(in srgb,#dc7777 45%,var(--sl-color-gray-5)); }
   .action-row { margin-bottom:8px; }
   .action-feedback { min-height:1em; margin:8px 0; color:#16a34a; font-size:.77rem; }
