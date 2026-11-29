@@ -578,6 +578,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       );
     };
 
+    if (candidate.clinical !== undefined) {
+      if (!candidate.clinical || typeof candidate.clinical !== 'object' || Array.isArray(candidate.clinical)) return false;
+      if (!Object.values(candidate.clinical as Record<string, unknown>).every((item) => typeof item === 'string')) return false;
+    }
     return validScale(candidate.phq9, 3, 9) && validScale(candidate.egpa, 4, 5);
   }
 
@@ -831,7 +835,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     const append = (label: string, value: string) => {
       const clean = value.trim();
-      if (clean) lines.push(label + ': ' + clean.replace(/[.\\s]+$/, '') + '.');
+      if (clean) lines.push(label + ': ' + clean.replace(/[.\s]+$/, '') + '.');
     };
 
     append('QP', clinical['chief-complaint']);
@@ -850,7 +854,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     const mental = getMentalState();
     if (mental) {
-      const narrative = mental.summary.replace(/^Exame psíquico:\\s*/i, '');
+      const narrative = mental.summary.replace(/^Exame psíquico:\s*/i, '');
       append('Exame psíquico', narrative);
     }
 
@@ -931,7 +935,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     }
 
     lines.push('', 'Instrumentos auxiliares; interpretar em conjunto com entrevista, exame clínico e julgamento profissional. Campos não preenchidos não representam achados negativos.');
-    return lines.join('\\n');
+    return lines.join('\n');
   }
 
   $('#btn-generate-note')?.addEventListener('click', () => {
