@@ -40,8 +40,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       </div>
       <div class="patient-grid">
         <label class="field">
-          <span>Código / iniciais do paciente <b>*</b></span>
-          <input id="patient-code" type="text" maxlength="50" placeholder="Ex.: P-024 ou M.A.S." autocomplete="off" />
+          <span>Nome, iniciais ou código do paciente <b>*</b></span>
+          <input id="patient-code" type="text" maxlength="80" placeholder="Prefira iniciais ou código institucional" autocomplete="off" />
         </label>
         <label class="field">
           <span>Sexo registrado</span>
@@ -57,16 +57,85 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <input id="patient-age" type="number" min="0" max="120" inputmode="numeric" placeholder="Não informada" />
         </label>
         <label class="field">
-          <span>Data da avaliação</span>
-          <input id="visit-date" type="date" />
+          <span>Data de nascimento</span>
+          <input id="patient-dob" type="date" />
+        </label>
+        <label class="field">
+          <span>Ocupação / trabalho</span>
+          <input id="patient-occupation" type="text" maxlength="120" placeholder="Ocupação atual" />
+        </label>
+        <label class="field">
+          <span>Religião / espiritualidade</span>
+          <input id="patient-religion" type="text" maxlength="120" placeholder="Se pertinente à avaliação" />
+        </label>
+        <label class="field">
+          <span>Estado conjugal</span>
+          <input id="patient-marital-status" type="text" maxlength="80" placeholder="Solteiro(a), casado(a), etc." />
+        </label>
+        <label class="field" id="parity-field" hidden>
+          <span>Paridade / história obstétrica</span>
+          <input id="patient-parity" type="text" maxlength="80" placeholder="Ex.: G2P1A0" />
+        </label>
+        <label class="field">
+          <span>Acompanhante</span>
+          <input id="patient-companion" type="text" maxlength="120" placeholder="Ex.: comparece desacompanhada; acompanhada pela mãe" />
         </label>
       </div>
-      <p class="field-help">O sexo é um dado de identificação clínica. Ele não determina identidade de gênero, comportamento ou diagnóstico psiquiátrico.</p>
+      <p class="field-help">O sexo é um dado de identificação clínica e não determina identidade de gênero ou diagnóstico. Prefira iniciais/código; não registre CPF, CNS, endereço ou outros identificadores diretos.</p>
+    </section>
+
+    <section class="card anamnesis-card">
+      <div class="section-heading">
+        <span class="step-number">02</span>
+        <div>
+          <h2>Anamnese e história clínica</h2>
+          <p>Campos livres para registrar a narrativa clínica. O texto final será organizado no padrão de prontuário, sem listas automáticas.</p>
+        </div>
+      </div>
+      <label class="field full-field" for="chief-complaint">
+        <span>QP · Queixa principal</span>
+        <input id="chief-complaint" type="text" maxlength="500" placeholder="Queixa principal, preferencialmente nas palavras do paciente." />
+      </label>
+      <label class="field full-field" for="hpi">
+        <span>HDA · História da doença atual</span>
+        <textarea id="hpi" rows="5" placeholder="Sintomas, início, cronologia, evolução, fatores associados, repercussão funcional, tratamentos utilizados e avaliações anteriores."></textarea>
+      </label>
+      <h3 class="subsection-title">HPP · História patológica pregressa</h3>
+      <div class="clinical-followup-grid">
+        <label class="field" for="history-diagnoses">
+          <span>Diagnósticos prévios / comorbidades</span>
+          <textarea id="history-diagnoses" rows="2" placeholder="Condições clínicas e psiquiátricas prévias."></textarea>
+        </label>
+        <label class="field" for="history-hospitalizations">
+          <span>Internações anteriores</span>
+          <textarea id="history-hospitalizations" rows="2" placeholder="Motivo, período e serviço, se relevantes."></textarea>
+        </label>
+        <label class="field" for="history-allergies">
+          <span>Alergias / reações adversas</span>
+          <textarea id="history-allergies" rows="2" placeholder="Substância e reação; diferencie alergia de intolerância."></textarea>
+        </label>
+        <label class="field" for="history-surgeries">
+          <span>Cirurgias / procedimentos prévios</span>
+          <textarea id="history-surgeries" rows="2" placeholder="Procedimentos e datas, se pertinentes."></textarea>
+        </label>
+      </div>
+      <label class="field full-field" for="regular-medications">
+        <span>MUC · Medicações de uso contínuo</span>
+        <textarea id="regular-medications" rows="2" placeholder="Nome, dose, via, frequência e tempo de uso. Registre explicitamente quando não houver uso contínuo."></textarea>
+      </label>
+      <label class="field full-field" for="previous-medications">
+        <span>História medicamentosa</span>
+        <textarea id="previous-medications" rows="3" placeholder="Medicamentos já utilizados, resposta, motivo de suspensão, intolerâncias e efeitos adversos."></textarea>
+      </label>
+      <label class="field full-field" for="habits">
+        <span>HEV · Hábitos e estilo de vida</span>
+        <textarea id="habits" rows="3" placeholder="Tabaco, álcool, outras substâncias, sono, alimentação, atividade física, rotina e rede de apoio, conforme pertinente."></textarea>
+      </label>
     </section>
 
     <section class="card mental-card">
       <div class="section-heading">
-        <span class="step-number">02</span>
+        <span class="step-number">03</span>
         <div>
           <h2>Exame do estado mental</h2>
           <p>Selecione apenas o que foi efetivamente avaliado. Campos vazios serão registrados como não avaliados.</p>
@@ -98,9 +167,35 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <div id="mse-preview" class="preview-box" aria-live="polite">A prévia do exame será exibida aqui.</div>
     </section>
 
+    <section class="card clinical-assessment-card">
+      <div class="section-heading">
+        <span class="step-number">04</span>
+        <div>
+          <h2>Exame físico, hipóteses e conduta</h2>
+          <p>Registre apenas os achados examinados e as decisões efetivamente tomadas.</p>
+        </div>
+      </div>
+      <label class="field full-field" for="physical-exam">
+        <span>EF · Exame físico</span>
+        <textarea id="physical-exam" rows="4" placeholder="SSVV, estado geral, ACV, AR, exame neurológico e outros sistemas conforme indicação clínica."></textarea>
+      </label>
+      <label class="field full-field" for="diagnostic-hypothesis">
+        <span>HD · Hipótese(s) diagnóstica(s)</span>
+        <textarea id="diagnostic-hypothesis" rows="2" placeholder="Hipóteses e diagnósticos diferenciais, com justificativa clínica quando pertinente."></textarea>
+      </label>
+      <label class="field full-field" for="diagnostic-cid">
+        <span>CID-10 (quando aplicável)</span>
+        <input id="diagnostic-cid" type="text" maxlength="120" placeholder="Código e descrição; não atribua automaticamente." />
+      </label>
+      <label class="field full-field" for="clinical-conduct">
+        <span>CD · Conduta</span>
+        <textarea id="clinical-conduct" rows="4" placeholder="Psicoterapia, tratamento farmacológico, orientações, exames, encaminhamentos e plano de seguimento. Descreva o que foi decidido nesta consulta."></textarea>
+      </label>
+    </section>
+
     <section class="card followup-card">
       <div class="section-heading">
-        <span class="step-number">03</span>
+        <span class="step-number">05</span>
         <div>
           <h2>Acompanhamento longitudinal</h2>
           <p>Abra o formulário correspondente ao quadro acompanhado. Os instrumentos devem ser reaplicados de forma consistente nas consultas seguintes.</p>
@@ -282,7 +377,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     <section class="card safety-card">
       <div class="section-heading">
-        <span class="step-number">04</span>
+        <span class="step-number">06</span>
         <div>
           <h2>Segurança e risco de suicídio</h2>
           <p>Revise em todas as consultas. Não é uma escala de risco nem substitui avaliação clínica individualizada.</p>
@@ -351,14 +446,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     <section class="card output-card">
       <div class="section-heading">
-        <span class="step-number">05</span>
+        <span class="step-number">07</span>
         <div>
-          <h2>Síntese e histórico</h2>
-          <p>Gere uma nota, registre a avaliação e acompanhe os resultados em consultas sucessivas.</p>
+          <h2>Prontuário e histórico</h2>
+          <p>Gere o prontuário narrativo, registre a avaliação e acompanhe os resultados em consultas sucessivas.</p>
         </div>
       </div>
       <div class="action-row">
-        <button type="button" class="btn-primary" id="btn-generate-note">Gerar síntese para o prontuário</button>
+        <button type="button" class="btn-primary" id="btn-generate-note">Gerar prontuário narrativo</button>
         <button type="button" class="btn-secondary" id="btn-save-record">Registrar avaliação no histórico</button>
         <button type="button" class="btn-secondary" id="btn-copy-note">Copiar síntese</button>
       </div>
@@ -412,11 +507,24 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     suicideItemPositive?: boolean;
   };
 
+  type PatientIdentity = {
+    code: string;
+    sex: string;
+    age: number | null;
+    dateOfBirth?: string;
+    occupation?: string;
+    religion?: string;
+    maritalStatus?: string;
+    parity?: string;
+    companion?: string;
+  };
+
   type PsychiatryRecord = {
     id: string;
     date: string;
     createdAt: string;
-    patient: { code: string; sex: string; age: number | null };
+    patient: PatientIdentity;
+    clinical?: Record<string, string>;
     mentalState?: { findings: Record<string, string>; observations: string; summary: string };
     phq9?: { diagnosis: string; responses: Array<number | null>; score: ScoreRecord; functionalImpact: string; treatment: string; adherence: string; effects: string; maniaHistory: string };
     egpa?: { diagnosis: string; responses: Array<number | null>; score: ScoreRecord; treatment: string; adherence: string; effects: string };
@@ -425,7 +533,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   type PsychiatrySession = {
     schemaVersion: 1;
-    patient: { code: string; sex: string; age: number | null };
+    patient: PatientIdentity;
     records: PsychiatryRecord[];
   };
 
@@ -435,7 +543,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   })[char] || char);
 
-  function isPatientIdentity(value: unknown): value is { code: string; sex: string; age: number | null } {
+  function isPatientIdentity(value: unknown): value is PatientIdentity {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
     const candidate = value as Record<string, unknown>;
     return typeof candidate.code === 'string' &&
@@ -470,6 +578,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       );
     };
 
+    if (candidate.clinical !== undefined) {
+      if (!candidate.clinical || typeof candidate.clinical !== 'object' || Array.isArray(candidate.clinical)) return false;
+      if (!Object.values(candidate.clinical as Record<string, unknown>).every((item) => typeof item === 'string')) return false;
+    }
     return validScale(candidate.phq9, 3, 9) && validScale(candidate.egpa, 4, 5);
   }
 
@@ -491,6 +603,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const sexInput = $('#patient-sex') as HTMLSelectElement;
   const ageInput = $('#patient-age') as HTMLInputElement;
   const dateInput = $('#visit-date') as HTMLInputElement;
+  const patientExtraInputs: Record<string, HTMLInputElement> = {
+    dateOfBirth: $('#patient-dob') as HTMLInputElement,
+    occupation: $('#patient-occupation') as HTMLInputElement,
+    religion: $('#patient-religion') as HTMLInputElement,
+    maritalStatus: $('#patient-marital-status') as HTMLInputElement,
+    parity: $('#patient-parity') as HTMLInputElement,
+    companion: $('#patient-companion') as HTMLInputElement,
+  };
   const noteOutput = $('#note-output') as HTMLDivElement;
   const feedback = $('#action-feedback') as HTMLParagraphElement;
 
@@ -503,13 +623,29 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   codeInput.value = patient.code || '';
   sexInput.value = patient.sex || '';
   ageInput.value = patient.age == null ? '' : String(patient.age);
+  Object.entries(patientExtraInputs).forEach(([key, input]) => {
+    input.value = String((patient as unknown as Record<string, unknown>)[key] ?? '');
+  });
 
-  function getPatientFromForm() {
+  function updateParityVisibility() {
+    const field = $('#parity-field') as HTMLElement;
+    field.hidden = sexInput.value !== 'feminino';
+    if (field.hidden) patientExtraInputs.parity.value = '';
+  }
+  updateParityVisibility();
+
+  function getPatientFromForm(): PatientIdentity {
     const age = ageInput.value.trim() ? Number(ageInput.value) : null;
     return {
       code: codeInput.value.trim(),
       sex: sexInput.value,
       age: age !== null && Number.isFinite(age) && age >= 0 ? age : null,
+      dateOfBirth: patientExtraInputs.dateOfBirth.value,
+      occupation: patientExtraInputs.occupation.value.trim(),
+      religion: patientExtraInputs.religion.value.trim(),
+      maritalStatus: patientExtraInputs.maritalStatus.value.trim(),
+      parity: patientExtraInputs.parity.value.trim(),
+      companion: patientExtraInputs.companion.value.trim(),
     };
   }
 
@@ -615,7 +751,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     return {
       findings,
       observations,
-      summary: composeMentalStateSummary(findings, sexInput.value, ageInput.value ? Number(ageInput.value) : undefined, observations),
+      summary: composeMentalStateSummary(findings, undefined, undefined, observations),
     };
   }
 
@@ -623,6 +759,32 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const mental = getMentalState();
     $('#mse-preview')!.textContent = mental?.summary || 'Exame do estado mental não realizado ou não registrado.';
   });
+
+  const clinicalFieldIds = [
+    'chief-complaint',
+    'hpi',
+    'history-diagnoses',
+    'history-hospitalizations',
+    'history-allergies',
+    'history-surgeries',
+    'regular-medications',
+    'previous-medications',
+    'habits',
+    'physical-exam',
+    'diagnostic-hypothesis',
+    'diagnostic-cid',
+    'clinical-conduct',
+  ];
+
+  function collectClinicalFields(): Record<string, string> {
+    const result: Record<string, string> = {};
+    clinicalFieldIds.forEach((id) => {
+      const field = $('#' + id) as HTMLInputElement | HTMLTextAreaElement | null;
+      const value = field?.value.trim() || '';
+      if (value) result[id] = value;
+    });
+    return result;
+  }
 
   function getSafetyData(): Record<string, string> {
     const ids = ['risk-death', 'risk-suicidal', 'risk-plan', 'risk-intent', 'risk-means', 'risk-attempt'];
@@ -647,75 +809,132 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     $<HTMLSelectElement>('#' + id)?.addEventListener('change', updateSafetyWarning);
   });
 
+  function formatDatePt(value: string): string {
+    if (!value) return '';
+    const parts = value.split('-');
+    return parts.length === 3 ? parts.reverse().join('/') : value;
+  }
+
   function buildNote(): string {
     const p = getPatientFromForm();
-    const date = dateInput.value || localDate();
-    const lines: string[] = [
-      '### Avaliação psiquiátrica · ' + date,
-      '**Identificação:** ' + (p.code || 'Não informada') + (p.age !== null ? ' · ' + p.age + ' anos' : '') + (p.sex ? ' · sexo ' + p.sex : ''),
-      '',
-    ];
+    const date = formatDatePt(dateInput.value || localDate());
+    const clinical = collectClinicalFields();
+    const lines: string[] = ['AVALIAÇÃO PSIQUIÁTRICA · ' + date, ''];
+
+    const identity: string[] = [];
+    if (p.code) identity.push(p.code);
+    if (p.sex) identity.push('sexo ' + p.sex);
+    if (p.age !== null) identity.push(p.age + ' anos');
+    if (p.dateOfBirth) identity.push('DN ' + formatDatePt(p.dateOfBirth));
+    if (p.occupation) identity.push('ocupação: ' + p.occupation);
+    if (p.religion) identity.push('religião/espiritualidade: ' + p.religion);
+    if (p.maritalStatus) identity.push('estado conjugal: ' + p.maritalStatus);
+    if (p.parity && p.sex === 'feminino') identity.push('história obstétrica: ' + p.parity);
+    if (p.companion) identity.push('acompanhante: ' + p.companion);
+    if (identity.length) lines.push('ID: ' + identity.join('; ') + '.');
+
+    const append = (label: string, value: string) => {
+      const clean = value.trim();
+      if (clean) lines.push(label + ': ' + clean.replace(/[.\s]+$/, '') + '.');
+    };
+
+    append('QP', clinical['chief-complaint']);
+    append('HDA', clinical.hpi);
+
+    const historyParts: string[] = [];
+    if (clinical['history-diagnoses']) historyParts.push('diagnósticos prévios: ' + clinical['history-diagnoses']);
+    if (clinical['history-hospitalizations']) historyParts.push('internações: ' + clinical['history-hospitalizations']);
+    if (clinical['history-allergies']) historyParts.push('alergias/reações: ' + clinical['history-allergies']);
+    if (clinical['history-surgeries']) historyParts.push('cirurgias/procedimentos: ' + clinical['history-surgeries']);
+    append('HPP', historyParts.join('; '));
+
+    append('MUC', clinical['regular-medications']);
+    append('História medicamentosa', clinical['previous-medications']);
+    append('HEV', clinical.habits);
 
     const mental = getMentalState();
-    if (mental) lines.push('**Exame do estado mental**', mental.summary, '');
+    if (mental) {
+      const narrative = mental.summary.replace(/^Exame psíquico:\s*/i, '');
+      append('Exame psíquico', narrative);
+    }
 
+    append('EF', clinical['physical-exam']);
+
+    const hypothesis = clinical['diagnostic-hypothesis'];
+    const cid = clinical['diagnostic-cid'];
+    append('HD', [hypothesis, cid ? 'CID-10: ' + cid : ''].filter(Boolean).join(' '));
+
+    const conduct = clinical['clinical-conduct'];
+    append('CD', conduct);
+
+    const followupParagraphs: string[] = [];
     const phqAnswers = collectScaleAnswers('data-phq-item', 9);
     const phq = scorePhq9(phqAnswers);
     if (phq.answered > 0) {
-      lines.push('**Depressão · PHQ-9**');
+      const parts: string[] = [];
       const diagnosis = ($('#depression-diagnosis') as HTMLSelectElement).value;
-      if (diagnosis) lines.push('Condição em acompanhamento: ' + diagnosis + '.');
-      lines.push(phq.complete
-        ? 'Pontuação: ' + phq.score + '/27 (' + phq.severity + '). ' + (phq.positiveScreen ? 'Rastreamento positivo pelo ponto de corte do MS (≥9).' : 'Abaixo do ponto de corte do MS (≥9).')
-        : 'Questionário incompleto: ' + phq.answered + '/9 itens respondidos.');
+      if (diagnosis) parts.push('condição em acompanhamento: ' + diagnosis);
+      parts.push(phq.complete
+        ? 'PHQ-9 ' + phq.score + '/27 (' + phq.severity + '), ' + (phq.positiveScreen ? 'rastreio positivo' : 'abaixo do ponto de corte') + ' adotado na Linha de Cuidado do Ministério da Saúde (≥9)'
+        : 'PHQ-9 incompleto (' + phq.answered + '/9 itens respondidos)');
       const functional = ($('#phq-function') as HTMLSelectElement).value;
-      if (functional) lines.push('Impacto funcional: ' + functional + '.');
+      if (functional) parts.push('impacto funcional: ' + functional);
       const treatment = ($('#depression-treatment') as HTMLTextAreaElement).value.trim();
       const adherence = ($('#depression-adherence') as HTMLSelectElement).value;
       const effects = ($('#depression-effects') as HTMLTextAreaElement).value.trim();
       const mania = ($('#depression-mania') as HTMLSelectElement).value;
-      if (treatment) lines.push('Tratamento atual: ' + treatment);
-      if (adherence) lines.push('Adesão: ' + adherence + '.');
-      if (effects) lines.push('Efeitos adversos: ' + effects);
-      if (mania) lines.push('História de mania/hipomania: ' + mania + '.');
-      if (phq.suicideItemPositive) lines.push('**Atenção:** item 9 positivo; requer avaliação específica de suicidabilidade, não substituída pela pontuação do PHQ-9.');
-      lines.push('');
+      if (treatment) parts.push('tratamento: ' + treatment);
+      if (adherence) parts.push('adesão: ' + adherence);
+      if (effects) parts.push('tolerabilidade/efeitos adversos: ' + effects);
+      if (mania) parts.push('história de mania/hipomania: ' + mania);
+      if (phq.suicideItemPositive) parts.push('item 9 positivo, exigindo avaliação específica de suicidabilidade');
+      followupParagraphs.push(parts.join('; ') + '.');
     }
 
     const egpaAnswers = collectScaleAnswers('data-egpa-item', 5);
     const egpa = scoreEgpa(egpaAnswers);
     if (egpa.answered > 0) {
-      lines.push('**Ansiedade · EGPA**');
+      const parts: string[] = [];
       const diagnosis = ($('#anxiety-diagnosis') as HTMLSelectElement).value;
-      if (diagnosis) lines.push('Condição em acompanhamento: ' + diagnosis + '.');
-      lines.push(egpa.complete
-        ? 'Pontuação: ' + egpa.score + '/20. Interpretar a evolução dos itens e do total em conjunto com a avaliação clínica; não há faixas oficiais de gravidade para a soma.'
-        : 'Escala incompleta: ' + egpa.answered + '/5 itens respondidos.');
+      if (diagnosis) parts.push('condição em acompanhamento: ' + diagnosis);
+      parts.push(egpa.complete
+        ? 'EGPA ' + egpa.score + '/20'
+        : 'EGPA incompleta (' + egpa.answered + '/5 itens respondidos)');
+      if (egpa.complete) parts.push('interpretar a trajetória e os itens em conjunto com a avaliação clínica, pois não há faixas oficiais para a soma');
       const treatment = ($('#anxiety-treatment') as HTMLTextAreaElement).value.trim();
       const adherence = ($('#anxiety-adherence') as HTMLSelectElement).value;
       const effects = ($('#anxiety-effects') as HTMLTextAreaElement).value.trim();
-      if (treatment) lines.push('Tratamento atual: ' + treatment);
-      if (adherence) lines.push('Adesão: ' + adherence + '.');
-      if (effects) lines.push('Efeitos adversos: ' + effects);
-      lines.push('');
+      if (treatment) parts.push('tratamento: ' + treatment);
+      if (adherence) parts.push('adesão: ' + adherence);
+      if (effects) parts.push('tolerabilidade/efeitos adversos: ' + effects);
+      followupParagraphs.push(parts.join('; ') + '.');
     }
+    if (followupParagraphs.length) lines.push('Acompanhamento por instrumentos: ' + followupParagraphs.join(' '));
 
     const safety = getSafetyData();
     if (Object.keys(safety).length > 0) {
-      lines.push('**Segurança / suicidabilidade**');
       const labels: Record<string, string> = {
-        'risk-death': 'Ideias de morte',
-        'risk-suicidal': 'Ideação suicida atual',
-        'risk-plan': 'Plano suicida',
-        'risk-intent': 'Intenção',
-        'risk-means': 'Acesso a meios',
-        'risk-attempt': 'Tentativa prévia/recente',
-        notes: 'Fatores de proteção / plano de segurança',
+        'risk-death': 'ideias de morte',
+        'risk-suicidal': 'ideação suicida atual',
+        'risk-plan': 'plano suicida',
+        'risk-intent': 'intenção/expectativa de agir',
+        'risk-means': 'acesso a meios potencialmente letais',
+        'risk-attempt': 'tentativa prévia ou recente',
+        notes: 'fatores de proteção/rede de apoio/plano de segurança',
       };
-      Object.entries(safety).forEach(([key, value]) => lines.push((labels[key] || key) + ': ' + value + '.'));
-      lines.push('');
+      const values: Record<string, string> = {
+        ausente: 'ausente após investigação',
+        presente: 'presente',
+        previa: 'tentativa prévia',
+        recente: 'tentativa recente',
+      };
+      const safetyText = Object.entries(safety)
+        .map(([key, value]) => (labels[key] || key) + ': ' + (values[value] || value))
+        .join('; ');
+      append('Avaliação de segurança', safetyText);
     }
-    lines.push('_Instrumentos auxiliares; interpretar em conjunto com entrevista, exame clínico e julgamento profissional._');
+
+    lines.push('', 'Instrumentos auxiliares; interpretar em conjunto com entrevista, exame clínico e julgamento profissional. Campos não preenchidos não representam achados negativos.');
     return lines.join('\n');
   }
 
@@ -751,8 +970,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const hasPhq = phqScore.answered > 0;
     const hasEgpa = egpaScore.answered > 0;
     const safety = getSafetyData();
+    const clinical = collectClinicalFields();
+    const hasClinical = Object.keys(clinical).length > 0;
 
-    if (!mentalState && !hasPhq && !hasEgpa && Object.keys(safety).length === 0) {
+    if (!mentalState && !hasPhq && !hasEgpa && !hasClinical && Object.keys(safety).length === 0) {
       showFeedback('Preencha ao menos uma seção antes de registrar a avaliação.', true);
       return null;
     }
@@ -762,6 +983,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       date: visitDate,
       createdAt: new Date().toISOString(),
       patient: currentPatient,
+      clinical: hasClinical ? clinical : undefined,
       mentalState,
       phq9: hasPhq ? {
         diagnosis: ($('#depression-diagnosis') as HTMLSelectElement).value,
@@ -896,6 +1118,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         codeInput.value = patient.code || '';
         sexInput.value = patient.sex || '';
         ageInput.value = patient.age == null ? '' : String(patient.age);
+        Object.entries(patientExtraInputs).forEach(([key, field]) => {
+          field.value = String((patient as unknown as Record<string, unknown>)[key] ?? '');
+        });
+        updateParityVisibility();
         persistSession();
         showFeedback('Histórico importado nesta sessão.');
       } catch {
@@ -916,8 +1142,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     showFeedback('Histórico apagado desta sessão.');
   });
 
-  [codeInput, sexInput, ageInput].forEach((input) => {
+  [codeInput, sexInput, ageInput, ...Object.values(patientExtraInputs)].forEach((input) => {
     input.addEventListener('change', () => {
+      updateParityVisibility();
       const current = getPatientFromForm();
       if (records.length > 0 && records.some((record) => record.patient.code !== current.code)) {
         showFeedback('O código do paciente não pode ser alterado enquanto houver histórico. Exporte ou apague antes.', true);
@@ -953,6 +1180,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .section-heading h2 { margin:0 0 3px; font-size:1.08rem; color:var(--sl-color-white); }
   .section-heading p { margin:0; color:var(--sl-color-gray-3); font-size:.8rem; line-height:1.45; }
   .patient-grid,.mse-grid,.clinical-followup-grid,.safety-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+  .subsection-title { margin:18px 0 10px; padding-top:14px; border-top:1px solid var(--sl-color-gray-6); color:var(--sl-color-white); font-size:.88rem; }
+  .note-output { font-family:inherit; }
   .field { display:flex; flex-direction:column; gap:6px; min-width:0; color:var(--sl-color-gray-2); font-size:.82rem; font-weight:600; }
   .field b { color:#f87171; }
   .field input,.field select,.field textarea,.scale-question select { box-sizing:border-box; width:100%; min-width:0; border:1px solid var(--sl-color-gray-5); border-radius:8px; background:var(--sl-color-bg); color:var(--sl-color-white); font:inherit; font-weight:400; padding:9px 10px; }

@@ -49,7 +49,7 @@ describe('Avaliação psiquiátrica estruturada', () => {
       42,
     );
     expect(result).toContain('sexo feminino');
-    expect(result).toContain('**Humor:** Deprimido.');
+    expect(result).toContain('humor deprimido');
     expect(result).not.toContain('Orientação:');
   });
 
@@ -68,4 +68,26 @@ describe('Avaliação psiquiátrica estruturada', () => {
     expect(result.complete).toBe(false);
     expect(result.score).toBeUndefined();
   });
+  it('gera o exame psíquico em texto corrido, sem tópicos ou campos não avaliados', () => {
+    const result = composeMentalStateSummary({
+      apresentacao: 'adequada',
+      atitude: 'colaborativa',
+      contato: 'superficial',
+      consciencia: 'sonolento',
+      humor: 'deprimido',
+    });
+    expect(result).toContain('Exame psíquico:');
+    expect(result).toContain('atitude na entrevista colaborativa');
+    expect(result).toContain('contato superficial');
+    expect(result).toContain('humor deprimido');
+    expect(result).not.toContain('não avaliado');
+    expect(result).not.toContain('\n- ');
+  });
+
+  it('mantém os dados de identificação antes do texto corrido quando fornecidos', () => {
+    const result = composeMentalStateSummary({ orientacao: 'preservada' }, 'feminino', 22);
+    expect(result).toContain('Paciente (sexo feminino, 22 anos).');
+    expect(result).toContain('orientação autopsíquica e alopsíquica preservadas');
+  });
+
 });
