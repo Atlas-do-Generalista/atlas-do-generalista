@@ -754,6 +754,7 @@ export const SAFETY_ALERTS_DOR_TORACICA: ClinicalSafetyAlert[] = [
       'Paciente com dor torácica de início instantâneo/rasgante associada a déficit de pulsos periféricos ou assimetria de PA. Risco iminente de rotura aórtica ou oclusão coronariana/carotídea.',
     relatedHypothesisId: 'disseccao_aorta',
     triggeredByFindings: ['dor_subita_intensidade_maxima', 'assimetria_pulsos_ou_pa'],
+    triggerMode: 'all',
     immediateActionRequired:
       'Controle rigoroso e imediato de FC (< 60 bpm com betabloqueador IV, ex: esmolol/metoprolol) e PAS (< 100-120 mmHg com nitroprussiato/clevidipina se FC já controlada). Solicitar AngioTC de urgência e contactar sobreaviso cirúrgico cardiovascular.',
     ruleReference: 'AHA/ACC Aortic Guidelines 2022 / Protocolo ADD-RS.',
@@ -766,6 +767,7 @@ export const SAFETY_ALERTS_DOR_TORACICA: ClinicalSafetyAlert[] = [
       'Instabilidade hemodinâmica ou choque obstrutivo associado à assimetria auscultatória e timpanismo. NÃO aguardar radiografia de tórax!',
     relatedHypothesisId: 'pneumotorax_hipertensivo',
     triggeredByFindings: ['desvio_traqueia_choque', 'abolicao_murmurio_e_timpanismo'],
+    triggerMode: 'any',
     immediateActionRequired:
       'Toracostomia com agulha ou digitotoracostomia imediata no 4º/5º espaço intercostal entre a linha axilar anterior e média, seguida de drenagem torácica em selo d água.',
     ruleReference: 'ATLS 10ª Edição / Medicina de Emergência Baseada em Evidências.',
@@ -778,6 +780,7 @@ export const SAFETY_ALERTS_DOR_TORACICA: ClinicalSafetyAlert[] = [
       'Dor torácica grave após vômitos com crepitação ou enfisema subcutâneo. Risco fulminante de mediastinite e choque séptico.',
     relatedHypothesisId: 'ruptura_esofagica',
     triggeredByFindings: ['vomito_violento_precedendo_dor', 'enfisema_subcutaneo_cervical'],
+    triggerMode: 'all',
     immediateActionRequired:
       'Dieta zero absoluta, antibioticoterapia de amplo espectro cobrindo anaeróbios e gram-negativos, analgesia, solicitar TC de tórax urgente e avaliação cirúrgica torácica.',
     ruleReference: 'ESMO Esophageal Perforations Guidelines.',

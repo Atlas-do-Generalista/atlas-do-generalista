@@ -62,23 +62,33 @@ export function composeSOAPSummary(
   const subjective = `${demografia}. ${qp} HDA: ${hda}`;
 
   // 2. O — Objetivo
-  // Sinais vitais informados
+  // Sinais vitais informados: extraídos exclusivamente de dados estruturados aferidos (ContextoPaciente)
   const ssvvParts: string[] = [];
-  if (general.pas && general.pad) ssvvParts.push(`PA ${general.pas}x${general.pad} mmHg`);
-  else if (general.pas) ssvvParts.push(`PAS ~${general.pas} mmHg`);
-  else if (textLower.includes('170')) ssvvParts.push('PAS ~170 mmHg');
+  const hasPas = general.pas != null && general.pas !== '';
+  const hasPad = general.pad != null && general.pad !== '';
+  if (hasPas && hasPad) {
+    ssvvParts.push(`PA ${general.pas}x${general.pad} mmHg`);
+  } else if (hasPas) {
+    ssvvParts.push(`PAS ${general.pas} mmHg (PAD não informada)`);
+  } else if (hasPad) {
+    ssvvParts.push(`PAD ${general.pad} mmHg (PAS não informada)`);
+  }
 
-  if (general.fc) ssvvParts.push(`FC ${general.fc} bpm`);
-  else if (textLower.includes('taquicard')) ssvvParts.push('Taquicardia');
+  if (general.fc != null && general.fc !== '') {
+    ssvvParts.push(`FC ${general.fc} bpm`);
+  }
 
-  if (general.temperatura) ssvvParts.push(`Temp ${general.temperatura} °C`);
-  else if (textLower.includes('39')) ssvvParts.push('Febre 39 °C (1d)');
+  if (general.temperatura != null && general.temperatura !== '') {
+    ssvvParts.push(`Temp ${general.temperatura} °C`);
+  }
 
-  if (general.fr) ssvvParts.push(`FR ${general.fr} irpm`);
-  else if (textLower.includes('fr e spo2 preservad') || textLower.includes('fr preservada')) ssvvParts.push('FR preservada');
+  if (general.fr != null && general.fr !== '') {
+    ssvvParts.push(`FR ${general.fr} irpm`);
+  }
 
-  if (general.spo2) ssvvParts.push(`SpO₂ ${general.spo2}%`);
-  else if (textLower.includes('spo2 preservad') || textLower.includes('ar ambiente')) ssvvParts.push('SpO₂ preservada');
+  if (general.spo2 != null && general.spo2 !== '') {
+    ssvvParts.push(`SpO₂ ${general.spo2}%`);
+  }
 
   const ssvvStr = ssvvParts.length > 0 ? ssvvParts.join(', ') : 'Não aferidos / não informados no momento';
 
@@ -105,7 +115,6 @@ export function composeSOAPSummary(
 
     if (dorPalpacao === 'absent') examParts.push('Dor à palpação abdominal: ausente');
     else if (dorPalpacao === 'present') examParts.push('Dor à palpação abdominal: presente');
-    else if (textLower.includes('sem dor abdominal')) examParts.push('Dor abdominal importante: negada no relato');
     else examParts.push('Palpação abdominal: não avaliada');
 
     if (distensao === 'present') examParts.push('Distensão abdominal: presente');
@@ -131,7 +140,10 @@ export function composeSOAPSummary(
     else if (enchimentoCapilar === 'absent') examParts.push('Perfusão: TEC preservado');
     else examParts.push('Perfusão periférica (TEC): não avaliada');
 
-    if (!general.glasgow_ocular && !textLower.includes('orientad') && !textLower.includes('sensório')) {
+    if (general.glasgow_ocular != null || general.gcs != null) {
+      const gcsVal = general.gcs ?? general.glasgow_ocular;
+      examParts.push(`Nível de consciência/GCS: ${gcsVal}`);
+    } else {
       examParts.push('Estado mental: não avaliado');
     }
   }
@@ -264,11 +276,11 @@ export function composeSOAPSummary(
     if (normalizeFindingStatus(findings['toque_retal_massa_fecal']) === 'not_assessed') criticalGaps.push('toque retal (quando indicado)');
   }
   if (infectionOrShockContext) {
-    if (!general.creatinina && !state.testResults.creatinina) criticalGaps.push('função renal');
-    if (!general.diurese_ml && !textLower.includes('diurese')) criticalGaps.push('débito urinário');
-    if (!general.glasgow_ocular && !textLower.includes('orientad') && !textLower.includes('sensório')) criticalGaps.push('estado mental / sensório');
-    if (!general.plaquetas && !state.testResults.plaquetas) criticalGaps.push('plaquetas / coagulograma');
-    if (!general.lactato && !state.testResults.lactato) criticalGaps.push('lactato sérico, se indicado pelo contexto');
+    if (general.creatinina == null && !state.testResults.creatinina) criticalGaps.push('função renal');
+    if (general.diurese_ml == null) criticalGaps.push('débito urinário');
+    if (general.glasgow_ocular == null && general.gcs == null) criticalGaps.push('estado mental / sensório');
+    if (general.plaquetas == null && !state.testResults.plaquetas) criticalGaps.push('plaquetas / coagulograma');
+    if (general.lactato == null && !state.testResults.lactato) criticalGaps.push('lactato sérico, se indicado pelo contexto');
   }
 
   // 4. P — Plano / Conduta: deriva de alertas e exames realmente cadastrados.
@@ -288,7 +300,7 @@ export function composeSOAPSummary(
     'Reavaliar após os resultados e diante de piora ou mudança clínica.',
   ];
 
-  // Montagem do texto em Markdown com plano telegráfico.
+  // Montagem do texto em Markdown com plano telegráfico e divisão ontológica explícita.
   const planLines = [
     ...(planImmediate.length ? [`- **Imediato:** ${planImmediate.join('; ')}.`] : []),
     `- **Investigação:** ${planInvestigation.length ? planInvestigation.join('; ') : 'Definir conforme avaliação clínica'}.`,
@@ -298,15 +310,18 @@ export function composeSOAPSummary(
   const formattedMarkdown = `### Síntese Clínica Integrada ${effectiveTag}
 
 **S — Subjetivo**  
-${subjective}
+- **Relato do paciente:** ${hda}  
+- **Identificação e apresentação:** ${demografia}. ${qp}  
 
 **O — Objetivo**  
-- **Sinais vitais:** ${ssvvStr}  
-- **Exame físico:** ${examStr}  
-- **Exames disponíveis:** ${testsStr}  
+- **Dados importados estruturados:**  
+  - Sinais vitais aferidos: ${ssvvStr}  
+  - Exames complementares disponíveis: ${testsStr}  
+- **Achados registrados (exame físico):** ${examStr || 'Nenhum achado registrado no momento'}  
+- **Não avaliados:** ${criticalGaps.length > 0 ? criticalGaps.join(', ') : 'Nenhuma lacuna crítica pendente'}  
 
 **A — Avaliação**  
-${unifyingSynthesis}
+- **Interpretação da ferramenta:** ${unifyingSynthesis}  
 
 *Diferenciais prioritários:*  
 ${priorityDifferentials.map((d, idx) => `${idx + 1}. **${d.name}** — ${d.oneLineRationale} ${d.severityTag ? `**${d.severityTag}**` : ''}`).join('\n')}

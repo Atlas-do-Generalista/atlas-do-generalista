@@ -38,7 +38,6 @@ export function analyzeProblemGroups(state: IDGState): ProblemGroupIntegration |
 
     const imported = (state.importedPatientContext || {}) as Record<string, unknown>;
     const hasTachycardia =
-      textLower.includes('taquicard') ||
       findings['taquicardia_fc_maior_100'] === 'present' ||
       findings['taquicardia_fc_maior_100'] === 'presente' ||
       (typeof imported.fc === 'number' && imported.fc > 100);

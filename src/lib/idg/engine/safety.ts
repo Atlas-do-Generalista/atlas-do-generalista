@@ -1,4 +1,5 @@
 import type { IDGState, ClinicalSafetyAlert } from '../types';
+import { normalizeFindingStatus } from '../types';
 import { IDGKnowledgeRegistry } from '../knowledge/registry';
 
 export function evaluateSafetyAlerts(state: IDGState): ClinicalSafetyAlert[] {
@@ -6,12 +7,21 @@ export function evaluateSafetyAlerts(state: IDGState): ClinicalSafetyAlert[] {
   const triggeredAlerts: ClinicalSafetyAlert[] = [];
 
   for (const alert of allAlerts) {
-    // Um alerta dispara imediatamente se ao menos um ou todos os achados engatilhadores forem positivos
-    const matchesAllRequired = alert.triggeredByFindings.every(
-      (findingId) => state.findings[findingId] === 'presente',
-    );
+    if (!alert.triggeredByFindings || alert.triggeredByFindings.length === 0) {
+      continue;
+    }
 
-    if (matchesAllRequired && alert.triggeredByFindings.length > 0) {
+    const mode = alert.triggerMode || 'all';
+    const isPresent = (findingId: string) => {
+      const status = normalizeFindingStatus(state.findings[findingId]);
+      return status === 'present';
+    };
+
+    const isTriggered = mode === 'any'
+      ? alert.triggeredByFindings.some(isPresent)
+      : alert.triggeredByFindings.every(isPresent);
+
+    if (isTriggered) {
       triggeredAlerts.push(alert);
     }
   }

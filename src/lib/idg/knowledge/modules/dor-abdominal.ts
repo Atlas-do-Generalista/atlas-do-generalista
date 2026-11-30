@@ -791,6 +791,7 @@ export const SAFETY_ALERTS_DOR_ABDOMINAL: ClinicalSafetyAlert[] = [
       'Dor abdominal intensa com exame físico inocente (ou em paciente com FA/cardiopatia). ATENÇÃO CRÍTICA: Lactato normal ou ausência de peritonite NÃO excluem isquemia mesentérica em janela inicial reversível!',
     relatedHypothesisId: 'isquemia_mesenterica_aguda',
     triggeredByFindings: ['dor_desproporcional_exame_fisico'],
+    triggerMode: 'all',
     immediateActionRequired:
       'Solicitar AngioTC de abdome e pelve trifásica em caráter emergencial. Hidratação volêmica imediata, anticoagulação plena com heparina (se não houver sangramento ativo) e avaliação da Cirurgia Vascular/Geral.',
     ruleReference: 'WSES Mesenteric Ischemia Guidelines 2022 / Princípio de Segurança Diagnóstica IDG.',
@@ -803,6 +804,7 @@ export const SAFETY_ALERTS_DOR_ABDOMINAL: ClinicalSafetyAlert[] = [
       'Dor súbita com rigidez em tábua ou pneumoperitônio. Peritonite difusa em curso.',
     relatedHypothesisId: 'perfuracao_viscera_oca',
     triggeredByFindings: ['abdome_em_tabua_rigidez', 'pneumoperitonio_exame_imagem'],
+    triggerMode: 'any',
     immediateActionRequired:
       'Jejum oral estrito, hidratação venosa vigorosa, antibioticoterapia de amplo espectro cobrindo anaeróbios e gram-negativos e acionamento imediato da equipe cirúrgica para laparotomia exploradora.',
     ruleReference: 'WSES Guidelines on Perforated Viscus.',
@@ -815,6 +817,7 @@ export const SAFETY_ALERTS_DOR_ABDOMINAL: ClinicalSafetyAlert[] = [
       'Toda paciente do sexo feminino em idade reprodutiva com dor abdominopélvica ou choque deve ser considerada com potencial gravidez ectópica rota até prova em contrário.',
     relatedHypothesisId: 'gravidez_ectopica_rota',
     triggeredByFindings: ['sangramento_vaginal_com_dor_pelvica', 'beta_hcg_positivo'],
+    triggerMode: 'any',
     immediateActionRequired:
       'Acesso venoso calibroso duplo, tipagem sanguínea, POCUS direcionado (FAST) e avaliação ginecológica emergencial se houver líquido livre pélvico.',
     ruleReference: 'ACOG Tubal Ectopic Pregnancy Guidelines.',

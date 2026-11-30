@@ -167,6 +167,7 @@ export interface ClinicalSafetyAlert {
   description: string;
   relatedHypothesisId?: string;
   triggeredByFindings: string[];
+  triggerMode?: 'all' | 'any';
   immediateActionRequired: string;
   ruleReference: string;
 }

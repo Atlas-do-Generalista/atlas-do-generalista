@@ -435,6 +435,7 @@ export const SAFETY_ALERTS_DOR_VERTEBRAL: ClinicalSafetyAlert[] = [
       'Déficit motor em MMII, nível sensitivo ou dor dorsal noturna em paciente com câncer. Janela estreita para reversão do déficit neurológico.',
     relatedHypothesisId: 'compressao_medular_metastatica',
     triggeredByFindings: ['fraqueza_motora_mmii_progressiva', 'dor_noturna_piora_decubito'],
+    triggerMode: 'any',
     immediateActionRequired:
       'Administrar Dexametasona IV imediata (10-16 mg em bolus), solicitar RM de coluna inteira em caráter de emergência e acionar equipe de Neurocirurgia / Oncologia.',
     ruleReference: 'ESMO Guidelines on Malignant Spinal Cord Compression.',
@@ -447,6 +448,7 @@ export const SAFETY_ALERTS_DOR_VERTEBRAL: ClinicalSafetyAlert[] = [
       'Anestesia em sela ou retenção urinária aguda com lombalgia/ciatalgia. Janela cirúrgica < 24-48 horas para prevenir incontinência permanente.',
     relatedHypothesisId: 'sindrome_cauda_equina',
     triggeredByFindings: ['anestesia_em_sela', 'retencao_urinaria_ou_bexigoma'],
+    triggerMode: 'any',
     immediateActionRequired:
       'Passagem de sonda vesical de alívio/demora para medir resíduo e proteger o trato urinário superior, RM lombossacra de emergência e contato imediato com o plantão de Neurocirurgia/Ortopedia de coluna.',
     ruleReference: 'British Association of Spine Surgeons Standards.',
@@ -459,6 +461,7 @@ export const SAFETY_ALERTS_DOR_VERTEBRAL: ClinicalSafetyAlert[] = [
       'Dor vertebral com febre, percussão requintada ou antecedente de uso de drogas injetáveis/punção. Risco de paraplegia permanente e sepse.',
     relatedHypothesisId: 'abscesso_epidural_espinhal',
     triggeredByFindings: ['febre_com_dor_vertebral', 'dor_percussao_espinhosa_focal'],
+    triggerMode: 'all',
     immediateActionRequired:
       'Coletar 2 pares de hemoculturas imediatamente, iniciar antibiótico endovenoso com cobertura anti-estafilocócica potente (Vancomicina + Cefepima) e solicitar RM de coluna urgente.',
     ruleReference: 'IDSA Guidelines on Vertebral Osteomyelitis.',
