@@ -2,6 +2,7 @@ import {
   CURRENT_SCHEMA_VERSION,
   PATIENT_SESSION_BACKUP_KEY_PREFIX,
   type PatientSessionState,
+  type ClinicalDataConflict,
 } from './types';
 import {
   UNIDADES_CANONICAS,
@@ -34,6 +35,7 @@ export function createEmptyPatientSession(): PatientSessionState {
     pediatric: {},
     specificAssessments: {},
     mentalState: {},
+    clinicalConflicts: [],
   };
 }
 
@@ -197,6 +199,18 @@ export function validateAndSanitizeSessionState(raw: unknown): PatientSessionSta
     ? (obj.mentalState as Record<string, unknown>)
     : {};
 
+  const clinicalConflicts = Array.isArray(obj.clinicalConflicts)
+    ? obj.clinicalConflicts.filter((item): item is ClinicalDataConflict => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+        const conflict = item as Record<string, unknown>;
+        return typeof conflict.id === 'string' &&
+          typeof conflict.campo === 'string' &&
+          (conflict.status === 'pendente' || conflict.status === 'resolvido') &&
+          !!conflict.metadadoAtual && typeof conflict.metadadoAtual === 'object' &&
+          !!conflict.metadadoRecebido && typeof conflict.metadadoRecebido === 'object';
+      })
+    : [];
+
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     sessionId,
@@ -207,5 +221,6 @@ export function validateAndSanitizeSessionState(raw: unknown): PatientSessionSta
     pediatric,
     specificAssessments,
     mentalState,
+    clinicalConflicts,
   };
 }
