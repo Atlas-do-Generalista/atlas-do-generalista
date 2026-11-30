@@ -1,5 +1,12 @@
-O Atlas do Generalista já tem um roadmap editorial com **144 capítulos planejados**, distribuídos nos 8 Livros da obra. Esta página existe para que qualquer autor interessado possa escolher um tema relevante, verificado quanto ao escopo, e começar a escrever sem precisar adivinhar o que falta.
-**Escolha um capítulo** na lista abaixo com status 🟢 **Disponível**.
+O Atlas do Generalista mantém um roadmap editorial com **144 temas planejados**, distribuídos nos 8 Livros. Na grade abaixo, **143 temas estão disponíveis** e **1 está marcado como publicado**.
+
+O site já reúne três capítulos completos: o capítulo xABCDE, que corresponde ao tema publicado na grade, e dois textos complementares publicados fora da correspondência exata dos títulos atuais do roadmap. Eles aparecem ao final desta página para que o conteúdo existente fique visível sem declarar como concluídos temas de escopo mais amplo.
+
+### Legenda de status
+- 🟢 **Disponível:** tema aberto a propostas e submissões, sujeito à confirmação editorial.
+- ✅ **Publicado:** capítulo publicado que corresponde ao tema listado.
+
+**Importante:** o status disponível não representa reserva automática ou aprovação prévia do tema. Antes de desenvolver um manuscrito extenso, consulte o [Manual do Autor](https://github.com/Atlas-do-Generalista/atlas-do-generalista/blob/main/Manual%20do%20Autor.md) e confirme o escopo com a equipe editorial. A submissão formal é feita pelo [formulário de autores](https://tally.so/r/2EG5X9), conforme as orientações do manual.
 
 ---
 
@@ -344,3 +351,16 @@ O Atlas do Generalista já tem um roadmap editorial com **144 capítulos planeja
 | 10 | Saúde Mental do Médico, Prevenção do Burnout e Organização Financeira | 🟢 Disponível |
 
 </details>
+
+
+---
+
+## Capítulos publicados no site
+
+A lista a seguir registra os três capítulos completos atualmente presentes no conteúdo do Atlas. O primeiro já está contabilizado como publicado na grade do Livro II. Os outros dois são publicações complementares ao roadmap e **não substituem integralmente** os temas mais abrangentes previstos na chamada.
+
+1. **Livro II — Atendimento Primário ao Traumatizado (xABCDE do ATLS).** Publicado em 28/08/2026. [DOI 10.5281/zenodo.22166802](https://doi.org/10.5281/zenodo.22166802). [Arquivo do capítulo](https://github.com/Atlas-do-Generalista/atlas-do-generalista/blob/main/src/content/docs/livro2/atendimento-primario-ao-traumatizado-xabcde-do-atls-1787878320529.md).
+2. **Livro III — Rastreamento e Diagnóstico Precoce do Câncer na Atenção Primária: Mama.** Publicado em 26/09/2026. [DOI 10.5281/zenodo.22983444](https://doi.org/10.5281/zenodo.22983444). É um texto específico sobre câncer de mama; não encerra o tema mais amplo de rastreamento de cânceres previsto no roadmap. [Arquivo do capítulo](https://github.com/Atlas-do-Generalista/atlas-do-generalista/blob/main/src/content/docs/livro3/rastreamento-e-diagnostico-precoce-do-cancer-na-atencao-primaria-mama-1790459468941.md).
+3. **Livro V — Síndrome Ovariana Metabólica Poliendócrina (SOMP): abordagem clínica e manejo.** Publicado em 20/10/2026. O frontmatter atualmente publicado não informa DOI. [Arquivo do capítulo](https://github.com/Atlas-do-Generalista/atlas-do-generalista/blob/main/src/content/docs/livro5/sindrome-ovariana-metabolica-poliendocrina-somp-abordagem-clinica-e-manejo-1792537688000.md).
+
+**Nota sobre metadados:** os três arquivos publicados identificam autoria e data, mas não apresentam o campo de revisor no frontmatter. Isso não permite concluir, por si só, que a revisão não ocorreu; significa que a atribuição do revisor ainda não está documentada nos metadados públicos das páginas.
