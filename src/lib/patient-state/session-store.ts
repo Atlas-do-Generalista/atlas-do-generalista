@@ -216,7 +216,7 @@ export function updateGeneralData(
           campo: key,
           valorAtual: currentGeneral[key],
           valorRecebido: val,
-          metadadoAtual: currentMeta[key],
+          metadadoAtual: currentMeta[key]!,
           metadadoRecebido: incomingMeta,
           detectadoEm: now,
           motivo: check.reason || 'Conflito de proveniência ou temporalidade.',
