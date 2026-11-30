@@ -698,6 +698,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     renderPlan();
   }
 
+  // Evita persistir duas vezes o mesmo valor quando input e change disparam em sequência.
   const lastSyncedFormValues = new Map<string, string>();
 
   function handleFormChange(event: Event) {
