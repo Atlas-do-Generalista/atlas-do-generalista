@@ -21,7 +21,24 @@ O projeto é organizado em oito Livros:
 | VII   | Medicina Legal, Atestados, Documentação & Deontologia            |
 | VIII  | Gestão do Plantão, Carreira, Prescrição & Ferramentas de Suporte |
 
-O roadmap editorial atual prevê **144 capítulos** distribuídos nesses oito Livros. A lista de temas e seus respectivos status está em `Chamada de Capítulos.md`.
+O roadmap editorial prevê **144 temas** distribuídos nesses oito Livros. Na grade atual, 143 estão disponíveis e um está marcado como publicado. A chamada também registra duas publicações complementares que não encerram integralmente temas mais amplos do roadmap.
+
+## Estado atual do projeto
+
+<sub>Retrato do repositório em 29 de novembro de 2026.</sub>
+
+| Área | Situação verificável |
+|---|---|
+| Roadmap editorial | 144 temas distribuídos em 8 Livros |
+| Chamada de capítulos | 143 disponíveis e 1 marcado como publicado na grade |
+| Conteúdo publicado | 3 capítulos completos em src/content/docs/livroN/ |
+| Motor de cálculo | 33 calculadoras registradas |
+| Investigação Diagnóstica Guiada | 4 módulos clínicos de apresentação |
+| Testes automatizados | 21 arquivos Vitest |
+
+O capítulo xABCDE é o único dos 144 temas da grade que já está marcado como publicado. Dois outros textos completos também estão disponíveis no site, mas são publicações complementares e não correspondem integralmente a títulos da grade. A [Chamada de Capítulos](https://github.com/Atlas-do-Generalista/atlas-do-generalista/blob/main/Chamada%20de%20Cap%C3%ADtulos.md) discrimina essa situação para evitar contagem duplicada ou a falsa conclusão de que um tema amplo foi encerrado por um texto de escopo mais estreito.
+
+**Publicações atuais:** [xABCDE do ATLS — DOI 10.5281/zenodo.22166802](https://doi.org/10.5281/zenodo.22166802); [rastreamento do câncer de mama na APS — DOI 10.5281/zenodo.22983444](https://doi.org/10.5281/zenodo.22983444); e [SOMP — arquivo publicado no repositório](https://github.com/Atlas-do-Generalista/atlas-do-generalista/blob/main/src/content/docs/livro5/sindrome-ovariana-metabolica-poliendocrina-somp-abordagem-clinica-e-manejo-1792537688000.md), cujo frontmatter atual não informa DOI.
 
 ## Princípios editoriais
 
@@ -38,121 +55,76 @@ O Atlas é uma ferramenta educacional e de consulta. **Não substitui diretrizes
 
 ## Motor de Decisão Clínica
 
-O Atlas possui um motor independente de ferramentas de cálculo e apoio à decisão. A ideia central é que o usuário **preencha os dados do paciente uma vez** e o sistema reutilize essas informações para todas as ferramentas compatíveis, em vez de exigir um formulário separado para cada calculadora.
+O Motor reúne calculadoras e ferramentas estruturadas de apoio à decisão, executadas no navegador. A arquitetura já possui um contrato amplo de dados clínicos, um registro central de calculadoras e uma camada de estado compartilhada por algumas páginas. **A integração entre os módulos ainda é parcial**: não se deve presumir que todo dado inserido em uma página seja automaticamente reutilizado em todas as outras.
 
-A entrada principal é um `ContextoPaciente` compartilhado. Cada calculadora declara quais variáveis necessita, e o `registry` central determina a ordem e o conjunto de ferramentas disponíveis.
+### Condição atual: 33 calculadoras registradas
 
-### Organização do Motor
+| Domínio | Ferramentas |
+|---|---|
+| Antropometria (5) | IMC, superfície corporal, peso ideal, peso ajustado e peso predito |
+| Gravidade e hemodinâmica (7) | NEWS2, qSOFA, SOFA-2, APACHE II, PAM, pressão de pulso e Shock Index |
+| Função renal (4) | CKD-EPI 2021, Cockcroft–Gault, FeNa e FeUreia |
+| Função hepática (3) | Child-Pugh, MELD 3.0 e ALBI |
+| Gasometria e ácido-base (1) | Análise de gasometria arterial |
+| Metabolismo e hidroeletrolítico (8) | Osmolaridade plasmática calculada, osmolaridade efetiva, ânion gap, ânion gap corrigido pela albumina, delta gap, sódio corrigido pela glicemia, cálcio corrigido e déficit de água livre |
+| Risco e profilaxia (2) | RCRI e escore de Pádua |
+| Específicas/neurológicas (3) | HISS, CIWA-Ar e COWS |
 
-O Motor é dividido em quatro frentes:
+O engine identifica quais calculadoras têm entradas suficientes, aplica validações específicas e apresenta componentes do cálculo. As definições podem declarar população-alvo, limitações, referências, versão e data da última revisão.
 
-| Módulo                | Finalidade                                                                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
-| **Condição atual**    | Dados transversais do paciente e cálculos gerais aplicáveis a múltiplas situações clínicas.            |
-| **Quadro específico** | Ferramentas dirigidas a uma síndrome, doença ou situação clínica específica.                           |
-| **Gestação**          | Datação, antropometria, crescimento materno, pressão arterial, rastreio e acompanhamento do pré-natal. |
-| **Criança**           | Ferramentas adaptadas à avaliação pediátrica.                                                          |
+### Investigação Diagnóstica Guiada (IDG)
 
-### Calculadoras disponíveis em Condição atual
+A IDG funciona como uma segunda linha de raciocínio clínico para reduzir ancoragem, fechamento prematuro e esquecimento de condições graves ou tempo-dependentes. A base atual contém quatro apresentações: **dor torácica, dor vertebral, dor abdominal e suspeita de infecção/sepse**.
 
-#### Antropometria
+As hipóteses são organizadas em dois eixos independentes: **o que é mais provável** e **o que não posso deixar passar**. Há alertas de segurança, perguntas adaptativas, recomendação de exames, adaptadores para escores e geração de síntese SOAP. O raciocínio é estruturado e baseado em regras/conhecimento cadastrado; o texto livre complementa o caso e aciona regras locais limitadas, mas não existe interpretação generativa irrestrita de linguagem natural.
 
-* IMC
-* Superfície corporal
-* Peso ideal
-* Peso ajustado
+A IDG mantém o caso em memória no navegador. Recarregar a página ou reiniciar a investigação descarta os dados. A importação do contexto geral é uma ação explícita e unidirecional; os exames e condutas sugeridos não são ações executadas.
 
-#### Sinais vitais e gravidade geral
+### Gestação
 
-* Pressão arterial média (PAM)
-* Shock Index
-* NEWS2
-* SOFA-2
-* APACHE II
+A página de pré-natal inclui datação por DUM/USG, idade gestacional e DPP, antropometria e ganho ponderal, pressão arterial, alerta precoce materno (MEOWS) e orientações de rotina, suplementação, vacinação e exames conforme a fase gestacional. A ferramenta não decide automaticamente internação, resolução da gestação ou prescrição.
 
-#### Função renal
+### Psiquiatria
 
-* CKD-EPI 2021
-* Cockcroft-Gault
-* Fração de excreção de sódio (FeNa)
-* Fração de excreção de ureia (FeUreia)
+Inclui exame do estado mental estruturado, prontuário narrativo, PHQ-9 para sintomas depressivos, EGPA para acompanhamento de ansiedade, avaliação estruturada de segurança/suicidabilidade e histórico por sessão com exportação/importação JSON. PHQ-9 e EGPA são apresentados em versões para adultos. Os instrumentos não estabelecem diagnóstico isoladamente; a seção de suicidabilidade não calcula risco nem determina alta ou internação. O JSON exportado é texto aberto, sem criptografia.
 
-#### Função hepática
+### Rotas ainda não implementadas
 
-* Child-Pugh
-* MELD 3.0
-* ALBI
+As rotas de **Criança** e **Quadro específico** estão reservadas na navegação, mas os arquivos de página atuais estão vazios. Não devem ser consideradas ferramentas funcionais até implementação e validação.
 
-#### Laboratório e metabolismo
 
-* Osmolaridade plasmática calculada
-* Osmolaridade efetiva
-* Ânion gap
-* Ânion gap corrigido pela albumina
-* Delta gap
-* Sódio corrigido pela glicemia
-
-#### Risco e profilaxia
-
-* Revised Cardiac Risk Index (RCRI / Índice de Lee)
-* Escore de Pádua
-
-#### Avaliações neurológicas e específicas
-
-* HISS — Head Injury Severity Scale
-* CIWA-Ar
-* COWS
-
-O resultado das calculadoras é organizado por contexto clínico. Quando possível, as ferramentas reutilizam variáveis já informadas no paciente e exibem os componentes do cálculo para facilitar auditoria e aprendizado.
 
 ## Arquitetura do Motor
 
-A arquitetura do Motor foi desenhada para facilitar manutenção e expansão:
+A arquitetura de cálculo é modular: cada ferramenta declara suas entradas, população-alvo, limitações, referências e versão; o registry central fornece a lista de calculadoras e o engine verifica dados faltantes, validações e resultados.
 
-```text
+~~~text
 ContextoPaciente
       │
-      ├── dados demográficos
-      ├── sinais vitais
-      ├── neurologia
-      ├── laboratório
-      ├── gasometria
-      ├── suporte cardiovascular/respiratório
+      ├── demografia e antropometria
+      ├── sinais vitais e suporte
+      ├── laboratório e gasometria
       └── variáveis específicas
                │
                ▼
-         Motor de cálculo
+         Engine de cálculo
                │
-        ┌──────┴──────┐
-        ▼             ▼
-     registry       engine
-        │             │
-        └──────┬──────┘
+            Registry
+               │
                ▼
           Calculadoras
-```
+~~~
 
-As calculadoras individuais ficam em `src/lib/calc-engine/calculadoras/`. O registro central fica em `src/lib/calc-engine/registry.ts`; a execução e a avaliação de disponibilidade ficam em `src/lib/calc-engine/engine.ts`; e os tipos compartilhados ficam em `src/lib/calc-engine/types.ts`.
+Os principais arquivos ficam em src/lib/calc-engine/: calculadoras individuais em calculadoras/, registro central em registry.ts, execução em engine.ts e contratos em types.ts.
 
-Essa estrutura permite adicionar uma nova ferramenta sem transformar o formulário principal em um conjunto de formulários independentes.
+A camada src/lib/patient-state/ mantém dados gerais, obstétricos, pediátricos e avaliações específicas em sessionStorage durante a sessão da aba. A IDG utiliza um store em memória separado. A integração entre páginas existe para alguns fluxos, mas ainda não é um contexto universal com metadados por campo, proveniência, unidade e horário de coleta.
+
 
 ## Conteúdo médico
 
-O conteúdo editorial vive em `src/content/docs/` e é organizado pelos oito Livros:
+O conteúdo editorial é carregado pelo Astro/Starlight por meio de src/content.config.ts. A navegação lateral está preparada para oito Livros, mas, em 29/11/2026, os capítulos completos estão concentrados nos diretórios livro2, livro3 e livro5. Os outros Livros continuam no roadmap editorial, não como conjuntos de capítulos já publicados.
 
-```text
-src/content/docs/
-├── livro1/
-├── livro2/
-├── livro3/
-├── livro4/
-├── livro5/
-├── livro6/
-├── livro7/
-└── livro8/
-```
-
-O Astro/Starlight carrega esses arquivos por meio do `docsLoader()` configurado em `src/content.config.ts`.
+### Metadados acadêmicos
 
 ### Metadados acadêmicos
 
@@ -172,13 +144,13 @@ doi: "10.5281/zenodo.0000000"
 ---
 ```
 
-O campo `doi` deve conter o identificador do DOI; o componente do Atlas monta o link correspondente.
+O campo doi deve conter o identificador do DOI; o componente do Atlas monta o link correspondente. Os três arquivos de capítulos atualmente publicados não têm o campo revisor preenchido no frontmatter. Essa lacuna impede a atribuição pública do revisor na página, mas não permite inferir, isoladamente, se houve ou não revisão. O capítulo SOMP também não apresenta DOI no frontmatter atual.
 
 ## Como contribuir
 
 ### Autores
 
-Quem deseja escrever um capítulo deve primeiro consultar `Chamada de Capítulos.md` para escolher um tema dentro do roadmap editorial e depois utilizar o formulário de autores.
+Quem deseja escrever um capítulo deve consultar Chamada de Capítulos.md, escolher um tema disponível e ler o Manual do Autor. O status disponível não representa reserva automática: confirme o escopo com a equipe editorial para evitar duplicidade e depois envie o manuscrito pelo formulário de autores.
 
 Formulário: https://tally.so/r/2EG5X9
 
@@ -223,46 +195,43 @@ O site é estático e não depende de um servidor próprio para publicação.
 
 ## Estrutura do repositório
 
-```text
+~~~text
 .
-├── .github/
-│   └── workflows/
-│       └── deploy.yml              # Build e deploy para GitHub Pages
-├── public/
-│   └── images/uploads/             # Imagens utilizadas pelo conteúdo
+├── .github/workflows/
+│   ├── deploy.yml
+│   └── validate.yml
 ├── src/
-│   ├── assets/
-│   │   └── custom.css              # Identidade visual do Atlas
 │   ├── components/
-│   │   └── CustomTitle.astro       # Metadados acadêmicos dos capítulos
-│   ├── content/
-│   │   └── docs/
-│   │       ├── livro1/ ... livro8/ # Conteúdo editorial
-│   │       └── index.mdx            # Página inicial
+│   │   └── CustomTitle.astro
+│   ├── content/docs/
+│   │   ├── index.mdx
+│   │   ├── livro2/
+│   │   ├── livro3/
+│   │   └── livro5/
 │   ├── lib/
-│   │   └── calc-engine/
-│   │       ├── calculadoras/       # Ferramentas individuais
-│   │       ├── engine.ts           # Orquestração do Motor
-│   │       ├── registry.ts         # Registro e ordem das ferramentas
-│   │       └── types.ts             # Tipos e ContextoPaciente
-│   ├── pages/
-│   │   └── calculadora/
-│   │       ├── index.astro         # Entrada do Motor
-│   │       ├── condicao-atual.astro
-│   │       ├── quadro-especifico.astro
-│   │       ├── gestacao.astro
-│   │       └── crianca.astro
-│   └── content.config.ts            # Schema e loader do conteúdo
-├── .gitignore
-├── AGENTS.md                        # Instruções para agentes de desenvolvimento
-├── Chamada de Capítulos.md          # Roadmap editorial
-├── Manual do Autor.md               # Guia de submissão
-├── Manual do Revisor.md             # Guia de revisão
-├── astro.config.mjs                 # Configuração Astro/Starlight
-├── package.json
-├── package-lock.json
-└── tsconfig.json
-```
+│   │   ├── calc-engine/
+│   │   ├── clinical-assessment/
+│   │   ├── clinical-summary/
+│   │   ├── idg/
+│   │   └── patient-state/
+│   └── pages/calculadora/
+│       ├── index.astro
+│       ├── condicao-atual.astro
+│       ├── gestacao.astro
+│       ├── idg.astro
+│       ├── psiquiatria.astro
+│       ├── crianca.astro
+│       └── quadro-especifico.astro
+├── AGENTS.md
+├── Chamada de Capítulos.md
+├── Manual do Autor.md
+├── Manual do Revisor.md
+├── README.md
+├── astro.config.mjs
+└── package.json
+~~~
+
+
 
 ## Desenvolvimento local
 
@@ -305,6 +274,10 @@ O deploy é automático. Um `push` para a branch `main` dispara o workflow `.git
 5. publica `dist/` no GitHub Pages.
 
 ## Segurança e manutenção
+
+O estado clínico é mantido no navegador, não em um backend do Atlas. A Condição atual e parte das avaliações usam sessionStorage durante a sessão da aba; a IDG mantém seu próprio estado em memória. A exportação JSON da página psiquiátrica é texto aberto, sem criptografia. Não utilizar essas funções com dados identificáveis de pacientes em ambientes não autorizados.
+
+A configuração atual também carrega um script externo do Netlify Identity, embora o Manual do Revisor informe que o fluxo editorial não usa mais Netlify/CMS. Sua necessidade deve ser reavaliada antes de afirmar que todo o site funciona sem chamadas externas.
 
 O repositório não deve receber:
 
