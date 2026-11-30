@@ -2,6 +2,7 @@ import {
   CURRENT_SCHEMA_VERSION,
   PATIENT_SESSION_BACKUP_KEY_PREFIX,
   type PatientSessionState,
+  type ClinicalDataConflict,
 } from './types';
 import {
   UNIDADES_CANONICAS,
@@ -34,13 +35,14 @@ export function createEmptyPatientSession(): PatientSessionState {
     pediatric: {},
     specificAssessments: {},
     mentalState: {},
+    clinicalConflicts: [],
   };
 }
 
 /**
  * Migração explícita e não-destrutiva do esquema v1 para v2.
- * Preserva integralmente os dados compatíveis e infere metadados canônicos
- * sem perda de contexto ou sobrescrita silenciosa.
+ * Preserva os valores e registra proveniência desconhecida quando o esquema
+ * anterior não permite determinar se a origem era manual, importada ou derivada.
  */
 export function migrateSessionV1ToV2(v1: Record<string, unknown>): PatientSessionState {
   const agora = new Date().toISOString();
@@ -64,8 +66,8 @@ export function migrateSessionV1ToV2(v1: Record<string, unknown>): PatientSessio
       meta[key] = {
         valor: val as any,
         unidadeCanonica: UNIDADES_CANONICAS[key] || undefined,
-        origem: 'manual',
-        estado: 'avaliado',
+        origem: 'legado',
+        estado: 'desconhecido',
         timestamp: timestampOrigem,
       };
     }
@@ -157,8 +159,8 @@ export function validateAndSanitizeSessionState(raw: unknown): PatientSessionSta
       meta[key] = {
         valor: m.valor as any,
         unidadeCanonica: typeof m.unidadeCanonica === 'string' ? m.unidadeCanonica : (UNIDADES_CANONICAS[key] || undefined),
-        origem: (m.origem === 'importado' || m.origem === 'derivado') ? m.origem : 'manual',
-        estado: (m.estado === 'nao_avaliado' || m.estado === 'nao_aplicavel' || m.estado === 'indisponivel' || m.estado === 'recusado') ? m.estado : 'avaliado',
+        origem: (m.origem === 'manual' || m.origem === 'importado' || m.origem === 'derivado' || m.origem === 'legado') ? m.origem : 'legado',
+        estado: (m.estado === 'avaliado' || m.estado === 'nao_avaliado' || m.estado === 'nao_aplicavel' || m.estado === 'indisponivel' || m.estado === 'recusado' || m.estado === 'desconhecido') ? m.estado : 'desconhecido',
         timestamp: typeof m.timestamp === 'string' ? m.timestamp : updatedAt,
         derivacao: m.derivacao && typeof m.derivacao === 'object' ? (m.derivacao as any) : undefined,
       };
@@ -172,8 +174,8 @@ export function validateAndSanitizeSessionState(raw: unknown): PatientSessionSta
       meta[key] = {
         valor: val as any,
         unidadeCanonica: UNIDADES_CANONICAS[key] || undefined,
-        origem: 'manual',
-        estado: 'avaliado',
+        origem: 'legado',
+        estado: 'desconhecido',
         timestamp: updatedAt,
       };
     }
@@ -197,6 +199,18 @@ export function validateAndSanitizeSessionState(raw: unknown): PatientSessionSta
     ? (obj.mentalState as Record<string, unknown>)
     : {};
 
+  const clinicalConflicts = Array.isArray(obj.clinicalConflicts)
+    ? obj.clinicalConflicts.filter((item): item is ClinicalDataConflict => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+        const conflict = item as Record<string, unknown>;
+        return typeof conflict.id === 'string' &&
+          typeof conflict.campo === 'string' &&
+          (conflict.status === 'pendente' || conflict.status === 'resolvido') &&
+          !!conflict.metadadoAtual && typeof conflict.metadadoAtual === 'object' &&
+          !!conflict.metadadoRecebido && typeof conflict.metadadoRecebido === 'object';
+      })
+    : [];
+
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     sessionId,
@@ -207,5 +221,6 @@ export function validateAndSanitizeSessionState(raw: unknown): PatientSessionSta
     pediatric,
     specificAssessments,
     mentalState,
+    clinicalConflicts,
   };
 }

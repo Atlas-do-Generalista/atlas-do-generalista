@@ -96,6 +96,19 @@ export interface EstadoMentalState {
   atualizadoEm?: string;
 }
 
+export interface ClinicalDataConflict {
+  id: string;
+  campo: string;
+  valorAtual: unknown;
+  valorRecebido: unknown;
+  metadadoAtual: MetadadoCampoClinico;
+  metadadoRecebido: MetadadoCampoClinico;
+  detectadoEm: string;
+  motivo: string;
+  status: 'pendente' | 'resolvido';
+  resolvidoEm?: string;
+}
+
 export interface PatientSessionState {
   schemaVersion: number;
   sessionId: string;
@@ -111,4 +124,6 @@ export interface PatientSessionState {
   specificAssessments: AvaliacoesEspecificas;
   /** Avaliação estruturada do exame do estado mental */
   mentalState: EstadoMentalState;
+  /** Histórico auditável de conflitos entre fontes de dados clínicos. */
+  clinicalConflicts?: ClinicalDataConflict[];
 }

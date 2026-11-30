@@ -160,19 +160,50 @@ describe('Patient State — Armazenamento e Compartilhamento de Sessão', () => 
 
   it('impede sobrescrita silenciosa de dado manual mais prioritário por dado importado', () => {
     // 1. Médico digitou dado manualmente
-    updateGeneralData({ pas: 150 }, { origem: 'manual' });
+    const timestamp = '2026-11-29T20:00:00.000Z';
+    updateGeneralData({ pas: 150 }, { origem: 'manual', timestamp });
     expect(getPatientSession().general.pas).toBe(150);
 
-    // 2. Importação tenta sobrescrever silenciosamente com valor diferente
-    updateGeneralData({ pas: 120 }, { origem: 'importado' });
+    // 2. Uma importação no mesmo instante não substitui a origem manual.
+    updateGeneralData({ pas: 120 }, { origem: 'importado', timestamp });
 
     // 3. O valor manual de 150 é preservado e não foi substituído por 120
     expect(getPatientSession().general.pas).toBe(150);
 
     // 4. Com a flag force: true, a sobrescrita explícita é permitida
-    updateGeneralData({ pas: 120 }, { origem: 'importado', force: true });
+    updateGeneralData({ pas: 120 }, { origem: 'importado', timestamp, force: true });
     expect(getPatientSession().general.pas).toBe(120);
     expect((getPatientSession().general as any)._meta.pas.origem).toBe('importado');
+  });
+
+  it('permite que dado importado mais recente substitua dado manual antigo', () => {
+    updateGeneralData({ pas: 150 }, { origem: 'manual', timestamp: '2026-11-29T18:00:00.000Z' });
+    updateGeneralData({ pas: 120 }, { origem: 'importado', timestamp: '2026-11-29T20:00:00.000Z' });
+
+    expect(getPatientSession().general.pas).toBe(120);
+    expect((getPatientSession().general as any)._meta.pas.origem).toBe('importado');
+  });
+
+  it('registra conflito temporal/de proveniência e o mantém auditável até resolução explícita', () => {
+    const timestamp = '2026-11-29T20:00:00.000Z';
+    updateGeneralData({ pas: 150 }, { origem: 'manual', timestamp });
+    updateGeneralData({ pas: 120 }, { origem: 'importado', timestamp });
+
+    let session = getPatientSession();
+    expect(session.general.pas).toBe(150);
+    expect(session.clinicalConflicts).toHaveLength(1);
+    expect(session.clinicalConflicts?.[0]).toMatchObject({
+      campo: 'pas',
+      valorAtual: 150,
+      valorRecebido: 120,
+      status: 'pendente',
+    });
+
+    updateGeneralData({ pas: 120 }, { origem: 'importado', timestamp, force: true });
+    session = getPatientSession();
+    expect(session.general.pas).toBe(120);
+    expect(session.clinicalConflicts?.[0].status).toBe('resolvido');
+    expect(session.clinicalConflicts?.[0].resolvidoEm).toBe(timestamp);
   });
 
   it('impede sobrescrita de dado mais recente por dado com timestamp anterior', () => {
@@ -232,8 +263,8 @@ describe('Patient State — Armazenamento e Compartilhamento de Sessão', () => 
     expect(meta.idade.unidadeCanonica).toBe('anos');
     expect(meta.pas.unidadeCanonica).toBe('mmHg');
     expect(meta.creatinina.unidadeCanonica).toBe('mg/dL');
-    expect(meta.pas.origem).toBe('manual');
-    expect(meta.pas.estado).toBe('avaliado');
+    expect(meta.pas.origem).toBe('legado');
+    expect(meta.pas.estado).toBe('desconhecido');
 
     // Demais domínios preservados intactos
     expect(session.obstetric.dum).toBe('2026-03-01');
@@ -242,6 +273,27 @@ describe('Patient State — Armazenamento e Compartilhamento de Sessão', () => 
 
     // Backup gerado com sucesso
     expect(mockStorage['atlas_generalista_patient_session_backup_v1_pre_migration']).toBeDefined();
+  });
+
+  it('classifica dados v2 sem metadados como legado com proveniência desconhecida', () => {
+    mockStorage[PATIENT_SESSION_STORAGE_KEY] = JSON.stringify({
+      schemaVersion: 2,
+      sessionId: 'sessao_v2_sem_meta',
+      createdAt: '2026-11-29T10:00:00.000Z',
+      updatedAt: '2026-11-29T12:00:00.000Z',
+      general: { pas: 135 },
+      obstetric: {},
+      pediatric: {},
+      specificAssessments: {},
+      mentalState: {},
+    });
+
+    const session = getPatientSession();
+    expect(session.general.pas).toBe(135);
+    expect((session.general as any)._meta.pas).toMatchObject({
+      origem: 'legado',
+      estado: 'desconhecido',
+    });
   });
 
   it('migra de forma transparente quando há dados na chave legada v1 e a chave v2 está vazia', () => {

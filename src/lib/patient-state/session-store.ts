@@ -37,11 +37,17 @@ function notifyChange(state: PatientSessionState): void {
 }
 
 const ORIGIN_PRECEDENCE: Record<OrigemDadoClinico, number> = {
-  manual: 3,
-  derivado: 2,
+  legado: 0,
   importado: 1,
+  derivado: 2,
+  manual: 3,
 };
 
+/**
+ * A recência do dado prevalece sobre a origem. A origem só desempata
+ * timestamps iguais; isso evita que um registro manual antigo bloqueie
+ * indefinidamente uma observação importada mais recente.
+ */
 export function canOverwriteClinicalField(
   currentMeta: MetadadoCampoClinico | undefined,
   incomingMeta: MetadadoCampoClinico,
@@ -52,27 +58,30 @@ export function canOverwriteClinicalField(
     return { allowed: true };
   }
 
-  const currentRank = ORIGIN_PRECEDENCE[currentMeta.origem] || 1;
-  const incomingRank = ORIGIN_PRECEDENCE[incomingMeta.origem] || 1;
+  const currentTime = Date.parse(currentMeta.timestamp);
+  const incomingTime = Date.parse(incomingMeta.timestamp);
 
-  // Origem de menor prioridade (ex: importado) não pode sobrescrever origem de maior prioridade (ex: manual)
+  if (!Number.isNaN(currentTime) && !Number.isNaN(incomingTime)) {
+    if (incomingTime > currentTime) return { allowed: true };
+    if (incomingTime < currentTime) {
+      return {
+        allowed: false,
+        reason: `Dado recebido é mais antigo (${incomingMeta.timestamp}) que o valor atual (${currentMeta.timestamp}).`,
+      };
+    }
+  } else if (!Number.isNaN(currentTime) && Number.isNaN(incomingTime)) {
+    return { allowed: false, reason: 'Timestamp do dado recebido inválido; valor atual preservado.' };
+  } else if (Number.isNaN(currentTime) && !Number.isNaN(incomingTime)) {
+    return { allowed: true };
+  }
+
+  const currentRank = ORIGIN_PRECEDENCE[currentMeta.origem] ?? 0;
+  const incomingRank = ORIGIN_PRECEDENCE[incomingMeta.origem] ?? 0;
   if (incomingRank < currentRank) {
     return {
       allowed: false,
-      reason: `Dado de origem '${incomingMeta.origem}' não pode sobrescrever dado de origem prioritária '${currentMeta.origem}'.`,
+      reason: `Com timestamps iguais ou indisponíveis, a origem '${incomingMeta.origem}' tem precedência inferior à origem '${currentMeta.origem}'.`,
     };
-  }
-
-  // Se a prioridade de origem for a mesma, o timestamp mais recente prevalece
-  if (incomingRank === currentRank) {
-    const curTime = Date.parse(currentMeta.timestamp);
-    const inTime = Date.parse(incomingMeta.timestamp);
-    if (!Number.isNaN(curTime) && !Number.isNaN(inTime) && inTime < curTime) {
-      return {
-        allowed: false,
-        reason: `Dado com timestamp anterior (${incomingMeta.timestamp}) não pode sobrescrever dado mais recente (${currentMeta.timestamp}).`,
-      };
-    }
   }
 
   return { allowed: true };
@@ -158,6 +167,8 @@ export function updateGeneralData(
   const current = getPatientSession();
   const currentGeneral = { ...(current.general || {}) } as Record<string, unknown>;
   const currentMeta = { ...((currentGeneral._meta || {}) as RegistroMetadadosClinicos) };
+  let changed = false;
+  let conflicts = [...(current.clinicalConflicts || [])];
 
   const now = options?.timestamp || new Date().toISOString();
   const defaultOrigem: OrigemDadoClinico = options?.origem || 'manual';
@@ -176,18 +187,54 @@ export function updateGeneralData(
 
     const check = canOverwriteClinicalField(currentMeta[key], incomingMeta, options?.force);
     if (check.allowed) {
-      currentGeneral[key] = val;
-      currentMeta[key] = incomingMeta;
+      const sameValue = Object.is(currentGeneral[key], val);
+      const sameMetadata = JSON.stringify(currentMeta[key]) === JSON.stringify(incomingMeta);
+      if (!sameValue || !sameMetadata) {
+        currentGeneral[key] = val;
+        currentMeta[key] = incomingMeta;
+        changed = true;
+      }
+      if (options?.force) {
+        conflicts = conflicts.map((conflict) =>
+          conflict.campo === key && conflict.status === 'pendente'
+            ? { ...conflict, status: 'resolvido', resolvidoEm: now }
+            : conflict,
+        );
+      }
     } else {
-      console.warn(`[PatientState] Sobrescrita prevenida para o campo '${key}': ${check.reason}`);
+      const duplicate = conflicts.some((conflict) =>
+        conflict.campo === key &&
+        conflict.status === 'pendente' &&
+        Object.is(conflict.valorAtual, currentGeneral[key]) &&
+        Object.is(conflict.valorRecebido, val) &&
+        conflict.metadadoRecebido.origem === incomingMeta.origem &&
+        conflict.metadadoRecebido.timestamp === incomingMeta.timestamp
+      );
+      if (!duplicate) {
+        conflicts.push({
+          id: `conflict_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          campo: key,
+          valorAtual: currentGeneral[key],
+          valorRecebido: val,
+          metadadoAtual: currentMeta[key]!,
+          metadadoRecebido: incomingMeta,
+          detectadoEm: now,
+          motivo: check.reason || 'Conflito de proveniência ou temporalidade.',
+          status: 'pendente',
+        });
+        changed = true;
+      }
+      console.warn(`[PatientState] Conflito registrado para o campo '${key}': ${check.reason}`);
     }
   }
 
-  currentGeneral._meta = currentMeta;
+  if (!changed) return current;
 
+  currentGeneral._meta = currentMeta;
   const updated: PatientSessionState = {
     ...current,
     general: currentGeneral,
+    clinicalConflicts: conflicts,
   };
 
   savePatientSession(updated);
@@ -199,11 +246,16 @@ export function updateGeneralData(
  */
 export function updateObstetricData(patch: Partial<DadosObstetricos>): PatientSessionState {
   const current = getPatientSession();
+  const changedEntries = Object.entries(patch).filter(([key, value]) =>
+    !Object.is(current.obstetric[key], value)
+  );
+  if (changedEntries.length === 0) return current;
+
   const updated: PatientSessionState = {
     ...current,
     obstetric: {
       ...current.obstetric,
-      ...patch,
+      ...Object.fromEntries(changedEntries),
     },
   };
   savePatientSession(updated);
