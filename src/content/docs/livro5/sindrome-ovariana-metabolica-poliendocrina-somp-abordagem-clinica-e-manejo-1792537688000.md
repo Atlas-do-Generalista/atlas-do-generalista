@@ -4,8 +4,8 @@ autores:
   - nome: "João Pedro Lelis Ferreira"
     orcid: "0009-0007-1619-3096"
 date: "2026-10-20T23:08:08.000Z"
+doi: https://doi.org/10.5281/zenodo.24667530
 ---
-
 
 Em maio de 2026, a **Síndrome dos Ovários Policísticos (SOP/PCOS)** foi renomeada por consenso global para **Síndrome Ovariana Metabólica Poliendócrina (SOMP/PMOS)**.
 
@@ -68,9 +68,9 @@ flowchart TD
 
 | Critério | Como caracterizar |
 | --- | --- |
-| **1. Disfunção ovulatória** | Ciclos irregulares, oligo-ovulação ou anovulação |
-| **2. Hiperandrogenismo clínico e/ou bioquímico** | Hirsutismo (Ferriman-Gallwey modificado) ou androgênios elevados em ensaio confiável. Acne e alopecia isoladas são menos específicas |
-| **3. Morfologia ovariana policística** | Ultrassonografia (USG) transvaginal **ou** hormônio anti-Mülleriano (AMH) em algoritmo validado |
+| **1\. Disfunção ovulatória** | Ciclos irregulares, oligo-ovulação ou anovulação |
+| **2\. Hiperandrogenismo clínico e/ou bioquímico** | Hirsutismo (Ferriman-Gallwey modificado) ou androgênios elevados em ensaio confiável. Acne e alopecia isoladas são menos específicas |
+| **3\. Morfologia ovariana policística** | Ultrassonografia (USG) transvaginal **ou** hormônio anti-Mülleriano (AMH) em algoritmo validado |
 
 **Regras práticas:**
 
@@ -215,7 +215,7 @@ O objetivo é **identificar e tratar cada fator de risco modificável**, e não 
 
 | Componente | Corte clássico (mulheres) |
 | --- | --- |
-| Circunferência abdominal | > 88 cm (ajustar conforme população e diretriz adotada) |
+| Circunferência abdominal | \> 88 cm (ajustar conforme população e diretriz adotada) |
 | Triglicerídeos | ≥ 150 mg/dL ou em tratamento |
 | HDL-colesterol | < 50 mg/dL ou em tratamento |
 | Pressão arterial | ≥ 130/85 mmHg ou em tratamento |
