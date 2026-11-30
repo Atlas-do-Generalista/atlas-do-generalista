@@ -126,8 +126,6 @@ O conteúdo editorial é carregado pelo Astro/Starlight por meio de src/content.
 
 ### Metadados acadêmicos
 
-### Metadados acadêmicos
-
 Os capítulos podem registrar autoria, ORCID, revisor, data e DOI. O componente `src/components/CustomTitle.astro` usa esses metadados para apresentar as informações acadêmicas no topo do capítulo.
 
 Exemplo de frontmatter:
