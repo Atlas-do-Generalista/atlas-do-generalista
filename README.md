@@ -49,7 +49,7 @@ O Atlas prioriza:
 * **Atualização:** guidelines e literatura relevante devem ser revisadas periodicamente.
 * **Rastreabilidade:** capítulos publicados mantêm autoria, ORCID, revisão científica, data e DOI quando disponível.
 * **Originalidade:** textos e diagramas devem ser produzidos originalmente para o Atlas.
-* **Revisão científica:** cada capítulo publicado passa por curadoria editorial e revisão antes da publicação.
+* **Revisão científica:** o fluxo editorial prevê curadoria e revisão antes da publicação; a identificação do revisor deve constar dos metadados para que essa atribuição seja auditável pelo leitor.
 
 O Atlas é uma ferramenta educacional e de consulta. **Não substitui diretrizes oficiais, protocolos institucionais, avaliação clínica ou julgamento profissional.**
 
