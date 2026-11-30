@@ -429,6 +429,7 @@ export const SAFETY_ALERTS_SUSPEITA_INFECCAO: ClinicalSafetyAlert[] = [
       'Suspeita de infecção com disfunção orgânica ou hipotensão/tempo de enchimento capilar lentificado. Janela crítica da 1ª hora (Golden Hour).',
     relatedHypothesisId: 'sepse_choque_septico',
     triggeredByFindings: ['foco_infeccioso_identificado_ou_suspeito', 'disfuncao_organica_aguda'],
+    triggerMode: 'all',
     immediateActionRequired:
       '1) Coletar hemoculturas pareadas e lactato imediatamente; 2) Iniciar antibiótico endovenoso de amplo espectro na 1ª hora (Golden Hour); 3) Expansão volêmica cristaloide balanceada (30 mL/kg nas primeiras 3h se hipotensão ou lactato >= 4); 4) Iniciar Noradrenalina se PAM < 65 mmHg persistir durante hidratação.',
     ruleReference: 'Surviving Sepsis Campaign Guidelines 2021 / Protocolo ILAS.',
@@ -441,6 +442,7 @@ export const SAFETY_ALERTS_SUSPEITA_INFECCAO: ClinicalSafetyAlert[] = [
       'Febre com rigidez de nuca ou alteração do sensório. NUNCA aguardar realização de TC de crânio ou punção lombar demorada para iniciar antimicrobianos!',
     relatedHypothesisId: 'meningite_bacteriana_aguda',
     triggeredByFindings: ['rigidez_de_nuca_kernig_brudzinski'],
+    triggerMode: 'all',
     immediateActionRequired:
       'Administrar Dexametasona IV (10 mg) imediatamente com ou antes da 1ª dose de Ceftriaxona (2g IV) + Vancomicina (+ Ampicilina se > 50 anos ou imunossuprimido). Realizar hemoculturas de imediato.',
     ruleReference: 'ESCMID Meningitis Guidelines 2016.',
@@ -453,6 +455,7 @@ export const SAFETY_ALERTS_SUSPEITA_INFECCAO: ClinicalSafetyAlert[] = [
       'Sintomas agudos após exposição a substância alergênica com envolvimento cutâneo/respiratório ou hipotensão. Tratamento de escolha é a Epinefrina intramuscular!',
     relatedHypothesisId: 'anafilaxia_mimetizador_sepse',
     triggeredByFindings: ['exposicao_alergeno_recente_minutos', 'angioedema_urticaria_ou_estridor'],
+    triggerMode: 'all',
     immediateActionRequired:
       'Administrar ADRENALINA 0,5 mg (solução 1:1000) IM na face anterolateral da coxa IMEDIATAMENTE. Oxigênio suplementar, decúbito dorsal com membros elevados e ressuscitação volêmica.',
     ruleReference: 'World Allergy Organization Guidelines 2020.',
