@@ -640,55 +640,55 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     setIfEmpty('ig_preferencia', obs.igPreferencia);
   }
 
-  function syncSession() {
-    const dumVal = value('dum');
-    const dumConfVal = value('dum_confiavel');
-    const usgDataVal = value('usg_data');
-    const usgSem = num('usg_ig_sem');
-    const usgDias = num('usg_ig_dias');
-    const igPref = (value('ig_preferencia') as 'auto' | 'dum' | 'usg') || 'auto';
-    const alt = num('altura');
-    const pPre = num('peso_pre');
-    const pAtu = num('peso_atual');
-    const pasVal = num('pas');
-    const padVal = num('pad');
-    const fcVal = num('fc');
-    const frVal = num('fr');
-    const tempVal = num('temp');
-    const spo2Val = num('spo2');
-    const consVal = value('consciencia');
-
-    updateObstetricData({
-      dum: dumVal || undefined,
-      dumConfiavel: dumConfVal === 'true' ? true : dumConfVal === 'false' ? false : null,
-      usgData: usgDataVal || undefined,
-      usgIgSemanas: usgSem,
-      usgIgDias: usgDias,
-      igPreferencia: igPref,
-      alturaCm: alt,
-      pesoPreGestacionalKg: pPre,
-      pesoAtualKg: pAtu,
-      pas: pasVal,
-      pad: padVal,
-    });
-
-    const generalPatch: Record<string, unknown> = {};
-    if (alt !== null) generalPatch.altura = alt;
-    if (pAtu !== null) generalPatch.peso = pAtu;
-    else if (pPre !== null) generalPatch.peso = pPre;
-    if (pasVal !== null) generalPatch.pas = pasVal;
-    if (padVal !== null) generalPatch.pad = padVal;
-    if (fcVal !== null) generalPatch.fc = fcVal;
-    if (frVal !== null) generalPatch.fr = frVal;
-    if (tempVal !== null) generalPatch.temperatura = tempVal;
-    if (spo2Val !== null) generalPatch.spo2 = spo2Val;
-    if (consVal) generalPatch.consciencia = consVal;
-
-    if (Object.keys(generalPatch).length > 0) {
-      updateGeneralData(generalPatch, { origem: 'manual' });
+  function syncSession(changedField: string) {
+    const obstetricPatch: Record<string, unknown> = {};
+    switch (changedField) {
+      case 'dum': obstetricPatch.dum = value('dum') || undefined; break;
+      case 'dum_confiavel': {
+        const v = value('dum_confiavel');
+        obstetricPatch.dumConfiavel = v === 'true' ? true : v === 'false' ? false : null;
+        break;
+      }
+      case 'usg_data': obstetricPatch.usgData = value('usg_data') || undefined; break;
+      case 'usg_ig_sem': obstetricPatch.usgIgSemanas = num('usg_ig_sem'); break;
+      case 'usg_ig_dias': obstetricPatch.usgIgDias = num('usg_ig_dias'); break;
+      case 'ig_preferencia': obstetricPatch.igPreferencia = (value('ig_preferencia') as 'auto' | 'dum' | 'usg') || 'auto'; break;
+      case 'altura': obstetricPatch.alturaCm = num('altura'); break;
+      case 'peso_pre': obstetricPatch.pesoPreGestacionalKg = num('peso_pre'); break;
+      case 'peso_atual': obstetricPatch.pesoAtualKg = num('peso_atual'); break;
+      case 'pas': obstetricPatch.pas = num('pas'); break;
+      case 'pad': obstetricPatch.pad = num('pad'); break;
     }
-  }
 
+    if (Object.keys(obstetricPatch).length > 0) {
+      updateObstetricData(obstetricPatch);
+    }
+
+    // Peso pré-gestacional é um dado obstétrico histórico e nunca deve ser
+    // copiado para general.peso, reservado ao peso atual.
+    const generalFieldByInput: Record<string, string> = {
+      altura: 'altura',
+      peso_atual: 'peso',
+      pas: 'pas',
+      pad: 'pad',
+      fc: 'fc',
+      fr: 'fr',
+      temp: 'temperatura',
+      spo2: 'spo2',
+      consciencia: 'consciencia',
+    };
+    const generalKey = generalFieldByInput[changedField];
+    if (!generalKey) return;
+
+    const generalValue = changedField === 'consciencia'
+      ? (value('consciencia') || null)
+      : (num(changedField) ?? null);
+
+    updateGeneralData(
+      { [generalKey]: generalValue },
+      { origem: 'manual', estado: generalValue === null ? 'nao_avaliado' : 'avaliado' },
+    );
+  }
   function update() {
     updateDating();
     updateAnthro();
@@ -696,12 +696,17 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     updateAlert();
     updateResolution();
     renderPlan();
-    syncSession();
+  }
+
+  function handleFormChange(event: Event) {
+    update();
+    const target = event.target as Field | null;
+    if (target?.name) syncSession(target.name);
   }
 
   loadSessionData();
-  form.addEventListener('input', update);
-  form.addEventListener('change', update);
+  form.addEventListener('input', handleFormChange);
+  form.addEventListener('change', handleFormChange);
   update();
 </script>
 

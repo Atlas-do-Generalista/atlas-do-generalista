@@ -8,14 +8,15 @@ export type Sexo = 'feminino' | 'masculino' | 'outro';
 export type TipoAdmissao = 'clinica' | 'pos_operatorio_eletivo' | 'pos_operatorio_nao_eletivo';
 export type ValorClinico = number | string | boolean | null | undefined;
 
-export type OrigemDadoClinico = 'manual' | 'importado' | 'derivado';
+export type OrigemDadoClinico = 'manual' | 'importado' | 'derivado' | 'legado';
 
 export type EstadoAvaliacaoClinica =
   | 'avaliado'
   | 'nao_avaliado'
   | 'nao_aplicavel'
   | 'indisponivel'
-  | 'recusado';
+  | 'recusado'
+  | 'desconhecido';
 
 export interface DerivacaoDadoClinico {
   origem?: string;
