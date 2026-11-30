@@ -47,7 +47,7 @@ describe('Patient State — Armazenamento e Compartilhamento de Sessão', () => 
     const session = getPatientSession();
     expect(session.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(typeof session.sessionId).toBe('string');
-    expect(session.general).toEqual({});
+    expect(session.general).toEqual({ _meta: {} });
     expect(session.obstetric).toEqual({});
     expect(session.pediatric).toEqual({});
     expect(session.specificAssessments).toEqual({});
@@ -99,7 +99,7 @@ describe('Patient State — Armazenamento e Compartilhamento de Sessão', () => 
 
     const session = getPatientSession();
     expect(session.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
-    expect(session.general).toEqual({});
+    expect(session.general).toEqual({ _meta: {} });
   });
 
   it('deve reiniciar a sessão de forma segura se a versão do esquema no storage for incompatível', () => {
@@ -112,7 +112,9 @@ describe('Patient State — Armazenamento e Compartilhamento de Sessão', () => 
 
     const session = getPatientSession();
     expect(session.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
-    expect(session.general).toEqual({});
+    expect(session.general).toEqual({ _meta: {} });
+    // Garante que houve backup de contingência do raw incompatível
+    expect(mockStorage['atlas_generalista_patient_session_backup_incompatible_v999']).toBeDefined();
   });
 
   it('deve permitir limpeza explícita da sessão', () => {
@@ -120,7 +122,148 @@ describe('Patient State — Armazenamento e Compartilhamento de Sessão', () => 
     expect(getPatientSession().general.idade).toBe(40);
 
     const novaSessao = clearPatientSession();
-    expect(novaSessao.general).toEqual({});
-    expect(getPatientSession().general).toEqual({});
+    expect(novaSessao.general).toEqual({ _meta: {} });
+    expect(getPatientSession().general).toEqual({ _meta: {} });
+  });
+
+  it('deve rastrear metadados completos por campo clínico (valor, unidade, origem, estado, timestamp)', () => {
+    updateGeneralData({
+      pas: 140,
+      fc: 88,
+      glicemia: 110,
+    });
+
+    const session = getPatientSession();
+    const meta = (session.general as any)._meta;
+
+    expect(meta).toBeDefined();
+    expect(meta.pas).toMatchObject({
+      valor: 140,
+      unidadeCanonica: 'mmHg',
+      origem: 'manual',
+      estado: 'avaliado',
+    });
+    expect(meta.fc).toMatchObject({
+      valor: 88,
+      unidadeCanonica: 'bpm',
+      origem: 'manual',
+      estado: 'avaliado',
+    });
+    expect(meta.glicemia).toMatchObject({
+      valor: 110,
+      unidadeCanonica: 'mg/dL',
+      origem: 'manual',
+      estado: 'avaliado',
+    });
+    expect(typeof meta.pas.timestamp).toBe('string');
+  });
+
+  it('impede sobrescrita silenciosa de dado manual mais prioritário por dado importado', () => {
+    // 1. Médico digitou dado manualmente
+    updateGeneralData({ pas: 150 }, { origem: 'manual' });
+    expect(getPatientSession().general.pas).toBe(150);
+
+    // 2. Importação tenta sobrescrever silenciosamente com valor diferente
+    updateGeneralData({ pas: 120 }, { origem: 'importado' });
+
+    // 3. O valor manual de 150 é preservado e não foi substituído por 120
+    expect(getPatientSession().general.pas).toBe(150);
+
+    // 4. Com a flag force: true, a sobrescrita explícita é permitida
+    updateGeneralData({ pas: 120 }, { origem: 'importado', force: true });
+    expect(getPatientSession().general.pas).toBe(120);
+    expect((getPatientSession().general as any)._meta.pas.origem).toBe('importado');
+  });
+
+  it('impede sobrescrita de dado mais recente por dado com timestamp anterior', () => {
+    const tRecente = '2026-11-29T20:00:00.000Z';
+    const tAntigo = '2026-11-29T18:00:00.000Z';
+
+    updateGeneralData({ glicemia: 190 }, { timestamp: tRecente });
+    expect(getPatientSession().general.glicemia).toBe(190);
+
+    // Tentativa de gravar dado mais antigo de outra fonte
+    updateGeneralData({ glicemia: 100 }, { timestamp: tAntigo });
+    expect(getPatientSession().general.glicemia).toBe(190);
+  });
+
+  it('realiza migração explícita e não-destrutiva de v1 para v2 preservando dados e criando metadados', () => {
+    const estadoV1 = {
+      schemaVersion: 1,
+      sessionId: 'sessao_v1_existente',
+      createdAt: '2026-11-28T10:00:00.000Z',
+      updatedAt: '2026-11-28T12:00:00.000Z',
+      general: {
+        idade: 48,
+        sexo: 'feminino',
+        pas: 135,
+        pad: 85,
+        creatinina: 0.9,
+      },
+      obstetric: {
+        dum: '2026-03-01',
+      },
+      pediatric: {},
+      specificAssessments: {
+        rcri: { score: 1 },
+      },
+      mentalState: {
+        textoGerado: 'Orientada em tempo e espaço.',
+      },
+    };
+
+    mockStorage[PATIENT_SESSION_STORAGE_KEY] = JSON.stringify(estadoV1);
+
+    const session = getPatientSession();
+
+    // Migrado para versão 2
+    expect(session.schemaVersion).toBe(2);
+    expect(session.sessionId).toBe('sessao_v1_existente');
+    expect(session.createdAt).toBe('2026-11-28T10:00:00.000Z');
+
+    // Dados gerais preservados
+    expect(session.general.idade).toBe(48);
+    expect(session.general.sexo).toBe('feminino');
+    expect(session.general.pas).toBe(135);
+    expect(session.general.creatinina).toBe(0.9);
+
+    // Metadados criados automaticamente com unidades canônicas
+    const meta = (session.general as any)._meta;
+    expect(meta.idade.unidadeCanonica).toBe('anos');
+    expect(meta.pas.unidadeCanonica).toBe('mmHg');
+    expect(meta.creatinina.unidadeCanonica).toBe('mg/dL');
+    expect(meta.pas.origem).toBe('manual');
+    expect(meta.pas.estado).toBe('avaliado');
+
+    // Demais domínios preservados intactos
+    expect(session.obstetric.dum).toBe('2026-03-01');
+    expect((session.specificAssessments.rcri as any)?.score).toBe(1);
+    expect(session.mentalState.textoGerado).toBe('Orientada em tempo e espaço.');
+
+    // Backup gerado com sucesso
+    expect(mockStorage['atlas_generalista_patient_session_backup_v1_pre_migration']).toBeDefined();
+  });
+
+  it('migra de forma transparente quando há dados na chave legada v1 e a chave v2 está vazia', () => {
+    const estadoV1 = {
+      schemaVersion: 1,
+      sessionId: 'sessao_legada_chave_antiga',
+      general: { fc: 95, spo2: 98 },
+      obstetric: {},
+      pediatric: {},
+      specificAssessments: {},
+      mentalState: {},
+    };
+
+    // Apenas chave v1 preenchida no storage
+    mockStorage['atlas_generalista_patient_session_v1'] = JSON.stringify(estadoV1);
+
+    const session = getPatientSession();
+
+    expect(session.schemaVersion).toBe(2);
+    expect(session.general.fc).toBe(95);
+    expect(session.general.spo2).toBe(98);
+    // Deve ter gravado na nova chave v2
+    expect(mockStorage[PATIENT_SESSION_STORAGE_KEY]).toBeDefined();
   });
 });

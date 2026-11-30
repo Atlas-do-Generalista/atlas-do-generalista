@@ -263,6 +263,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 </StarlightPage>
 
 <script>
+  import { getPatientSession, updateObstetricData, updateGeneralData } from '../../lib/patient-state';
+
   type Field = HTMLInputElement | HTMLSelectElement;
 
   const form = document.querySelector<HTMLFormElement>('#pregnancy-form');
@@ -607,6 +609,86 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     routineExams.innerHTML = `<h3>Exames e cuidados desta fase</h3><ul>${examList.map((x) => `<li>${x}</li>`).join('')}</ul><p class="result-note">A solicitação deve seguir a Linha de Cuidado do MS e particularidades epidemiológicas/locais.</p>`;
   }
 
+  function loadSessionData() {
+    const session = getPatientSession();
+    const g = (session.general || {}) as Record<string, any>;
+    const obs = (session.obstetric || {}) as Record<string, any>;
+
+    function setIfEmpty(name: string, val: any) {
+      if (val === undefined || val === null || val === '') return;
+      const el = form.querySelector<Field>(`[name="${name}"]`);
+      if (el && !el.value) {
+        el.value = String(val);
+      }
+    }
+
+    setIfEmpty('altura', g.altura ?? obs.alturaCm);
+    setIfEmpty('peso_atual', g.peso ?? obs.pesoAtualKg);
+    setIfEmpty('peso_pre', obs.pesoPreGestacionalKg);
+    setIfEmpty('pas', g.pas ?? obs.pas);
+    setIfEmpty('pad', g.pad ?? obs.pad);
+    setIfEmpty('fc', g.fc);
+    setIfEmpty('fr', g.fr);
+    setIfEmpty('temp', g.temperatura);
+    setIfEmpty('spo2', g.spo2);
+    setIfEmpty('consciencia', g.consciencia);
+    setIfEmpty('dum', obs.dum);
+    setIfEmpty('dum_confiavel', obs.dumConfiavel == null ? '' : String(obs.dumConfiavel));
+    setIfEmpty('usg_data', obs.usgData);
+    setIfEmpty('usg_ig_sem', obs.usgIgSemanas);
+    setIfEmpty('usg_ig_dias', obs.usgIgDias);
+    setIfEmpty('ig_preferencia', obs.igPreferencia);
+  }
+
+  function syncSession() {
+    const dumVal = value('dum');
+    const dumConfVal = value('dum_confiavel');
+    const usgDataVal = value('usg_data');
+    const usgSem = num('usg_ig_sem');
+    const usgDias = num('usg_ig_dias');
+    const igPref = (value('ig_preferencia') as 'auto' | 'dum' | 'usg') || 'auto';
+    const alt = num('altura');
+    const pPre = num('peso_pre');
+    const pAtu = num('peso_atual');
+    const pasVal = num('pas');
+    const padVal = num('pad');
+    const fcVal = num('fc');
+    const frVal = num('fr');
+    const tempVal = num('temp');
+    const spo2Val = num('spo2');
+    const consVal = value('consciencia');
+
+    updateObstetricData({
+      dum: dumVal || undefined,
+      dumConfiavel: dumConfVal === 'true' ? true : dumConfVal === 'false' ? false : null,
+      usgData: usgDataVal || undefined,
+      usgIgSemanas: usgSem,
+      usgIgDias: usgDias,
+      igPreferencia: igPref,
+      alturaCm: alt,
+      pesoPreGestacionalKg: pPre,
+      pesoAtualKg: pAtu,
+      pas: pasVal,
+      pad: padVal,
+    });
+
+    const generalPatch: Record<string, unknown> = {};
+    if (alt !== null) generalPatch.altura = alt;
+    if (pAtu !== null) generalPatch.peso = pAtu;
+    else if (pPre !== null) generalPatch.peso = pPre;
+    if (pasVal !== null) generalPatch.pas = pasVal;
+    if (padVal !== null) generalPatch.pad = padVal;
+    if (fcVal !== null) generalPatch.fc = fcVal;
+    if (frVal !== null) generalPatch.fr = frVal;
+    if (tempVal !== null) generalPatch.temperatura = tempVal;
+    if (spo2Val !== null) generalPatch.spo2 = spo2Val;
+    if (consVal) generalPatch.consciencia = consVal;
+
+    if (Object.keys(generalPatch).length > 0) {
+      updateGeneralData(generalPatch, { origem: 'manual' });
+    }
+  }
+
   function update() {
     updateDating();
     updateAnthro();
@@ -614,8 +696,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     updateAlert();
     updateResolution();
     renderPlan();
+    syncSession();
   }
 
+  loadSessionData();
   form.addEventListener('input', update);
   form.addEventListener('change', update);
   update();
