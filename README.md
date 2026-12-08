@@ -275,7 +275,7 @@ O deploy é automático. Um `push` para a branch `main` dispara o workflow `.git
 
 O estado clínico é mantido no navegador, não em um backend do Atlas. A Condição atual e parte das avaliações usam sessionStorage durante a sessão da aba; a IDG mantém seu próprio estado em memória. A exportação JSON da página psiquiátrica é texto aberto, sem criptografia. Não utilizar essas funções com dados identificáveis de pacientes em ambientes não autorizados.
 
-A configuração atual também carrega um script externo do Netlify Identity, embora o Manual do Revisor informe que o fluxo editorial não usa mais Netlify/CMS. Sua necessidade deve ser reavaliada antes de afirmar que todo o site funciona sem chamadas externas.
+O site estático funciona sem dependências externas de autenticação (Netlify Identity foi removido).
 
 O repositório não deve receber:
 

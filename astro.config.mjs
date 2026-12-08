@@ -23,12 +23,6 @@ export default defineConfig({
 
       head: [
         {
-          tag: 'script',
-          attrs: {
-            src: 'https://identity.netlify.com/v1/netlify-identity-widget.js',
-          },
-        },
-        {
           tag: 'meta',
           attrs: {
             name: 'citation_publisher',

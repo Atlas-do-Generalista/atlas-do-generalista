@@ -820,7 +820,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 <script>
   import type { ContextoPaciente, ValorClinico, DominioClinico, TipoMetrica, NivelGravidade } from '../../lib/calc-engine/types';
-  import { getPatientSession, updateGeneralData, clearPatientSession } from '../../lib/patient-state';
+  import {
+    getPatientSession,
+    clearPatientSession,
+    createFormSyncController,
+  } from '../../lib/patient-state';
   import { deriveGlasgow } from '../../lib/clinical-assessment';
   import { composeClinicalSummary, type ItemCalculado } from '../../lib/clinical-summary';
 
@@ -892,11 +896,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       data.fio2 = 0.21;
     }
 
-    // 3. Suporte vasoativo
+    // 3. Suporte vasoativo (apenas quando explicitamente informado)
     const vasoativoOn = data.vasoativos_em_uso;
     const continuous = data.vasoativos_continuos_1h;
 
-    if (vasoativoOn !== true || continuous === false) {
+    if (vasoativoOn === false || continuous === false) {
       data.norepinefrina = 0;
       data.epinefrina = 0;
       data.dopamina = 0;
@@ -907,24 +911,30 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       data.nitroglicerina = 0;
     }
 
-    const otherSOFA =
-      Number(data.vasopressina ?? 0) > 0 ||
-      Number(data.dobutamina ?? 0) > 0 ||
-      Number(data.milrinona ?? 0) > 0;
+    if (
+      data.vasopressina !== undefined ||
+      data.dobutamina !== undefined ||
+      data.milrinona !== undefined ||
+      vasoativoOn === false ||
+      continuous === false
+    ) {
+      data.sofa2_outro_vasoativo =
+        Number(data.vasopressina ?? 0) > 0 ||
+        Number(data.dobutamina ?? 0) > 0 ||
+        Number(data.milrinona ?? 0) > 0;
+    }
 
-    data.sofa2_outro_vasoativo = otherSOFA;
-    data.sofa2_delirium_tratamento = data.delirium_tratamento;
-    data.sofa2_norepinefrina = data.norepinefrina;
-    data.sofa2_epinefrina = data.epinefrina;
-    data.sofa2_suporte_ventilatorio = data.suporte_ventilatorio_avancado;
-    data.sofa2_ecmo = data.ecmo_respiratorio;
-    data.sofa2_suporte_mecanico_cardiovascular = data.suporte_mecanico_cardiovascular;
-    data.sofa2_diurese_ml_hora =
-      typeof data.diurese_ml === 'number' && typeof data.diurese_horas === 'number' && data.diurese_horas > 0
-        ? data.diurese_ml / data.diurese_horas
-        : undefined;
-    data.sofa2_diurese_horas = data.diurese_horas;
-    data.sofa2_trs = data.terapia_renal_substitutiva;
+    if (data.delirium_tratamento !== undefined) data.sofa2_delirium_tratamento = data.delirium_tratamento;
+    if (data.norepinefrina !== undefined) data.sofa2_norepinefrina = data.norepinefrina;
+    if (data.epinefrina !== undefined) data.sofa2_epinefrina = data.epinefrina;
+    if (data.suporte_ventilatorio_avancado !== undefined) data.sofa2_suporte_ventilatorio = data.suporte_ventilatorio_avancado;
+    if (data.ecmo_respiratorio !== undefined) data.sofa2_ecmo = data.ecmo_respiratorio;
+    if (data.suporte_mecanico_cardiovascular !== undefined) data.sofa2_suporte_mecanico_cardiovascular = data.suporte_mecanico_cardiovascular;
+    if (typeof data.diurese_ml === 'number' && typeof data.diurese_horas === 'number' && data.diurese_horas > 0) {
+      data.sofa2_diurese_ml_hora = data.diurese_ml / data.diurese_horas;
+    }
+    if (data.diurese_horas !== undefined) data.sofa2_diurese_horas = data.diurese_horas;
+    if (data.terapia_renal_substitutiva !== undefined) data.sofa2_trs = data.terapia_renal_substitutiva;
 
     return data;
   }
@@ -1169,6 +1179,24 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     }
   }
 
+  const DERIVED_KEYS = new Set([
+    'gcs',
+    'fio2',
+    'suporte_ventilatorio_avancado',
+    'sofa2_outro_vasoativo',
+    'sofa2_delirium_tratamento',
+    'sofa2_norepinefrina',
+    'sofa2_epinefrina',
+    'sofa2_suporte_ventilatorio',
+    'sofa2_ecmo',
+    'sofa2_suporte_mecanico_cardiovascular',
+    'sofa2_diurese_ml_hora',
+    'sofa2_diurese_horas',
+    'sofa2_trs',
+  ]);
+
+  const formSync = createFormSyncController();
+
   async function render(
     form: HTMLFormElement,
     resultsGrid: HTMLElement,
@@ -1182,10 +1210,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     // Atualiza preview de GCS
     updateGcsPreview(form);
 
-    // Salva automaticamente no patient-state
-    if (hasAny) {
-      updateGeneralData(data);
-    }
+    // Sincroniza apenas alterações reais no patient-state (bloqueado durante hidratação)
+    formSync.syncChanges(data as Record<string, unknown>, DERIVED_KEYS);
 
     if (!hasAny) {
       resultCount.textContent = 'Aguardando dados';
@@ -1327,8 +1353,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     inicializado = true;
 
-    // 1. Hidratação da sessão anterior
-    populateFormFromSession(form);
+    // 1. Hidratação da sessão anterior (sem disparar gravações)
+    formSync.hydrate(() => {
+      populateFormFromSession(form);
+    });
     toggleVasoactivePanel(form);
     updateGcsPreview(form);
 
@@ -1360,6 +1388,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       btnClear.addEventListener('click', () => {
         if (confirm('Deseja realmente limpar todos os dados do paciente e reiniciar a sessão?')) {
           clearPatientSession();
+          formSync.reset();
           form.reset();
           toggleVasoactivePanel(form);
           updateGcsPreview(form);

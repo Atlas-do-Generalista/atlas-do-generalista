@@ -629,15 +629,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     setIfEmpty('pad', g.pad ?? obs.pad);
     setIfEmpty('fc', g.fc);
     setIfEmpty('fr', g.fr);
-    setIfEmpty('temp', g.temperatura);
+    setIfEmpty('temperatura', g.temperatura);
     setIfEmpty('spo2', g.spo2);
-    setIfEmpty('consciencia', g.consciencia);
+    setIfEmpty('meows_consciencia', g.consciencia);
     setIfEmpty('dum', obs.dum);
     setIfEmpty('dum_confiavel', obs.dumConfiavel == null ? '' : String(obs.dumConfiavel));
     setIfEmpty('usg_data', obs.usgData);
     setIfEmpty('usg_ig_sem', obs.usgIgSemanas);
     setIfEmpty('usg_ig_dias', obs.usgIgDias);
-    setIfEmpty('ig_preferencia', obs.igPreferencia);
+    if (obs.igPreferencia) {
+      const igPrefEl = form.querySelector<HTMLSelectElement>('[name="ig_preferencia"]');
+      if (igPrefEl) igPrefEl.value = obs.igPreferencia;
+    }
   }
 
   function syncSession(changedField: string) {
@@ -673,15 +676,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       pad: 'pad',
       fc: 'fc',
       fr: 'fr',
-      temp: 'temperatura',
+      temperatura: 'temperatura',
       spo2: 'spo2',
-      consciencia: 'consciencia',
+      meows_consciencia: 'consciencia',
     };
     const generalKey = generalFieldByInput[changedField];
     if (!generalKey) return;
 
-    const generalValue = changedField === 'consciencia'
-      ? (value('consciencia') || null)
+    const generalValue = changedField === 'meows_consciencia'
+      ? (value('meows_consciencia') || null)
       : (num(changedField) ?? null);
 
     updateGeneralData(
