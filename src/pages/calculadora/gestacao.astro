@@ -263,6 +263,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 </StarlightPage>
 
 <script>
+  import { getPatientSession, updateObstetricData, updateGeneralData } from '../../lib/patient-state';
+
   type Field = HTMLInputElement | HTMLSelectElement;
 
   const form = document.querySelector<HTMLFormElement>('#pregnancy-form');
@@ -607,6 +609,89 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     routineExams.innerHTML = `<h3>Exames e cuidados desta fase</h3><ul>${examList.map((x) => `<li>${x}</li>`).join('')}</ul><p class="result-note">A solicitação deve seguir a Linha de Cuidado do MS e particularidades epidemiológicas/locais.</p>`;
   }
 
+  function loadSessionData() {
+    const session = getPatientSession();
+    const g = (session.general || {}) as Record<string, any>;
+    const obs = (session.obstetric || {}) as Record<string, any>;
+
+    function setIfEmpty(name: string, val: any) {
+      if (val === undefined || val === null || val === '') return;
+      const el = form.querySelector<Field>(`[name="${name}"]`);
+      if (el && !el.value) {
+        el.value = String(val);
+      }
+    }
+
+    setIfEmpty('altura', g.altura ?? obs.alturaCm);
+    setIfEmpty('peso_atual', g.peso ?? obs.pesoAtualKg);
+    setIfEmpty('peso_pre', obs.pesoPreGestacionalKg);
+    setIfEmpty('pas', g.pas ?? obs.pas);
+    setIfEmpty('pad', g.pad ?? obs.pad);
+    setIfEmpty('fc', g.fc);
+    setIfEmpty('fr', g.fr);
+    setIfEmpty('temperatura', g.temperatura);
+    setIfEmpty('spo2', g.spo2);
+    setIfEmpty('meows_consciencia', g.consciencia);
+    setIfEmpty('dum', obs.dum);
+    setIfEmpty('dum_confiavel', obs.dumConfiavel == null ? '' : String(obs.dumConfiavel));
+    setIfEmpty('usg_data', obs.usgData);
+    setIfEmpty('usg_ig_sem', obs.usgIgSemanas);
+    setIfEmpty('usg_ig_dias', obs.usgIgDias);
+    if (obs.igPreferencia) {
+      const igPrefEl = form.querySelector<HTMLSelectElement>('[name="ig_preferencia"]');
+      if (igPrefEl) igPrefEl.value = obs.igPreferencia;
+    }
+  }
+
+  function syncSession(changedField: string) {
+    const obstetricPatch: Record<string, unknown> = {};
+    switch (changedField) {
+      case 'dum': obstetricPatch.dum = value('dum') || undefined; break;
+      case 'dum_confiavel': {
+        const v = value('dum_confiavel');
+        obstetricPatch.dumConfiavel = v === 'true' ? true : v === 'false' ? false : null;
+        break;
+      }
+      case 'usg_data': obstetricPatch.usgData = value('usg_data') || undefined; break;
+      case 'usg_ig_sem': obstetricPatch.usgIgSemanas = num('usg_ig_sem'); break;
+      case 'usg_ig_dias': obstetricPatch.usgIgDias = num('usg_ig_dias'); break;
+      case 'ig_preferencia': obstetricPatch.igPreferencia = (value('ig_preferencia') as 'auto' | 'dum' | 'usg') || 'auto'; break;
+      case 'altura': obstetricPatch.alturaCm = num('altura'); break;
+      case 'peso_pre': obstetricPatch.pesoPreGestacionalKg = num('peso_pre'); break;
+      case 'peso_atual': obstetricPatch.pesoAtualKg = num('peso_atual'); break;
+      case 'pas': obstetricPatch.pas = num('pas'); break;
+      case 'pad': obstetricPatch.pad = num('pad'); break;
+    }
+
+    if (Object.keys(obstetricPatch).length > 0) {
+      updateObstetricData(obstetricPatch);
+    }
+
+    // Peso pré-gestacional é um dado obstétrico histórico e nunca deve ser
+    // copiado para general.peso, reservado ao peso atual.
+    const generalFieldByInput: Record<string, string> = {
+      altura: 'altura',
+      peso_atual: 'peso',
+      pas: 'pas',
+      pad: 'pad',
+      fc: 'fc',
+      fr: 'fr',
+      temperatura: 'temperatura',
+      spo2: 'spo2',
+      meows_consciencia: 'consciencia',
+    };
+    const generalKey = generalFieldByInput[changedField];
+    if (!generalKey) return;
+
+    const generalValue = changedField === 'meows_consciencia'
+      ? (value('meows_consciencia') || null)
+      : (num(changedField) ?? null);
+
+    updateGeneralData(
+      { [generalKey]: generalValue },
+      { origem: 'manual', estado: generalValue === null ? 'nao_avaliado' : 'avaliado' },
+    );
+  }
   function update() {
     updateDating();
     updateAnthro();
@@ -616,8 +701,20 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     renderPlan();
   }
 
-  form.addEventListener('input', update);
-  form.addEventListener('change', update);
+  // Evita persistir duas vezes o mesmo valor quando input e change disparam em sequência.
+  const lastSyncedFormValues = new Map<string, string>();
+
+  function handleFormChange(event: Event) {
+    update();
+    const target = event.target as Field | null;
+    if (!target?.name || lastSyncedFormValues.get(target.name) === target.value) return;
+    lastSyncedFormValues.set(target.name, target.value);
+    syncSession(target.name);
+  }
+
+  loadSessionData();
+  form.addEventListener('input', handleFormChange);
+  form.addEventListener('change', handleFormChange);
   update();
 </script>
 

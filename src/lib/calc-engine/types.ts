@@ -8,6 +8,67 @@ export type Sexo = 'feminino' | 'masculino' | 'outro';
 export type TipoAdmissao = 'clinica' | 'pos_operatorio_eletivo' | 'pos_operatorio_nao_eletivo';
 export type ValorClinico = number | string | boolean | null | undefined;
 
+export type OrigemDadoClinico = 'manual' | 'importado' | 'derivado' | 'legado';
+
+export type EstadoAvaliacaoClinica =
+  | 'avaliado'
+  | 'nao_avaliado'
+  | 'nao_aplicavel'
+  | 'indisponivel'
+  | 'recusado'
+  | 'desconhecido';
+
+export interface DerivacaoDadoClinico {
+  origem?: string;
+  formulaOuVersao?: string;
+  camposBase?: string[];
+  executadoEm?: string;
+}
+
+export interface MetadadoCampoClinico<T = ValorClinico> {
+  valor: T;
+  unidadeCanonica?: string;
+  origem: OrigemDadoClinico;
+  estado: EstadoAvaliacaoClinica;
+  timestamp: string;
+  derivacao?: DerivacaoDadoClinico;
+}
+
+export type RegistroMetadadosClinicos = Record<string, MetadadoCampoClinico>;
+
+export const UNIDADES_CANONICAS: Record<string, string> = {
+  idade: 'anos',
+  altura: 'cm',
+  peso: 'kg',
+  fc: 'bpm',
+  pas: 'mmHg',
+  pad: 'mmHg',
+  fr: 'irpm',
+  temperatura: '°C',
+  spo2: '%',
+  gcs: 'pontos',
+  hemacias: 'milhões/mm³',
+  hemoglobina: 'g/dL',
+  hematocrito: '%',
+  leucocitos: '×10³/µL',
+  plaquetas: '×10³/µL',
+  ureia: 'mg/dL',
+  creatinina: 'mg/dL',
+  glicemia: 'mg/dL',
+  sodio: 'mEq/L',
+  cloro: 'mEq/L',
+  potassio: 'mEq/L',
+  calcio: 'mg/dL',
+  bilirrubina: 'mg/dL',
+  albumina: 'g/dL',
+  ast: 'U/L',
+  alt: 'U/L',
+  fosfatase_alcalina: 'U/L',
+  ggt: 'U/L',
+  lactato: 'mmol/L',
+  diurese_ml: 'mL',
+};
+
 export interface ContextoPaciente {
   // Dados gerais
   idade?: number;
@@ -179,7 +240,10 @@ export interface ContextoPaciente {
   apache2_hematocrito?: number;
   apache2_leucocitos?: number;
 
-  [campo: string]: ValorClinico;
+  /** Metadados clínicos detalhados de cada campo rastreado */
+  _meta?: RegistroMetadadosClinicos;
+
+  [campo: string]: ValorClinico | RegistroMetadadosClinicos | undefined;
 }
 
 export type TipoMetrica =

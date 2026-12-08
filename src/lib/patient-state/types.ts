@@ -5,9 +5,37 @@
  * O esquema é versionado para permitir migrações seguras entre versões do aplicativo.
  */
 
-export const CURRENT_SCHEMA_VERSION = 1;
-export const PATIENT_SESSION_STORAGE_KEY = 'atlas_generalista_patient_session_v1';
+import type {
+  ContextoPaciente,
+  OrigemDadoClinico,
+  EstadoAvaliacaoClinica,
+  DerivacaoDadoClinico,
+  MetadadoCampoClinico,
+  RegistroMetadadosClinicos,
+} from '../calc-engine/types';
+
+export type {
+  OrigemDadoClinico,
+  EstadoAvaliacaoClinica,
+  DerivacaoDadoClinico,
+  MetadadoCampoClinico,
+  RegistroMetadadosClinicos,
+};
+
+export const CURRENT_SCHEMA_VERSION = 2;
+export const PATIENT_SESSION_STORAGE_KEY = 'atlas_generalista_patient_session_v2';
+export const PATIENT_SESSION_STORAGE_KEY_LEGACY_V1 = 'atlas_generalista_patient_session_v1';
+export const PATIENT_SESSION_BACKUP_KEY_PREFIX = 'atlas_generalista_patient_session_backup_';
 export const PATIENT_STATE_CHANGE_EVENT = 'atlas:patient-state-change';
+
+export interface UpdateGeneralOptions {
+  origem?: OrigemDadoClinico;
+  estado?: EstadoAvaliacaoClinica;
+  unidadeCanonica?: string;
+  derivacao?: DerivacaoDadoClinico;
+  timestamp?: string;
+  force?: boolean;
+}
 
 export interface DadosObstetricos {
   dum?: string;
@@ -68,6 +96,19 @@ export interface EstadoMentalState {
   atualizadoEm?: string;
 }
 
+export interface ClinicalDataConflict {
+  id: string;
+  campo: string;
+  valorAtual: unknown;
+  valorRecebido: unknown;
+  metadadoAtual: MetadadoCampoClinico;
+  metadadoRecebido: MetadadoCampoClinico;
+  detectadoEm: string;
+  motivo: string;
+  status: 'pendente' | 'resolvido';
+  resolvidoEm?: string;
+}
+
 export interface PatientSessionState {
   schemaVersion: number;
   sessionId: string;
@@ -83,4 +124,6 @@ export interface PatientSessionState {
   specificAssessments: AvaliacoesEspecificas;
   /** Avaliação estruturada do exame do estado mental */
   mentalState: EstadoMentalState;
+  /** Histórico auditável de conflitos entre fontes de dados clínicos. */
+  clinicalConflicts?: ClinicalDataConflict[];
 }

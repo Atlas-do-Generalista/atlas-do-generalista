@@ -121,35 +121,10 @@ function evaluateSingleHypothesis(
   if (def.isTimeSensitive) scoreCritical += 15;
 
   const collectedLRs: number[] = [];
-  const textLower = (state.freeTextDescription || '').toLowerCase();
 
-  // Parsing textual auxiliar para enriquecer achados não estruturados
-  const isObstipationMentioned =
-    textLower.includes('evacuar') ||
-    textLower.includes('14 dias') ||
-    textLower.includes('obstipa') ||
-    textLower.includes('constipa');
-
-  const isFeverMentioned =
-    textLower.includes('febre') ||
-    textLower.includes('39') ||
-    textLower.includes('calafrio');
-
-  // 1. Avalia achados favoráveis
+  // 1. Avalia achados favoráveis (apenas achados estruturados e confirmados)
   for (const fav of def.favorableFindings) {
-    let rawVal = state.findings[fav.findingId];
-
-    // Se não preenchido explicitamente no form, verifica se está descrito no texto
-    if (!rawVal) {
-      if (fav.findingId === 'obstipacao_prolongada_dias' && isObstipationMentioned) {
-        rawVal = 'present';
-      } else if (fav.findingId === 'febre_sindrome_febril' && isFeverMentioned) {
-        rawVal = 'present';
-      } else if (fav.findingId === 'taquicardia_fc_maior_100' && textLower.includes('taquicard')) {
-        rawVal = 'present';
-      }
-    }
-
+    const rawVal = state.findings[fav.findingId];
     const normVal = normalizeFindingStatus(rawVal);
     const expectedNorm = normalizeFindingStatus(fav.expectedState);
 
@@ -225,9 +200,9 @@ function evaluateSingleHypothesis(
   // Ex.: Meningite ou Anafilaxia quando o paciente tem febre + obstipação 14d sem sinais meníngeos ou alérgeno
   const hasSpecificTrigger =
     def.id.includes('meningite')
-      ? normalizeFindingStatus(state.findings['rigidez_de_nuca_kernig_brudzinski']) === 'present' || textLower.includes('nuca')
+      ? normalizeFindingStatus(state.findings['rigidez_de_nuca_kernig_brudzinski']) === 'present'
       : def.id.includes('anafilaxia')
-        ? normalizeFindingStatus(state.findings['exposicao_alergeno_recente_minutos']) === 'present' || textLower.includes('alérgen')
+        ? normalizeFindingStatus(state.findings['exposicao_alergeno_recente_minutos']) === 'present'
         : true;
 
   if (!hasSpecificTrigger && problemIntegration) {

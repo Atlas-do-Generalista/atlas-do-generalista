@@ -1,4 +1,25 @@
-import { CURRENT_SCHEMA_VERSION, type PatientSessionState } from './types';
+import {
+  CURRENT_SCHEMA_VERSION,
+  PATIENT_SESSION_BACKUP_KEY_PREFIX,
+  type PatientSessionState,
+  type ClinicalDataConflict,
+} from './types';
+import {
+  UNIDADES_CANONICAS,
+  type MetadadoCampoClinico,
+  type RegistroMetadadosClinicos,
+} from '../calc-engine/types';
+
+function saveBackupIfBrowser(keySuffix: string, data: unknown): void {
+  if (typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined') {
+    try {
+      const backupKey = `${PATIENT_SESSION_BACKUP_KEY_PREFIX}${keySuffix}`;
+      window.sessionStorage.setItem(backupKey, JSON.stringify(data));
+    } catch {
+      // Ignora falhas de gravação de backup em ambientes restritos
+    }
+  }
+}
 
 export function createEmptyPatientSession(): PatientSessionState {
   const agora = new Date().toISOString();
@@ -7,11 +28,87 @@ export function createEmptyPatientSession(): PatientSessionState {
     sessionId: `session_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
     createdAt: agora,
     updatedAt: agora,
-    general: {},
+    general: {
+      _meta: {},
+    },
     obstetric: {},
     pediatric: {},
     specificAssessments: {},
     mentalState: {},
+    clinicalConflicts: [],
+  };
+}
+
+/**
+ * Migração explícita e não-destrutiva do esquema v1 para v2.
+ * Preserva os valores e registra proveniência desconhecida quando o esquema
+ * anterior não permite determinar se a origem era manual, importada ou derivada.
+ */
+export function migrateSessionV1ToV2(v1: Record<string, unknown>): PatientSessionState {
+  const agora = new Date().toISOString();
+  saveBackupIfBrowser('v1_pre_migration', v1);
+
+  const rawGeneral = v1.general && typeof v1.general === 'object' && !Array.isArray(v1.general)
+    ? (v1.general as Record<string, unknown>)
+    : {};
+
+  const meta: RegistroMetadadosClinicos = {};
+  const cleanedGeneral: Record<string, unknown> = {};
+
+  const timestampOrigem = typeof v1.updatedAt === 'string' && !Number.isNaN(Date.parse(v1.updatedAt))
+    ? v1.updatedAt
+    : agora;
+
+  for (const [key, val] of Object.entries(rawGeneral)) {
+    if (key === '_meta') continue;
+    cleanedGeneral[key] = val;
+    if (val !== undefined && val !== null && val !== '') {
+      meta[key] = {
+        valor: val as any,
+        unidadeCanonica: UNIDADES_CANONICAS[key] || undefined,
+        origem: 'legado',
+        estado: 'desconhecido',
+        timestamp: timestampOrigem,
+      };
+    }
+  }
+
+  cleanedGeneral._meta = meta;
+
+  const sessionId = typeof v1.sessionId === 'string' && v1.sessionId.trim() !== ''
+    ? v1.sessionId
+    : `session_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+
+  const createdAt = typeof v1.createdAt === 'string' && !Number.isNaN(Date.parse(v1.createdAt))
+    ? v1.createdAt
+    : agora;
+
+  const obstetric = v1.obstetric && typeof v1.obstetric === 'object' && !Array.isArray(v1.obstetric)
+    ? (v1.obstetric as Record<string, unknown>)
+    : {};
+
+  const pediatric = v1.pediatric && typeof v1.pediatric === 'object' && !Array.isArray(v1.pediatric)
+    ? (v1.pediatric as Record<string, unknown>)
+    : {};
+
+  const specificAssessments = v1.specificAssessments && typeof v1.specificAssessments === 'object' && !Array.isArray(v1.specificAssessments)
+    ? (v1.specificAssessments as Record<string, unknown>)
+    : {};
+
+  const mentalState = v1.mentalState && typeof v1.mentalState === 'object' && !Array.isArray(v1.mentalState)
+    ? (v1.mentalState as Record<string, unknown>)
+    : {};
+
+  return {
+    schemaVersion: 2,
+    sessionId,
+    createdAt,
+    updatedAt: agora,
+    general: cleanedGeneral,
+    obstetric,
+    pediatric,
+    specificAssessments,
+    mentalState,
   };
 }
 
@@ -22,9 +119,15 @@ export function validateAndSanitizeSessionState(raw: unknown): PatientSessionSta
 
   const obj = raw as Record<string, unknown>;
 
-  // Se a versão do esquema for diferente da atual, inicializa sessão limpa
-  // (no futuro, funções de migração incremental seriam acionadas aqui)
+  // Se for schema v1, aplica a migração explícita para v2 preservando dados
+  if (obj.schemaVersion === 1) {
+    return migrateSessionV1ToV2(obj);
+  }
+
+  // Se a versão for incompatível (versão futura desconhecida ou corrompida),
+  // realiza backup de contingência e reinicia com segurança
   if (obj.schemaVersion !== CURRENT_SCHEMA_VERSION) {
+    saveBackupIfBrowser(`incompatible_v${String(obj.schemaVersion)}`, obj);
     return createEmptyPatientSession();
   }
 
@@ -40,9 +143,45 @@ export function validateAndSanitizeSessionState(raw: unknown): PatientSessionSta
     ? obj.updatedAt
     : new Date().toISOString();
 
-  const general = obj.general && typeof obj.general === 'object' && !Array.isArray(obj.general)
+  const generalObj = obj.general && typeof obj.general === 'object' && !Array.isArray(obj.general)
     ? (obj.general as Record<string, unknown>)
     : {};
+
+  // Garante a integridade de _meta
+  const rawMeta = generalObj._meta && typeof generalObj._meta === 'object' && !Array.isArray(generalObj._meta)
+    ? (generalObj._meta as Record<string, unknown>)
+    : {};
+
+  const meta: RegistroMetadadosClinicos = {};
+  for (const [key, val] of Object.entries(rawMeta)) {
+    if (val && typeof val === 'object' && !Array.isArray(val)) {
+      const m = val as Record<string, unknown>;
+      meta[key] = {
+        valor: m.valor as any,
+        unidadeCanonica: typeof m.unidadeCanonica === 'string' ? m.unidadeCanonica : (UNIDADES_CANONICAS[key] || undefined),
+        origem: (m.origem === 'manual' || m.origem === 'importado' || m.origem === 'derivado' || m.origem === 'legado') ? m.origem : 'legado',
+        estado: (m.estado === 'avaliado' || m.estado === 'nao_avaliado' || m.estado === 'nao_aplicavel' || m.estado === 'indisponivel' || m.estado === 'recusado' || m.estado === 'desconhecido') ? m.estado : 'desconhecido',
+        timestamp: typeof m.timestamp === 'string' ? m.timestamp : updatedAt,
+        derivacao: m.derivacao && typeof m.derivacao === 'object' ? (m.derivacao as any) : undefined,
+      };
+    }
+  }
+
+  // Se houver campos em general sem metadados correspondentes, gera metadados para eles
+  for (const [key, val] of Object.entries(generalObj)) {
+    if (key === '_meta') continue;
+    if (val !== undefined && val !== null && val !== '' && !meta[key]) {
+      meta[key] = {
+        valor: val as any,
+        unidadeCanonica: UNIDADES_CANONICAS[key] || undefined,
+        origem: 'legado',
+        estado: 'desconhecido',
+        timestamp: updatedAt,
+      };
+    }
+  }
+
+  generalObj._meta = meta;
 
   const obstetric = obj.obstetric && typeof obj.obstetric === 'object' && !Array.isArray(obj.obstetric)
     ? (obj.obstetric as Record<string, unknown>)
@@ -60,15 +199,28 @@ export function validateAndSanitizeSessionState(raw: unknown): PatientSessionSta
     ? (obj.mentalState as Record<string, unknown>)
     : {};
 
+  const clinicalConflicts = Array.isArray(obj.clinicalConflicts)
+    ? obj.clinicalConflicts.filter((item): item is ClinicalDataConflict => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+        const conflict = item as Record<string, unknown>;
+        return typeof conflict.id === 'string' &&
+          typeof conflict.campo === 'string' &&
+          (conflict.status === 'pendente' || conflict.status === 'resolvido') &&
+          !!conflict.metadadoAtual && typeof conflict.metadadoAtual === 'object' &&
+          !!conflict.metadadoRecebido && typeof conflict.metadadoRecebido === 'object';
+      })
+    : [];
+
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     sessionId,
     createdAt,
     updatedAt,
-    general,
+    general: generalObj,
     obstetric,
     pediatric,
     specificAssessments,
     mentalState,
+    clinicalConflicts,
   };
 }

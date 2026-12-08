@@ -1,11 +1,20 @@
 import {
   PATIENT_SESSION_STORAGE_KEY,
+  PATIENT_SESSION_STORAGE_KEY_LEGACY_V1,
+  PATIENT_SESSION_BACKUP_KEY_PREFIX,
   PATIENT_STATE_CHANGE_EVENT,
   type PatientSessionState,
   type DadosObstetricos,
   type DadosPediatricos,
   type EstadoMentalState,
+  type UpdateGeneralOptions,
 } from './types';
+import {
+  UNIDADES_CANONICAS,
+  type MetadadoCampoClinico,
+  type RegistroMetadadosClinicos,
+  type OrigemDadoClinico,
+} from '../calc-engine/types';
 import { createEmptyPatientSession, validateAndSanitizeSessionState } from './validator';
 
 function isBrowser(): boolean {
@@ -28,9 +37,60 @@ function notifyChange(state: PatientSessionState): void {
   }
 }
 
+const ORIGIN_PRECEDENCE: Record<OrigemDadoClinico, number> = {
+  legado: 0,
+  importado: 1,
+  derivado: 2,
+  manual: 3,
+};
+
+/**
+ * A recência do dado prevalece sobre a origem. A origem só desempata
+ * timestamps iguais; isso evita que um registro manual antigo bloqueie
+ * indefinidamente uma observação importada mais recente.
+ */
+export function canOverwriteClinicalField(
+  currentMeta: MetadadoCampoClinico | undefined,
+  incomingMeta: MetadadoCampoClinico,
+  force: boolean = false,
+): { allowed: boolean; reason?: string } {
+  if (force) return { allowed: true };
+  if (!currentMeta || currentMeta.valor === undefined || currentMeta.valor === null || currentMeta.valor === '') {
+    return { allowed: true };
+  }
+
+  const currentTime = Date.parse(currentMeta.timestamp);
+  const incomingTime = Date.parse(incomingMeta.timestamp);
+
+  if (!Number.isNaN(currentTime) && !Number.isNaN(incomingTime)) {
+    if (incomingTime > currentTime) return { allowed: true };
+    if (incomingTime < currentTime) {
+      return {
+        allowed: false,
+        reason: `Dado recebido é mais antigo (${incomingMeta.timestamp}) que o valor atual (${currentMeta.timestamp}).`,
+      };
+    }
+  } else if (!Number.isNaN(currentTime) && Number.isNaN(incomingTime)) {
+    return { allowed: false, reason: 'Timestamp do dado recebido inválido; valor atual preservado.' };
+  } else if (Number.isNaN(currentTime) && !Number.isNaN(incomingTime)) {
+    return { allowed: true };
+  }
+
+  const currentRank = ORIGIN_PRECEDENCE[currentMeta.origem] ?? 0;
+  const incomingRank = ORIGIN_PRECEDENCE[incomingMeta.origem] ?? 0;
+  if (incomingRank < currentRank) {
+    return {
+      allowed: false,
+      reason: `Com timestamps iguais ou indisponíveis, a origem '${incomingMeta.origem}' tem precedência inferior à origem '${currentMeta.origem}'.`,
+    };
+  }
+
+  return { allowed: true };
+}
+
 /**
  * Recupera o estado atual da sessão do paciente.
- * Seguro para SSR e resistente a dados corrompidos no sessionStorage.
+ * Suporta migração automática da v1, seguro para SSR e resistente a JSON corrompido.
  */
 export function getPatientSession(): PatientSessionState {
   if (!isBrowser()) {
@@ -39,14 +99,32 @@ export function getPatientSession(): PatientSessionState {
   }
 
   try {
-    const raw = window.sessionStorage.getItem(PATIENT_SESSION_STORAGE_KEY);
+    let raw = window.sessionStorage.getItem(PATIENT_SESSION_STORAGE_KEY);
+    let isFromLegacy = false;
+
+    if (!raw) {
+      // Tenta recuperar da chave da versão 1 legada para migração transparente
+      const legacyRaw = window.sessionStorage.getItem(PATIENT_SESSION_STORAGE_KEY_LEGACY_V1);
+      if (legacyRaw) {
+        raw = legacyRaw;
+        isFromLegacy = true;
+      }
+    }
+
     if (!raw) {
       const fresh = createEmptyPatientSession();
       savePatientSession(fresh);
       return fresh;
     }
+
     const parsed = JSON.parse(raw);
     const sanitized = validateAndSanitizeSessionState(parsed);
+
+    // Se veio da v1 ou foi migrado, salva na chave v2 do storage
+    if (isFromLegacy || parsed.schemaVersion === 1) {
+      savePatientSession(sanitized);
+    }
+
     return sanitized;
   } catch (error) {
     console.warn('[PatientState] Erro ao recuperar sessão do sessionStorage. Reinicializando.', error);
@@ -80,17 +158,86 @@ export function savePatientSession(state: PatientSessionState): void {
 
 /**
  * Atualiza os dados clínicos gerais (sinais vitais, demografia, lab, UTI)
- * preservando todas as demais seções da sessão.
+ * rastreando metadados clínicos completos (origem, estado, unidade, timestamp, derivação)
+ * e impedindo sobrescritas silenciosas de dados mais recentes ou de maior precedência.
  */
-export function updateGeneralData(patch: Record<string, unknown>): PatientSessionState {
+export function updateGeneralData(
+  patch: Record<string, unknown>,
+  options?: UpdateGeneralOptions,
+): PatientSessionState {
   const current = getPatientSession();
+  const currentGeneral = { ...(current.general || {}) } as Record<string, unknown>;
+  const currentMeta = { ...((currentGeneral._meta || {}) as RegistroMetadadosClinicos) };
+  let changed = false;
+  let conflicts = [...(current.clinicalConflicts || [])];
+
+  const now = options?.timestamp || new Date().toISOString();
+  const defaultOrigem: OrigemDadoClinico = options?.origem || 'manual';
+
+  for (const [key, val] of Object.entries(patch)) {
+    if (key === '_meta') continue;
+
+    const incomingMeta: MetadadoCampoClinico = {
+      valor: val as any,
+      unidadeCanonica: options?.unidadeCanonica || UNIDADES_CANONICAS[key] || currentMeta[key]?.unidadeCanonica,
+      origem: defaultOrigem,
+      estado: options?.estado || (val === null || val === undefined ? 'nao_avaliado' : 'avaliado'),
+      timestamp: now,
+      derivacao: options?.derivacao,
+    };
+
+    const check = canOverwriteClinicalField(currentMeta[key], incomingMeta, options?.force);
+    if (check.allowed) {
+      const sameValue = Object.is(currentGeneral[key], val);
+      const sameMetadata = JSON.stringify(currentMeta[key]) === JSON.stringify(incomingMeta);
+      if (!sameValue || !sameMetadata) {
+        currentGeneral[key] = val;
+        currentMeta[key] = incomingMeta;
+        changed = true;
+      }
+      if (options?.force) {
+        conflicts = conflicts.map((conflict) =>
+          conflict.campo === key && conflict.status === 'pendente'
+            ? { ...conflict, status: 'resolvido', resolvidoEm: now }
+            : conflict,
+        );
+      }
+    } else {
+      const duplicate = conflicts.some((conflict) =>
+        conflict.campo === key &&
+        conflict.status === 'pendente' &&
+        Object.is(conflict.valorAtual, currentGeneral[key]) &&
+        Object.is(conflict.valorRecebido, val) &&
+        conflict.metadadoRecebido.origem === incomingMeta.origem &&
+        conflict.metadadoRecebido.timestamp === incomingMeta.timestamp
+      );
+      if (!duplicate) {
+        conflicts.push({
+          id: `conflict_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          campo: key,
+          valorAtual: currentGeneral[key],
+          valorRecebido: val,
+          metadadoAtual: currentMeta[key]!,
+          metadadoRecebido: incomingMeta,
+          detectadoEm: now,
+          motivo: check.reason || 'Conflito de proveniência ou temporalidade.',
+          status: 'pendente',
+        });
+        changed = true;
+      }
+      console.warn(`[PatientState] Conflito registrado para o campo '${key}': ${check.reason}`);
+    }
+  }
+
+  if (!changed) return current;
+
+  currentGeneral._meta = currentMeta;
   const updated: PatientSessionState = {
     ...current,
-    general: {
-      ...current.general,
-      ...patch,
-    },
+    general: currentGeneral,
+    clinicalConflicts: conflicts,
   };
+
   savePatientSession(updated);
   return updated;
 }
@@ -100,11 +247,16 @@ export function updateGeneralData(patch: Record<string, unknown>): PatientSessio
  */
 export function updateObstetricData(patch: Partial<DadosObstetricos>): PatientSessionState {
   const current = getPatientSession();
+  const changedEntries = Object.entries(patch).filter(([key, value]) =>
+    !Object.is(current.obstetric[key], value)
+  );
+  if (changedEntries.length === 0) return current;
+
   const updated: PatientSessionState = {
     ...current,
     obstetric: {
       ...current.obstetric,
-      ...patch,
+      ...Object.fromEntries(changedEntries),
     },
   };
   savePatientSession(updated);
@@ -160,13 +312,62 @@ export function updateMentalState(patch: Partial<EstadoMentalState>): PatientSes
 }
 
 /**
+ * Remove explicitamente campos dos dados gerais e seus respectivos metadados,
+ * diferenciando um campo apagado de um campo nunca preenchido.
+ */
+export function removeGeneralFields(fields: string[]): PatientSessionState {
+  if (fields.length === 0) return getPatientSession();
+
+  const current = getPatientSession();
+  const currentGeneral = { ...(current.general || {}) } as Record<string, unknown>;
+  const currentMeta = { ...((currentGeneral._meta || {}) as RegistroMetadadosClinicos) };
+  let changed = false;
+
+  for (const field of fields) {
+    if (field === '_meta') continue;
+    if (field in currentGeneral) {
+      delete currentGeneral[field];
+      changed = true;
+    }
+    if (field in currentMeta) {
+      delete currentMeta[field];
+      changed = true;
+    }
+  }
+
+  if (!changed) return current;
+
+  currentGeneral._meta = currentMeta;
+  const updated: PatientSessionState = {
+    ...current,
+    general: currentGeneral,
+  };
+
+  savePatientSession(updated);
+  return updated;
+}
+
+/**
  * Limpa explicitamente a sessão do paciente, gerando uma nova sessão limpa.
+ * Remove também backups do Patient State sem afetar chaves de outros módulos.
  */
 export function clearPatientSession(): PatientSessionState {
   const fresh = createEmptyPatientSession();
   if (isBrowser()) {
     try {
       window.sessionStorage.removeItem(PATIENT_SESSION_STORAGE_KEY);
+      window.sessionStorage.removeItem(PATIENT_SESSION_STORAGE_KEY_LEGACY_V1);
+
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < window.sessionStorage.length; i += 1) {
+        const key = window.sessionStorage.key(i);
+        if (key && key.startsWith(PATIENT_SESSION_BACKUP_KEY_PREFIX)) {
+          keysToRemove.push(key);
+        }
+      }
+      for (const key of keysToRemove) {
+        window.sessionStorage.removeItem(key);
+      }
     } catch {
       // Ignora falhas de remoção
     }
