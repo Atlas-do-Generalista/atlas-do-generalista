@@ -1,7 +1,12 @@
 import type { Calculadora, ContextoPaciente, ResultadoDisponivel } from './types';
 
 function campoAusente(valor: unknown): boolean {
-  return valor === null || valor === undefined || valor === '';
+  return (
+    valor === null ||
+    valor === undefined ||
+    valor === '' ||
+    (typeof valor === 'number' && !Number.isFinite(valor))
+  );
 }
 
 export function calcularDisponiveis(

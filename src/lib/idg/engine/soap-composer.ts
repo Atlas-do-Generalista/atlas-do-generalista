@@ -42,12 +42,13 @@ export function composeSOAPSummary(
       : sexValue === 'outro' ? 'sexo registrado como outro/não aplicável'
         : sexValue ? 'sexo não informado' : '';
   const ageFromText = textDesc.match(/\b(\d{1,3})\s*anos?\b/i)?.[1];
-  const age = general.idade ?? (ageFromText ? Number(ageFromText) : undefined);
+  const rawAge = general.idade ?? (ageFromText ? Number(ageFromText) : undefined);
+  const age = typeof rawAge === 'number' && Number.isFinite(rawAge) && rawAge >= 0 ? rawAge : undefined;
   const demografia = age !== undefined
     ? `${age} anos${sexLabel ? `, ${sexLabel}` : ''}`
-    : sexLabel === 'sexo masculino' ? 'Homem adulto (idade não informada)'
-      : sexLabel === 'sexo feminino' ? 'Mulher adulta (idade não informada)'
-        : 'Paciente adulto';
+    : sexLabel === 'sexo masculino' ? 'Paciente do sexo masculino (idade não informada)'
+      : sexLabel === 'sexo feminino' ? 'Paciente do sexo feminino (idade não informada)'
+        : 'Paciente (idade e sexo não informados)';
 
   let qp = '';
   if (problemIntegration) {
