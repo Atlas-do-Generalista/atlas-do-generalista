@@ -1,0 +1,181 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Avaliação Clínica Unificada (Rota Paralela)',
+    description: 'Interface unificada baseada no Motor de Contexto, Elegibilidade Estruturada e Patient State.',
+  }}
+>
+  <div class="unified-shell">
+    <section class="unified-context-bar" aria-label="Contexto do Paciente">
+      <div class="unified-inputs">
+        <label>
+          Idade (anos)
+          <input id="uni-idade" type="number" min="0" max="130" step="1" placeholder="Não informada" />
+        </label>
+        <label>
+          Sexo biológico
+          <select id="uni-sexo">
+            <option value="">Não informado</option>
+            <option value="feminino">Feminino</option>
+            <option value="masculino">Masculino</option>
+          </select>
+        </label>
+        <label>
+          PAS (mmHg)
+          <input id="uni-pas" type="number" min="20" max="350" step="1" placeholder="—" />
+        </label>
+        <label>
+          FR (irpm)
+          <input id="uni-fr" type="number" min="1" max="80" step="1" placeholder="—" />
+        </label>
+        <label>
+          Glasgow (3–15)
+          <input id="uni-gcs" type="number" min="3" max="15" step="1" placeholder="—" />
+        </label>
+        <label>
+          Gestante
+          <select id="uni-gestante">
+            <option value="">Não informado</option>
+            <option value="false">Não</option>
+            <option value="true">Sim</option>
+          </select>
+        </label>
+      </div>
+      <div class="unified-actions">
+        <button id="uni-clear" type="button">Limpar sessão</button>
+      </div>
+    </section>
+
+    <section class="unified-results" aria-live="polite">
+      <h2>Ferramentas Determinadas</h2>
+      <div id="uni-determinadas" class="uni-grid"></div>
+
+      <h2>Pendentes de Dados</h2>
+      <div id="uni-pendentes" class="uni-grid"></div>
+
+      <h2>Não Aplicáveis / Elegibilidade Indeterminada</h2>
+      <div id="uni-indisponiveis" class="uni-grid"></div>
+    </section>
+  </div>
+</StarlightPage>
+
+<script>
+  import {
+    getPatientSession,
+    updateGeneralData,
+    removeGeneralFields,
+    clearPatientSession,
+  } from '../../lib/patient-state';
+  import { avaliarContextoClinico } from '../../lib/context-engine';
+
+  const idadeEl = document.getElementById('uni-idade') as HTMLInputElement | null;
+  const sexoEl = document.getElementById('uni-sexo') as HTMLSelectElement | null;
+  const pasEl = document.getElementById('uni-pas') as HTMLInputElement | null;
+  const frEl = document.getElementById('uni-fr') as HTMLInputElement | null;
+  const gcsEl = document.getElementById('uni-gcs') as HTMLInputElement | null;
+  const gestanteEl = document.getElementById('uni-gestante') as HTMLSelectElement | null;
+  const clearBtn = document.getElementById('uni-clear') as HTMLButtonElement | null;
+
+  const detEl = document.getElementById('uni-determinadas');
+  const pendEl = document.getElementById('uni-pendentes');
+  const indispEl = document.getElementById('uni-indisponiveis');
+
+  let isHydrating = false;
+
+  function hydrate() {
+    isHydrating = true;
+    try {
+      const session = getPatientSession();
+      const g = session.general || {};
+      if (idadeEl) idadeEl.value = g.idade !== undefined ? String(g.idade) : '';
+      if (sexoEl) sexoEl.value = typeof g.sexo === 'string' ? g.sexo : '';
+      if (pasEl) pasEl.value = g.pas !== undefined ? String(g.pas) : '';
+      if (frEl) frEl.value = g.fr !== undefined ? String(g.fr) : '';
+      if (gcsEl) gcsEl.value = g.gcs !== undefined ? String(g.gcs) : '';
+    } finally {
+      isHydrating = false;
+    }
+  }
+
+  function render() {
+    const session = getPatientSession();
+    const gestanteVal = gestanteEl?.value;
+    const gestante = gestanteVal === 'true' ? true : gestanteVal === 'false' ? false : undefined;
+    const resumo = avaliarContextoClinico(session, { gestante });
+
+    if (detEl) {
+      detEl.innerHTML = resumo.elegiveisCalculadas.length
+        ? resumo.elegiveisCalculadas
+            .map((f) => {
+              const r = f.resultado?.status === 'ok' ? f.resultado.resultado : undefined;
+              return `<article class="uni-card uni-ok"><strong>${f.nome}</strong><div>${r?.rotuloFormatado ?? 'Determinado'}</div><small>${f.elegibilidade.motivo}</small></article>`;
+            })
+            .join('')
+        : '<p>Nenhuma ferramenta determinável com os dados atuais.</p>';
+    }
+
+    if (pendEl) {
+      pendEl.innerHTML = resumo.pendentesDados
+        .slice(0, 8)
+        .map((f) => `<article class="uni-card uni-pend"><strong>${f.nome}</strong><small>${f.elegibilidade.motivo}</small></article>`)
+        .join('');
+    }
+
+    if (indispEl) {
+      const combined = [...resumo.naoElegiveis, ...resumo.indeterminadas].slice(0, 8);
+      indispEl.innerHTML = combined
+        .map((f) => `<article class="uni-card uni-na"><strong>${f.nome}</strong><small>${f.elegibilidade.motivo}</small></article>`)
+        .join('');
+    }
+  }
+
+  function syncNumeric(el: HTMLInputElement | null, key: string) {
+    if (!el) return;
+    el.addEventListener('change', () => {
+      if (isHydrating) return;
+      const raw = el.value.trim();
+      if (raw === '') {
+        removeGeneralFields([key]);
+      } else {
+        const num = Number(raw);
+        if (Number.isFinite(num)) updateGeneralData({ [key]: num }, { origem: 'manual' });
+      }
+      render();
+    });
+  }
+
+  syncNumeric(idadeEl, 'idade');
+  syncNumeric(pasEl, 'pas');
+  syncNumeric(frEl, 'fr');
+  syncNumeric(gcsEl, 'gcs');
+
+  sexoEl?.addEventListener('change', () => {
+    if (isHydrating) return;
+    if (sexoEl.value === '') removeGeneralFields(['sexo']);
+    else updateGeneralData({ sexo: sexoEl.value }, { origem: 'manual' });
+    render();
+  });
+
+  gestanteEl?.addEventListener('change', () => render());
+
+  clearBtn?.addEventListener('click', () => {
+    clearPatientSession();
+    if (gestanteEl) gestanteEl.value = '';
+    hydrate();
+    render();
+  });
+
+  hydrate();
+  render();
+</script>
+
+<style>
+  .unified-shell { display: grid; gap: 1.5rem; }
+  .unified-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; }
+  .unified-inputs label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.875rem; }
+  .uni-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
+  .uni-card { border: 1px solid var(--sl-color-gray-5); border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.25rem; }
+</style>
