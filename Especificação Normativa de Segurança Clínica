@@ -1,0 +1,746 @@
+# Especificação Normativa de Segurança Clínica
+
+## Motor de Decisão Clínica do Atlas do Generalista
+
+**Versão:** 1.0  
+**Status:** Proposta para aprovação  
+**Escopo:** Todas as ferramentas e funcionalidades do Motor de Decisão Clínica  
+**Aplicação:** Etapas 1 a 8 do roadmap de unificação
+
+---
+
+## 1. Objetivo
+
+Estabelecer os princípios, requisitos técnicos e critérios de aceitação que devem orientar o desenvolvimento, a manutenção e a integração das ferramentas do Motor de Decisão Clínica do Atlas do Generalista.
+
+O objetivo central é impedir que o sistema produza resultados, classificações, interpretações ou recomendações que não sejam sustentados pelos dados disponíveis, pelas condições de aplicação e pelas limitações conhecidas de cada ferramenta.
+
+Esta especificação deve ser utilizada como referência obrigatória para:
+
+- Desenvolvimento de novas calculadoras.
+    
+- Correção e manutenção das ferramentas existentes.
+    
+- Integração entre Patient State, calculadoras e IDG.
+    
+- Construção da interface unificada.
+    
+- Produção de sínteses clínicas e SOAP.
+    
+- Implementação de alertas e próximos passos clínicos.
+    
+- Testes automatizados e revisão clínica.
+    
+
+## 2. Princípio fundamental: afirmação sustentada
+
+> O Motor de Decisão Clínica não deve afirmar resultados, classificações ou interpretações que não possam ser sustentados pelos dados disponíveis e pelas condições de validade da ferramenta.
+
+Quando a informação for insuficiente, inválida ou incompatível com a população de aplicação, o sistema deve se abster de produzir a conclusão correspondente, explicitar a limitação e preservar apenas aquilo que efetivamente pode ser determinado.
+
+A ausência de informação não constitui evidência de normalidade, negatividade ou ausência de doença.
+
+### 2.1. Consequências obrigatórias
+
+O sistema:
+
+1. Não deve presumir valores ausentes.
+    
+2. Não deve interpretar campos vazios como respostas negativas.
+    
+3. Não deve apresentar resultados normais quando não houve avaliação suficiente.
+    
+4. Não deve executar ferramentas fora de sua população validada.
+    
+5. Não deve produzir classificações globais quando faltarem componentes indispensáveis.
+    
+6. Não deve converter erros de cálculo em resultados clínicos.
+    
+7. Não deve manter resultados derivados que perderam validade após alterações nos dados de origem.
+    
+8. Deve explicitar quando não for possível determinar um resultado.
+    
+
+A abstenção de produzir uma conclusão é um comportamento válido e desejável do sistema.
+
+---
+
+## 3. Semântica dos dados clínicos
+
+O sistema deve preservar a distinção entre ausência de informação, resultado negativo e valor efetivamente registrado.
+
+### 3.1. Estados dos campos
+
+Os seguintes estados devem ser tratados como conceitos distintos:
+
+|Estado|Significado|
+|---|---|
+|Avaliado|A variável foi efetivamente avaliada e possui informação registrada.|
+|Não avaliado|A avaliação não foi realizada ou registrada.|
+|Não aplicável|A variável não se aplica à situação clínica.|
+|Indisponível|A informação não pôde ser obtida.|
+|Recusado|A avaliação ou informação foi recusada.|
+|Desconhecido|Não é possível determinar o estado ou a origem da informação.|
+
+O estado deve ser preservado durante sincronização, importação, migração e integração entre módulos.
+
+### 3.2. Valores clínicos
+
+O sistema deve distinguir:
+
+- Zero de ausência de valor.
+    
+- Falso de ausência de resposta.
+    
+- Resultado negativo de avaliação não realizada.
+    
+- Campo vazio de campo explicitamente não aplicável.
+    
+- Dado desconhecido de dado normal.
+    
+
+Nenhuma conversão automática entre essas condições é permitida sem uma regra explícita e justificável.
+
+### 3.3. Proveniência
+
+Sempre que aplicável, os dados devem preservar:
+
+- Valor.
+    
+- Unidade.
+    
+- Origem: manual, importado, derivado ou legado.
+    
+- Estado da avaliação.
+    
+- Data e hora do registro.
+    
+- Informação de derivação, quando pertinente.
+    
+
+A origem de um dado não deve ser promovida automaticamente durante a hidratação de formulários ou sincronização.
+
+A alteração de um campo deve afetar somente o dado efetivamente modificado, preservando a proveniência dos demais.
+
+### 3.4. Remoção e invalidação
+
+Quando um dado for apagado:
+
+- Ele deve deixar de integrar o estado clínico ativo.
+    
+- Resultados derivados que dependam dele devem ser invalidados.
+    
+- Informações dependentes não podem reaparecer por restauração indevida de estado antigo.
+    
+- A interface deve refletir a ausência atualizada.
+    
+
+A exclusão de um dado não deve ser confundida com o registro de um resultado negativo.
+
+---
+
+## 4. Contrato obrigatório de resultados
+
+Toda calculadora deve informar explicitamente se foi possível determinar seu resultado.
+
+### 4.1. Estados do resultado
+
+O contrato deve contemplar quatro estados fundamentais:
+
+**A. Determinado**
+
+Todos os dados indispensáveis estão disponíveis, as condições de aplicação são satisfeitas e o resultado pode ser calculado e interpretado.
+
+**B. Incompleto**
+
+Faltam dados necessários para determinar o resultado.
+
+O sistema deve identificar, quando possível, quais informações estão ausentes.
+
+**C. Não elegível**
+
+A população, a condição clínica ou as circunstâncias de aplicação estão fora das condições aceitas pela ferramenta.
+
+A ferramenta não deve executar o cálculo clínico.
+
+**D. Indeterminado**
+
+Não é possível estabelecer a elegibilidade, a validade dos dados ou a interpretação do resultado com segurança.
+
+O sistema deve se abster de apresentar uma conclusão clínica.
+
+### 4.2. Resultados parciais
+
+É permitido apresentar componentes individualmente determinados, mesmo quando o resultado global estiver incompleto.
+
+Exemplo:
+
+Uma gasometria pode apresentar pH, PaCO₂ e bicarbonato disponíveis, mas não pode apresentar uma classificação dependente do ânion gap se os eletrólitos necessários estiverem ausentes.
+
+Requisitos:
+
+- Cada componente deve possuir validade própria.
+    
+- A apresentação parcial não pode sugerir que a avaliação global foi concluída.
+    
+- A ausência de um componente não pode ser substituída por um valor presumido.
+    
+- Uma classificação global só pode ser apresentada quando seus requisitos forem satisfeitos.
+    
+
+### 4.3. Separação entre cálculo e interpretação
+
+O sistema deve distinguir:
+
+1. Dados de entrada.
+    
+2. Componentes calculados.
+    
+3. Classificação ou interpretação.
+    
+4. Limitações e condições de validade.
+    
+
+A existência de um valor calculável não significa necessariamente que sua interpretação clínica seja válida.
+
+---
+
+## 5. Elegibilidade e população de aplicação
+
+Toda calculadora deve declarar sua população-alvo e suas condições de aplicação de maneira estruturada.
+
+### 5.1. Requisitos mínimos
+
+O cadastro de cada ferramenta deve contemplar:
+
+- Identificador e nome.
+    
+- Domínio clínico.
+    
+- População-alvo.
+    
+- Faixa etária aplicável, quando pertinente.
+    
+- Condições de inclusão.
+    
+- Restrições e exclusões.
+    
+- Dados obrigatórios.
+    
+- Dados opcionais.
+    
+- Dependências.
+    
+- Limitações conhecidas.
+    
+- Referências científicas.
+    
+- Versão e data de revisão.
+    
+
+Informações essenciais de elegibilidade não devem depender exclusivamente de descrições em texto livre.
+
+### 5.2. Seleção por idade
+
+O Motor de Decisão deve selecionar ferramentas apropriadas considerando a idade do paciente na data da avaliação.
+
+Quando disponível, deve priorizar a data de nascimento e calcular a idade em anos, meses e dias.
+
+Quando houver somente idade registrada, o sistema poderá utilizá-la respeitando sua precisão e origem.
+
+A arquitetura deve permitir múltiplas ferramentas para um mesmo domínio clínico, destinadas a populações ou faixas etárias distintas.
+
+Exemplo:
+
+- Ferramenta para adultos.
+    
+- Ferramenta pediátrica para determinada faixa etária.
+    
+- Ferramenta pediátrica para outra faixa etária.
+    
+
+A seleção deve ocorrer a partir dos critérios de aplicação documentados, e não de suposições baseadas no nome ou na estrutura da ferramenta.
+
+### 5.3. Estados de elegibilidade
+
+A elegibilidade deve distinguir:
+
+- Elegível.
+    
+- Não elegível.
+    
+- Indeterminada.
+    
+
+Idade ausente ou insuficientemente precisa não deve resultar em elegibilidade presumida.
+
+Uma ferramenta comprovadamente inadequada para determinada população deve ser bloqueada nessa população.
+
+Exceções somente poderão existir mediante política explícita, fundamentação e revisão clínica.
+
+### 5.4. Comportamento da interface unificada
+
+O sistema deve:
+
+1. Identificar as ferramentas aplicáveis ao paciente.
+    
+2. Apresentar automaticamente as ferramentas elegíveis.
+    
+3. Permitir pesquisa e seleção manual entre ferramentas disponíveis.
+    
+4. Impedir a execução de ferramentas não elegíveis.
+    
+5. Informar quando a elegibilidade não puder ser determinada.
+    
+6. Atualizar a seleção quando dados relevantes do paciente forem alterados.
+    
+
+A seleção automática não significa execução automática.
+
+A decisão de executar uma ferramenta permanece sob controle do profissional.
+
+---
+
+## 6. Integridade dos cálculos e interpretações
+
+Toda calculadora deve ser capaz de demonstrar que seus resultados dependem exclusivamente de entradas válidas e de regras de cálculo documentadas.
+
+### 6.1. Entradas
+
+- Validar presença e formato dos dados obrigatórios.
+    
+- Validar unidades e conversões.
+    
+- Verificar limites e condições de aplicação.
+    
+- Identificar combinações inconsistentes.
+    
+- Distinguir ausência de dados de valores extremos.
+    
+- Não substituir automaticamente dados ausentes por zero, falso ou valores normais.
+    
+
+### 6.2. Cálculos
+
+- Utilizar fórmulas documentadas.
+    
+- Preservar precisão suficiente durante os cálculos.
+    
+- Evitar arredondamentos intermediários indevidos.
+    
+- Validar condições matemáticas necessárias.
+    
+- Impedir divisões por zero e operações inválidas.
+    
+- Não produzir resultados clínicos quando as condições matemáticas ou clínicas não forem satisfeitas.
+    
+
+### 6.3. Interpretações
+
+As classificações devem corresponder aos critérios e pontos de corte documentados.
+
+A ausência de uma variável necessária deve impedir a classificação correspondente.
+
+Uma ferramenta não deve produzir uma conclusão mais específica do que os dados permitem.
+
+### 6.4. Revisão científica
+
+Fórmulas, pontos de corte, unidades, populações e interpretações devem possuir referências verificáveis.
+
+Alterações que afetem resultados clínicos exigem revisão da fundamentação e atualização dos testes de caracterização.
+
+A aprovação técnica não substitui a revisão clínica.
+
+---
+
+## 7. Resultados derivados e dependências
+
+Resultados derivados devem possuir relação rastreável com os dados que os originaram.
+
+Quando um dado de origem for alterado, removido ou invalidado:
+
+1. Identificar os resultados dependentes.
+    
+2. Recalcular quando todos os requisitos continuarem satisfeitos.
+    
+3. Invalidar quando faltarem dados indispensáveis.
+    
+4. Remover classificações que não possam mais ser sustentadas.
+    
+5. Atualizar a interface e as sínteses dependentes.
+    
+
+O sistema não deve conservar silenciosamente resultados obsoletos.
+
+A atualização de um dado não deve alterar informações independentes.
+
+---
+
+## 8. Alertas e sinais clínicos
+
+Alertas devem ser baseados em critérios explícitos e dados válidos.
+
+### 8.1. Requisitos
+
+- Todo alerta deve possuir critérios de ativação identificáveis.
+    
+- Dados ausentes não devem ser tratados como critérios negativos.
+    
+- Um alerta não deve ser apresentado como resolvido por falta de informação.
+    
+- A ausência de critérios para ativação não equivale necessariamente à ausência de risco.
+    
+- A interface deve distinguir ausência de alerta de ausência de avaliação.
+    
+
+### 8.2. Estados de apresentação
+
+A interface deve diferenciar:
+
+- Alerta identificado.
+    
+- Avaliação sem critérios de alerta identificados.
+    
+- Avaliação incompleta.
+    
+- Avaliação indisponível ou indeterminada.
+    
+
+O uso de cores não pode transmitir segurança quando a avaliação não foi realizada ou não pôde ser concluída.
+
+---
+
+## 9. Integração com IDG e síntese clínica
+
+O IDG e a síntese clínica devem respeitar integralmente os mesmos requisitos de validade dos dados e resultados.
+
+### 9.1. IDG
+
+O IDG deve:
+
+- Utilizar dados clínicos com proveniência conhecida sempre que disponível.
+    
+- Distinguir achados presentes, ausentes e não avaliados.
+    
+- Não inferir achados a partir de texto livre sem mecanismo validado.
+    
+- Invalidar achados derivados quando suas fontes forem modificadas.
+    
+- Não apresentar como confirmado um diagnóstico que constitui apenas hipótese.
+    
+- Preservar as limitações dos instrumentos integrados.
+    
+
+A ausência de informação não deve reduzir artificialmente a probabilidade de um diagnóstico diferencial.
+
+### 9.2. Diagnóstico diferencial em dois eixos
+
+A probabilidade diagnóstica e a periculosidade iminente devem permanecer dimensões distintas.
+
+O sistema não deve confundir:
+
+- Diagnóstico mais provável.
+    
+- Diagnóstico mais perigoso.
+    
+- Diagnóstico confirmado.
+    
+- Diagnóstico não avaliado.
+    
+
+A ausência de dados não pode ser utilizada para atribuir baixa probabilidade ou baixo risco sem fundamento.
+
+### 9.3. Síntese SOAP
+
+A síntese deve representar fielmente o estado dos dados.
+
+- Não transformar ausência de registro em achado negativo.
+    
+- Não afirmar que um exame foi realizado sem registro correspondente.
+    
+- Não afirmar que uma conduta foi executada quando existe apenas uma sugestão.
+    
+- Não incorporar resultados derivados invalidados.
+    
+- Não preencher automaticamente informações clínicas ausentes.
+    
+
+A síntese deve preservar a distinção entre informação relatada, observada, calculada e não avaliada.
+
+---
+
+## 10. Próximos Passos Clínicos
+
+As sugestões de ações clínicas devem ser separadas dos registros de execução.
+
+Estados possíveis:
+
+- Sugerida.
+    
+- Aceita.
+    
+- Realizada.
+    
+- Recusada.
+    
+- Não aplicável.
+    
+
+Uma sugestão nunca deve ser interpretada como ação realizada.
+
+O sistema deve preservar a origem e a justificativa de cada sugestão, além do histórico de alterações de estado.
+
+A implementação não deve introduzir automaticamente prescrições, doses, decisões de internação ou alta sem fundamentação, escopo e validação próprios.
+
+---
+
+## 11. Interface e comunicação de incerteza
+
+A interface deve tornar visíveis as limitações do resultado sem induzir interpretações indevidas.
+
+### 11.1. Requisitos
+
+- Exibir claramente dados ausentes que impedem uma conclusão.
+    
+- Diferenciar resultados completos de parciais.
+    
+- Evitar indicadores visuais de normalidade quando não houve avaliação suficiente.
+    
+- Informar a razão de bloqueio ou indeterminação.
+    
+- Evitar mensagens que sugiram segurança não demonstrada.
+    
+- Atualizar resultados após mudanças nas entradas.
+    
+- Não ocultar limitações relevantes em áreas pouco visíveis.
+    
+
+### 11.2. Linguagem
+
+A linguagem deve ser proporcional à evidência disponível.
+
+Exemplos:
+
+|Evitar|Preferir|
+|---|---|
+|Resultado normal, sem dados|Não foi possível determinar: dados insuficientes.|
+|Sem alterações|Não há dados suficientes para avaliar.|
+|Baixo risco|Não foi possível estimar o risco com os dados disponíveis.|
+|Sem critérios|Avaliação incompleta; critérios não puderam ser avaliados integralmente.|
+|Exame normal|Resultado não disponível ou não avaliado.|
+
+A redação deve refletir precisamente o que foi avaliado e o que permanece desconhecido.
+
+---
+
+## 12. Arquitetura e integração
+
+A segurança clínica deve ser uma propriedade transversal da arquitetura, e não uma coleção de correções isoladas.
+
+As camadas do Motor devem respeitar contratos consistentes:
+
+1. **Interface:** coleta e apresentação dos dados.
+    
+2. **Estado clínico:** armazenamento, proveniência e sincronização.
+    
+3. **Motor de contexto:** identificação das condições de aplicação.
+    
+4. **Registro de calculadoras:** população, dependências e elegibilidade.
+    
+5. **Motor de cálculo:** validação, execução e interpretação.
+    
+6. **Síntese e próximos passos:** integração dos resultados e comunicação clínica.
+    
+
+A implementação deve priorizar o reaproveitamento dos componentes existentes, evitando duplicações e abstrações desnecessárias.
+
+### 12.1. Requisitos de persistência
+
+- Preservar a integridade do Patient State.
+    
+- Não promover automaticamente dados importados ou legados.
+    
+- Preservar conflitos e proveniência.
+    
+- Implementar migrações sem perda silenciosa de dados.
+    
+- Invalidar resultados dependentes quando necessário.
+    
+- Não utilizar persistência para restaurar valores explicitamente apagados.
+    
+
+### 12.2. Ambiente de execução
+
+O Motor deve continuar compatível com a arquitetura browser-only do Atlas e com a publicação no GitHub Pages.
+
+A remoção de integrações obsoletas, incluindo Netlify Identity, não deve comprometer o funcionamento das ferramentas.
+
+---
+
+## 13. Testes e critérios de aceitação
+
+Toda implementação deve demonstrar conformidade com esta especificação.
+
+### 13.1. Testes de dados
+
+- Campo vazio não equivale a zero.
+    
+- Campo vazio não equivale a falso.
+    
+- Campo não avaliado não equivale a resultado negativo.
+    
+- Dados importados preservam sua origem.
+    
+- Dados apagados não reaparecem.
+    
+- Alterações preservam informações independentes.
+    
+- Derivados são invalidados quando necessário.
+    
+
+### 13.2. Testes de cálculo
+
+- Dados obrigatórios ausentes impedem conclusões dependentes deles.
+    
+- Unidades incompatíveis são identificadas.
+    
+- Entradas inválidas não produzem resultados clínicos.
+    
+- Resultados parciais são apresentados corretamente.
+    
+- Resultados completos correspondem às fórmulas documentadas.
+    
+- Resultados derivados são atualizados ou invalidados após mudanças.
+    
+
+### 13.3. Testes de elegibilidade
+
+- Ferramentas adultas não executam fora de sua população validada.
+    
+- Ferramentas pediátricas são selecionadas conforme os critérios etários.
+    
+- Idade ausente produz elegibilidade indeterminada quando necessária.
+    
+- Ferramentas incompatíveis são bloqueadas.
+    
+- Alterações na data de nascimento ou na data de avaliação atualizam a elegibilidade.
+    
+
+### 13.4. Testes de interface
+
+- Ausência de dados não gera indicadores de normalidade.
+    
+- Resultados incompletos são identificados.
+    
+- Alertas não desaparecem por ausência de informação.
+    
+- Mensagens de erro não são apresentadas como resultados.
+    
+- A interface atualiza os resultados após alterações.
+    
+- O uso por teclado e a acessibilidade são preservados.
+    
+
+### 13.5. Testes de integração
+
+- Patient State e formulários permanecem sincronizados.
+    
+- IDG não utiliza achados derivados obsoletos.
+    
+- SOAP não converte sugestões em ações realizadas.
+    
+- Gestação, Pediatria e Psiquiatria preservam seus contextos específicos.
+    
+- Migrações mantêm os dados e metadados válidos.
+    
+
+### 13.6. Critério geral de aprovação
+
+Uma alteração não deve ser considerada concluída apenas porque os testes existentes passaram ou porque a página foi compilada.
+
+É necessário demonstrar:
+
+1. Correção funcional.
+    
+2. Integridade dos dados.
+    
+3. Conformidade com a população de aplicação.
+    
+4. Validade dos resultados.
+    
+5. Ausência de conclusões não sustentadas.
+    
+6. Compatibilidade com as integrações existentes.
+    
+7. Testes automatizados adequados.
+    
+8. Revisão clínica quando houver alteração de conteúdo ou lógica clínica.
+    
+
+---
+
+## 14. Revisão clínica e governança
+
+A implementação técnica e a validação clínica são processos complementares.
+
+Mudanças em fórmulas, pontos de corte, populações, interpretações e condutas devem ser identificadas e encaminhadas para revisão clínica.
+
+Cada ferramenta deve manter referências e histórico de revisão.
+
+Não se deve interpretar a aprovação dos testes automatizados como validação clínica da ferramenta.
+
+Questões ainda não revisadas devem permanecer identificadas como pendentes.
+
+---
+
+## 15. Aplicação ao roadmap de desenvolvimento
+
+Esta especificação é transversal às oito etapas do roadmap.
+
+|Etapa|Aplicação normativa|
+|---|---|
+|1. Integridade do Patient State|Semântica dos dados, proveniência, exclusão e invalidação.|
+|2. Hotfixes clínicos|Contrato de resultados, integridade dos cálculos e alertas.|
+|3. Catálogo e infraestrutura|Contratos de dados, tipos, referências e testes.|
+|4. Elegibilidade|População-alvo e seleção por idade e condições clínicas.|
+|5. Motor de contexto|Estados dos blocos, disponibilidade e sugestões sem escrita automática.|
+|6. Interface unificada|Comunicação de incerteza, resultados parciais e controle profissional.|
+|7. Migração de domínios|Integridade de Gestação, Psiquiatria e Pediatria.|
+|8. IDG e síntese|Proveniência, diagnóstico diferencial, SOAP e próximos passos.|
+
+Cada etapa deverá ser avaliada pelos requisitos pertinentes antes de ser considerada concluída.
+
+---
+
+## 16. Pendências que exigem decisão ou revisão
+
+A especificação estabelece princípios, mas não substitui decisões específicas ainda abertas.
+
+Permanecem pendentes:
+
+- Política de precedência entre dados manuais e importados quando há diferenças de temporalidade.
+    
+- Definição completa das faixas etárias e populações das ferramentas pediátricas.
+    
+- Revisão clínica das fórmulas, pontos de corte e interpretações existentes.
+    
+- Política para ferramentas com elegibilidade indeterminada.
+    
+- Contrato técnico definitivo de Próximos Passos Clínicos.
+    
+- Definição dos mecanismos de auditoria e histórico de alterações.
+    
+- Revisão da segurança da persistência local e dos arquivos importados.
+    
+
+Esses itens devem ser resolvidos nas etapas correspondentes, sem presumir decisões ainda não aprovadas.
+
+---
+
+## 17. Princípio de encerramento
+
+O Atlas deve preferir reconhecer uma limitação a produzir uma conclusão sem fundamento.
+
+A ausência de resultado não é uma falha quando os dados são insuficientes. A falha ocorre quando o sistema apresenta uma conclusão que não poderia legitimamente produzir.
+
+**O Motor de Decisão Clínica deve calcular quando pode, interpretar quando tem fundamento e se abster quando não pode afirmar.**
