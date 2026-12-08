@@ -1,7 +1,8 @@
 import type { Calculadora, ContextoPaciente, DetalheCalculo, ResultadoCalculadora } from '../types';
+import { isAbsentClinicalValue } from '../../clinical-fields/contracts';
 
 function campoVazio(v: unknown): boolean {
-  return v === null || v === undefined || v === '';
+  return isAbsentClinicalValue(v);
 }
 
 function resolverFiO2(d: ContextoPaciente): number | undefined {

@@ -1,13 +1,5 @@
 import type { Calculadora, ContextoPaciente, ResultadoDisponivel } from './types';
-
-function campoAusente(valor: unknown): boolean {
-  return (
-    valor === null ||
-    valor === undefined ||
-    valor === '' ||
-    (typeof valor === 'number' && !Number.isFinite(valor))
-  );
-}
+import { isAbsentClinicalValue } from '../clinical-fields/contracts';
 
 export function calcularDisponiveis(
   dados: ContextoPaciente,
@@ -16,7 +8,7 @@ export function calcularDisponiveis(
   return registry.map((calc): ResultadoDisponivel => {
     const faltando = calc.obterEntradasFaltantes
       ? [...calc.obterEntradasFaltantes(dados)]
-      : calc.entradas.filter((campo) => campoAusente(dados[campo]));
+      : calc.entradas.filter((campo) => isAbsentClinicalValue(dados[campo]));
 
     if (faltando.length > 0) {
       return { calc, status: 'incompleto', faltando };
