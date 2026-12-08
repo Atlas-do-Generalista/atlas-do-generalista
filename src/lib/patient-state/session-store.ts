@@ -1,6 +1,7 @@
 import {
   PATIENT_SESSION_STORAGE_KEY,
   PATIENT_SESSION_STORAGE_KEY_LEGACY_V1,
+  PATIENT_SESSION_BACKUP_KEY_PREFIX,
   PATIENT_STATE_CHANGE_EVENT,
   type PatientSessionState,
   type DadosObstetricos,
@@ -311,7 +312,44 @@ export function updateMentalState(patch: Partial<EstadoMentalState>): PatientSes
 }
 
 /**
+ * Remove explicitamente campos dos dados gerais e seus respectivos metadados,
+ * diferenciando um campo apagado de um campo nunca preenchido.
+ */
+export function removeGeneralFields(fields: string[]): PatientSessionState {
+  if (fields.length === 0) return getPatientSession();
+
+  const current = getPatientSession();
+  const currentGeneral = { ...(current.general || {}) } as Record<string, unknown>;
+  const currentMeta = { ...((currentGeneral._meta || {}) as RegistroMetadadosClinicos) };
+  let changed = false;
+
+  for (const field of fields) {
+    if (field === '_meta') continue;
+    if (field in currentGeneral) {
+      delete currentGeneral[field];
+      changed = true;
+    }
+    if (field in currentMeta) {
+      delete currentMeta[field];
+      changed = true;
+    }
+  }
+
+  if (!changed) return current;
+
+  currentGeneral._meta = currentMeta;
+  const updated: PatientSessionState = {
+    ...current,
+    general: currentGeneral,
+  };
+
+  savePatientSession(updated);
+  return updated;
+}
+
+/**
  * Limpa explicitamente a sessão do paciente, gerando uma nova sessão limpa.
+ * Remove também backups do Patient State sem afetar chaves de outros módulos.
  */
 export function clearPatientSession(): PatientSessionState {
   const fresh = createEmptyPatientSession();
@@ -319,6 +357,17 @@ export function clearPatientSession(): PatientSessionState {
     try {
       window.sessionStorage.removeItem(PATIENT_SESSION_STORAGE_KEY);
       window.sessionStorage.removeItem(PATIENT_SESSION_STORAGE_KEY_LEGACY_V1);
+
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < window.sessionStorage.length; i += 1) {
+        const key = window.sessionStorage.key(i);
+        if (key && key.startsWith(PATIENT_SESSION_BACKUP_KEY_PREFIX)) {
+          keysToRemove.push(key);
+        }
+      }
+      for (const key of keysToRemove) {
+        window.sessionStorage.removeItem(key);
+      }
     } catch {
       // Ignora falhas de remoção
     }
