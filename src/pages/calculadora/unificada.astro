@@ -58,12 +58,6 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 
       <h2>Não Aplicáveis / Elegibilidade Indeterminada</h2>
       <div id="uni-indisponiveis" class="uni-grid"></div>
-
-      <h2>Dados Avaliados (com Proveniência) & Módulos Especializados</h2>
-      <div id="uni-modulos" class="uni-grid"></div>
-
-      <h2>Próximos Passos Clínicos, Alertas & Síntese SOAP</h2>
-      <div id="uni-proximos-passos" class="uni-grid"></div>
     </section>
   </div>
 </StarlightPage>
@@ -75,11 +69,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
     removeGeneralFields,
     clearPatientSession,
   } from '../../lib/patient-state';
-  import { avaliarModulosEspecializados } from '../../lib/context-engine/module-adapters';
-  import { evaluateSafetyAlerts } from '../../lib/idg/engine/safety';
-  import { estruturarProximosPassos } from '../../lib/idg/engine/next-steps';
-  import { composeSOAPSummary } from '../../lib/idg/engine/soap-composer';
-  import type { IDGState } from '../../lib/idg/types';
+  import { avaliarContextoClinico } from '../../lib/context-engine';
 
   const idadeEl = document.getElementById('uni-idade') as HTMLInputElement | null;
   const sexoEl = document.getElementById('uni-sexo') as HTMLSelectElement | null;
@@ -92,8 +82,6 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
   const detEl = document.getElementById('uni-determinadas');
   const pendEl = document.getElementById('uni-pendentes');
   const indispEl = document.getElementById('uni-indisponiveis');
-  const modEl = document.getElementById('uni-modulos');
-  const passosEl = document.getElementById('uni-proximos-passos');
 
   let isHydrating = false;
 
@@ -116,20 +104,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
     const session = getPatientSession();
     const gestanteVal = gestanteEl?.value;
     const gestante = gestanteVal === 'true' ? true : gestanteVal === 'false' ? false : undefined;
-    const modulos = avaliarModulosEspecializados(session);
-    const resumo = modulos.resumoMotor;
-
-    const idgState: IDGState = {
-      presentations: [],
-      findings: {},
-      testResults: {},
-      clinicalContext: {},
-      importedPatientContext: session.general as Record<string, unknown>,
-    };
-    const alerts = evaluateSafetyAlerts(idgState);
-    const passos = estruturarProximosPassos(idgState, [], [], alerts, []);
-    const hasSufficientData = resumo.elegiveisCalculadas.length > 0 || Object.keys(session.general || {}).filter((k) => k !== '_meta').length > 0;
-    const soap = hasSufficientData ? composeSOAPSummary(idgState, [], [], undefined, alerts, []) : null;
+    const resumo = avaliarContextoClinico(session, { gestante });
 
     if (detEl) {
       detEl.innerHTML = resumo.elegiveisCalculadas.length
@@ -154,27 +129,6 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
       indispEl.innerHTML = combined
         .map((f) => `<article class="uni-card uni-na"><strong>${f.nome}</strong><small>${f.elegibilidade.motivo}</small></article>`)
         .join('');
-    }
-
-    if (modEl) {
-      const meta = (session.general?._meta || {}) as Record<string, { origem?: string }>;
-      const campos = Object.entries(session.general || {})
-        .filter(([k, v]) => k !== '_meta' && v !== undefined && v !== null)
-        .map(([k, v]) => `<li>${k}: ${String(v)} <small>(${meta[k]?.origem ?? 'manual'})</small></li>`)
-        .join('');
-      modEl.innerHTML = `
-        <article class="uni-card"><strong>Dados Avaliados</strong><ul>${campos || '<li>Nenhum dado avaliado</li>'}</ul></article>
-        <article class="uni-card"><strong>Módulos Especializados</strong><small>Gestação: ${modulos.gestacao.ativa ? 'Ativa' : 'Inativa'} | Pediatria: ${modulos.pediatria.ativa ? 'Ativa' : 'Inativa'} | Psiquiatria: ${modulos.psiquiatria.ativa ? 'Ativa' : 'Inativa'}</small></article>
-      `;
-    }
-
-    if (passosEl) {
-      passosEl.innerHTML = `
-        <article class="uni-card"><strong>Dados Faltantes</strong><small>${passos.dadosFaltantes.join(' ') || 'Nenhum'}</small></article>
-        <article class="uni-card"><strong>Riscos Imediatos (Alertas)</strong><small>${passos.riscosImediatos.join(', ') || 'Nenhum alerta disparado'}</small></article>
-        <article class="uni-card"><strong>Limitações</strong><small>${passos.limitacoes.join(' ')}</small></article>
-        <article class="uni-card"><strong>Síntese SOAP</strong><small>${soap ? soap.subjective : 'Dados insuficientes para gerar síntese SOAP.'}</small></article>
-      `;
     }
   }
 
@@ -225,3 +179,5 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
   .uni-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
   .uni-card { border: 1px solid var(--sl-color-gray-5); border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.25rem; }
 </style>
+
+      
