@@ -25,7 +25,7 @@ O roadmap editorial prevê **144 temas** distribuídos nesses oito Livros. Na gr
 
 ## Estado atual do projeto
 
-<sub>Retrato do repositório em 29 de novembro de 2026.</sub>
+<sub>Retrato do repositório em 16 de dezembro de 2026.</sub>
 
 | Área | Situação verificável |
 |---|---|
@@ -34,7 +34,7 @@ O roadmap editorial prevê **144 temas** distribuídos nesses oito Livros. Na gr
 | Conteúdo publicado | 3 capítulos completos em src/content/docs/livroN/ |
 | Motor de cálculo | 33 calculadoras registradas |
 | Investigação Diagnóstica Guiada | 4 módulos clínicos de apresentação |
-| Testes automatizados | 21 arquivos Vitest |
+| Testes automatizados | 32 arquivos Vitest, 241 casos |
 
 O capítulo xABCDE é o único dos 144 temas da grade que já está marcado como publicado. Dois outros textos completos também estão disponíveis no site, mas são publicações complementares e não correspondem integralmente a títulos da grade. A [Chamada de Capítulos](https://github.com/Atlas-do-Generalista/atlas-do-generalista/blob/main/Chamada%20de%20Cap%C3%ADtulos.md) discrimina essa situação para evitar contagem duplicada ou a falsa conclusão de que um tema amplo foi encerrado por um texto de escopo mais estreito.
 
@@ -55,7 +55,7 @@ O Atlas é uma ferramenta educacional e de consulta. **Não substitui diretrizes
 
 ## Motor de Decisão Clínica
 
-O Motor reúne calculadoras e ferramentas estruturadas de apoio à decisão, executadas no navegador. A arquitetura já possui um contrato amplo de dados clínicos, um registro central de calculadoras e uma camada de estado compartilhada por algumas páginas. **A integração entre os módulos ainda é parcial**: não se deve presumir que todo dado inserido em uma página seja automaticamente reutilizado em todas as outras.
+O Motor reúne calculadoras e ferramentas estruturadas de apoio à decisão, executadas no navegador. A arquitetura possui catálogo de campos clínicos, contratos compartilhados, critérios de elegibilidade, motor de contexto e uma rota paralela de avaliação unificada. **A integração entre os módulos ainda é parcial**: não se deve presumir que todo dado inserido em uma página seja automaticamente reutilizado em todas as outras.
 
 ### Condição atual: 33 calculadoras registradas
 
@@ -76,7 +76,7 @@ O engine identifica quais calculadoras têm entradas suficientes, aplica valida�
 
 A IDG funciona como uma segunda linha de raciocínio clínico para reduzir ancoragem, fechamento prematuro e esquecimento de condições graves ou tempo-dependentes. A base atual contém quatro apresentações: **dor torácica, dor vertebral, dor abdominal e suspeita de infecção/sepse**.
 
-As hipóteses são organizadas em dois eixos independentes: **o que é mais provável** e **o que não posso deixar passar**. Há alertas de segurança, perguntas adaptativas, recomendação de exames, adaptadores para escores e geração de síntese SOAP. O raciocínio é estruturado e baseado em regras/conhecimento cadastrado; o texto livre complementa o caso e aciona regras locais limitadas, mas não existe interpretação generativa irrestrita de linguagem natural.
+As hipóteses são organizadas em dois eixos independentes: **o que é mais provável** e **o que não posso deixar passar**. Há alertas de segurança, perguntas adaptativas, recomendação de exames, adaptadores para escores e geração de síntese SOAP. O motor reutiliza e deduplica hipóteses perigosas cadastradas em apresentações combinadas, mas a cobertura permanece incremental; apresentações sem fluxo funcional ficam desabilitadas. O raciocínio é estruturado e baseado em regras/conhecimento cadastrado; o texto livre complementa o caso e aciona regras locais limitadas, mas não existe interpretação generativa irrestrita de linguagem natural.
 
 A IDG mantém o caso em memória no navegador. Recarregar a página ou reiniciar a investigação descarta os dados. A importação do contexto geral é uma ação explícita e unidirecional; os exames e condutas sugeridos não são ações executadas.
 
@@ -88,9 +88,13 @@ A página de pré-natal inclui datação por DUM/USG, idade gestacional e DPP, a
 
 Inclui exame do estado mental estruturado, prontuário narrativo, PHQ-9 para sintomas depressivos, EGPA para acompanhamento de ansiedade, avaliação estruturada de segurança/suicidabilidade e histórico por sessão com exportação/importação JSON. PHQ-9 e EGPA são apresentados em versões para adultos. Os instrumentos não estabelecem diagnóstico isoladamente; a seção de suicidabilidade não calcula risco nem determina alta ou internação. O JSON exportado é texto aberto, sem criptografia.
 
-### Rotas ainda não implementadas
+### Pediatria
 
-As rotas de **Criança** e **Quadro específico** estão reservadas na navegação, mas os arquivos de página atuais estão vazios. Não devem ser consideradas ferramentas funcionais até implementação e validação.
+A página **Criança** oferece coleta de idade por data de nascimento e avaliação, idade corrigida para prematuridade, registro de antropometria e sinais vitais, cálculo auxiliar de IMC sem classificação pediátrica, manutenção hídrica pelo método Holliday–Segar e registro explícito de sinais de alerta. A implementação atual é uma base inicial: não calcula percentis/Z-scores, não aplica limites pediátricos por idade, não sugere doses e ainda não integra os dados ao Patient State ou ao Motor de Contexto. Não deve ser interpretada como uma avaliação pediátrica completa.
+
+### Rota ainda reservada
+
+A rota **Quadro específico** permanece vazia e não é uma ferramenta funcional. Sua presença na navegação/estrutura não indica implementação clínica.
 
 
 
@@ -115,14 +119,14 @@ ContextoPaciente
           Calculadoras
 ~~~
 
-Os principais arquivos ficam em src/lib/calc-engine/: calculadoras individuais em calculadoras/, registro central em registry.ts, execução em engine.ts e contratos em types.ts.
+Os principais arquivos ficam em `src/lib/calc-engine/`: calculadoras individuais em `calculadoras/`, registro central em `registry.ts`, execução em `engine.ts` e contratos em `types.ts`. O catálogo de campos, a avaliação de elegibilidade e a seleção contextual ficam, respectivamente, em `src/lib/clinical-fields/`, `src/lib/eligibility/` e `src/lib/context-engine/`.
 
-A camada src/lib/patient-state/ mantém dados gerais, obstétricos, pediátricos e avaliações específicas em sessionStorage durante a sessão da aba. A IDG utiliza um store em memória separado. A integração entre páginas existe para alguns fluxos, mas ainda não é um contexto universal com metadados por campo, proveniência, unidade e horário de coleta.
+A camada `src/lib/patient-state/` mantém dados gerais, obstétricos, pediátricos e avaliações específicas em `sessionStorage` durante a sessão da aba. O Motor de Contexto consome dados gerais avaliados e coerentes com seus metadados; os estados obstétrico e pediátrico ainda não têm validação/proveniência por campo no mesmo contrato. A IDG utiliza um store em memória separado, e a integração entre páginas permanece parcial.
 
 
 ## Conteúdo médico
 
-O conteúdo editorial é carregado pelo Astro/Starlight por meio de src/content.config.ts. A navegação lateral está preparada para oito Livros, mas, em 29/11/2026, os capítulos completos estão concentrados nos diretórios livro2, livro3 e livro5. Os outros Livros continuam no roadmap editorial, não como conjuntos de capítulos já publicados.
+O conteúdo editorial é carregado pelo Astro/Starlight por meio de src/content.config.ts. A navegação lateral está preparada para oito Livros, mas, em 16/12/2026, os capítulos completos estão concentrados nos diretórios livro2, livro3 e livro5. Os outros Livros continuam no roadmap editorial, não como conjuntos de capítulos já publicados.
 
 ### Metadados acadêmicos
 
@@ -236,7 +240,7 @@ O site é estático e não depende de um servidor próprio para publicação.
 O projeto utiliza Node.js e npm.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -251,9 +255,10 @@ O servidor local fica disponível por padrão em `localhost:4321`.
 | `npm run preview`   | Pré-visualiza o build de produção    |
 | `npm run astro ...` | Executa comandos da CLI do Astro     |
 
-Antes de enviar mudanças para `main`, é recomendável executar pelo menos:
+Antes de enviar mudanças para `main`, execute a suíte de testes e o build:
 
 ```bash
+npm test
 npm run build
 git status
 git add .

@@ -141,7 +141,7 @@ A interface não compacta as hipóteses em uma lista linear única. O sistema su
 ### Módulo 4 — Suspeita de Infecção / Sepse Inicial
 - **Diferencial:** Sepse/choque séptico de focos diversos (pulmão, urinário, abdominal, cutâneo, neurológico, corrente sanguínea), pneumonia comunitária, meningite bacteriana, fasciite necrotizante, e mimetizadores (anafilaxia, embolia pulmonar maciça).
 - **Regras Críticas:**
-  - **Separação entre Infecção e Gravidade/Sepse:** Pelo Sepsis-3, sepse requer foco infeccioso + disfunção orgânica aguda (aumento no SOFA >= 2 ou alteração acentuada de sinais vitais pelo NEWS2 >= 5). A ausência de disfunção orgânica mantém o caso como infecção simples estável.
+  - **Separação entre Infecção e Gravidade/Sepse:** Pelo Sepsis-3, a definição operacional de sepse requer infecção suspeita ou comprovada associada a aumento agudo de pelo menos 2 pontos no SOFA. NEWS2 e SIRS podem apoiar reconhecimento e triagem, mas não substituem esse critério.
   - **qSOFA não é ferramenta isolada de triagem:** Devido à sensibilidade de apenas 50-60%, sua negatividade não afasta sepse. O sistema prioriza NEWS2 e SIRS para rastreio precoce.
   - Alerta imediato da Hora de Ouro (Golden Hour) para coleta de hemoculturas, dosagem de lactato e antibiótico na 1ª hora na presença de choque ou disfunção.
 

@@ -71,6 +71,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
     clearPatientSession,
   } from '../../lib/patient-state';
   import { avaliarContextoClinico } from '../../lib/context-engine';
+  import { formatarResumoResultado } from '../../lib/context-engine/format-result';
 
   const idadeEl = document.getElementById('uni-idade') as HTMLInputElement | null;
   const sexoEl = document.getElementById('uni-sexo') as HTMLSelectElement | null;
@@ -85,6 +86,40 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
   const indispEl = document.getElementById('uni-indisponiveis');
 
   let isHydrating = false;
+
+  function createCard(className: string, name: string, reason: string, result?: string): HTMLElement {
+    const card = document.createElement('article');
+    card.className = className;
+
+    const title = document.createElement('strong');
+    title.textContent = name;
+    card.append(title);
+
+    if (result !== undefined) {
+      const resultElement = document.createElement('div');
+      resultElement.textContent = result;
+      card.append(resultElement);
+    }
+
+    const reasonElement = document.createElement('small');
+    reasonElement.textContent = reason;
+    card.append(reasonElement);
+
+    return card;
+  }
+
+  function renderCards(container: HTMLElement | null, cards: HTMLElement[], emptyMessage?: string) {
+    if (!container) return;
+
+    if (cards.length === 0 && emptyMessage) {
+      const emptyState = document.createElement('p');
+      emptyState.textContent = emptyMessage;
+      container.replaceChildren(emptyState);
+      return;
+    }
+
+    container.replaceChildren(...cards);
+  }
 
   function hydrate() {
     isHydrating = true;
@@ -107,30 +142,26 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
     const gestante = gestanteVal === 'true' ? true : gestanteVal === 'false' ? false : undefined;
     const resumo = avaliarContextoClinico(session, { gestante });
 
-    if (detEl) {
-      detEl.innerHTML = resumo.elegiveisCalculadas.length
-        ? resumo.elegiveisCalculadas
-            .map((f) => {
-              const r = f.resultado?.status === 'ok' ? f.resultado.resultado : undefined;
-              return `<article class="uni-card uni-ok"><strong>${f.nome}</strong><div>${r?.rotuloFormatado ?? 'Determinado'}</div><small>${f.elegibilidade.motivo}</small></article>`;
-            })
-            .join('')
-        : '<p>Nenhuma ferramenta determinável com os dados atuais.</p>';
-    }
+    const determinadas = resumo.elegiveisCalculadas.map((f) => {
+      const resultado = f.resultado?.status === 'ok' ? f.resultado.resultado : undefined;
+      return createCard(
+        'uni-card uni-ok',
+        f.nome,
+        f.elegibilidade.motivo,
+        formatarResumoResultado(resultado),
+      );
+    });
+    renderCards(detEl, determinadas, 'Nenhuma ferramenta determinável com os dados atuais.');
 
-    if (pendEl) {
-      pendEl.innerHTML = resumo.pendentesDados
-        .slice(0, 8)
-        .map((f) => `<article class="uni-card uni-pend"><strong>${f.nome}</strong><small>${f.elegibilidade.motivo}</small></article>`)
-        .join('');
-    }
+    const pendentes = resumo.pendentesDados
+      .slice(0, 8)
+      .map((f) => createCard('uni-card uni-pend', f.nome, f.elegibilidade.motivo));
+    renderCards(pendEl, pendentes);
 
-    if (indispEl) {
-      const combined = [...resumo.naoElegiveis, ...resumo.indeterminadas].slice(0, 8);
-      indispEl.innerHTML = combined
-        .map((f) => `<article class="uni-card uni-na"><strong>${f.nome}</strong><small>${f.elegibilidade.motivo}</small></article>`)
-        .join('');
-    }
+    const indisponiveis = [...resumo.naoElegiveis, ...resumo.indeterminadas]
+      .slice(0, 8)
+      .map((f) => createCard('uni-card uni-na', f.nome, f.elegibilidade.motivo));
+    renderCards(indispEl, indisponiveis);
   }
 
   function syncNumeric(el: HTMLInputElement | null, key: string) {

@@ -15,7 +15,7 @@ export const HYPOTHESES_SUSPEITA_INFECCAO: ClinicalHypothesisDef[] = [
     isTimeSensitive: true,
     timeWindowDescription: 'Hora de Ouro (Golden Hour): antibioticoterapia de amplo espectro e ressuscitação volêmica na 1ª hora após identificação.',
     summaryRationale:
-      'Disfunção orgânica potencialmente fatal causada por resposta desregulada do hospedeiro à infecção (conforme Sepsis-3). DISTINÇÃO CRUCIAL: Sepse é definida por infecção suspeita ou comprovada + aumento agudo >= 2 pontos no escore SOFA (ou sinais vitais alterados pelo NEWS2 >= 5 / SIRS). Choque séptico requer vasopressores para manter PAM >= 65 mmHg e lactato > 2 mmol/L a despeito de ressuscitação volêmica adequada. O qSOFA NÃO deve ser usado como ferramenta única de rastreamento devido à baixa sensibilidade (< 60%).',
+      'Disfunção orgânica potencialmente fatal causada por resposta desregulada do hospedeiro à infecção (conforme Sepsis-3). DISTINÇÃO CRUCIAL: A definição operacional de sepse requer infecção suspeita ou comprovada associada a aumento agudo de pelo menos 2 pontos no escore SOFA. NEWS2 e SIRS podem apoiar reconhecimento e triagem, mas não substituem esse critério. Choque séptico requer vasopressores para manter PAM >= 65 mmHg e lactato > 2 mmol/L a despeito de ressuscitação volêmica adequada. O qSOFA NÃO deve ser usado como ferramenta única de rastreamento devido à baixa sensibilidade (< 60%).',
     riskFactors: [
       'Idade > 65 anos ou neonatos/lactentes',
       'Imunossupressão (quimioterapia, corticoides, transplante, HIV/AIDS)',
