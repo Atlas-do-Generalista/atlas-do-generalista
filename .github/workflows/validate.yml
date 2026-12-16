@@ -1,11 +1,10 @@
-name: Validate IDG and site
+name: Validate site
 
 on:
   pull_request:
     branches: [main]
   push:
-    branches:
-      - "fix/idg-presentation-buttons"
+    branches: [main]
 
 permissions:
   contents: read
@@ -23,7 +22,7 @@ jobs:
           node-version: "22"
 
       - name: Install dependencies
-        run: npm install --no-package-lock
+        run: npm ci
 
       - name: Run test suite
         run: npm test
