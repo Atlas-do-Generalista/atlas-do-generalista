@@ -3,7 +3,10 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { IDGKnowledgeRegistry } from '../../lib/idg/knowledge/registry';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const presentations = IDGKnowledgeRegistry.getAllPresentations();
+const presentations = IDGKnowledgeRegistry.getAllPresentations().map((presentation) => ({
+  ...presentation,
+  hasFunctionalFlow: IDGKnowledgeRegistry.hasFunctionalFlow(presentation.id),
+}));
 ---
 
 <StarlightPage
@@ -97,9 +100,18 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations();
                     type="button"
                     class="chip-button"
                     data-presentation-id={p.id}
+                    disabled={!p.hasFunctionalFlow}
+                    title={
+                      p.hasFunctionalFlow
+                        ? p.description
+                        : 'Apresentação mantida no catálogo; fluxo diagnóstico em preparação.'
+                    }
                   >
                     <span class="chip-icon">{p.icon}</span>
                     <span class="chip-label">{p.label}</span>
+                    {!p.hasFunctionalFlow && (
+                      <span class="chip-coverage-pending">Cobertura em preparação</span>
+                    )}
                   </button>
                 ))
               }
@@ -607,15 +619,79 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations();
 
   function getStatusBadge(status: string): string {
     const map: Record<string, { label: string; cls: string }> = {
-      sustentada: { label: 'Sustentada', cls: 'badge-sustentada' },
-      em_investigacao: { label: 'Em Investigação', cls: 'badge-investigacao' },
-      enfraquecida: { label: 'Enfraquecida', cls: 'badge-enfraquecida' },
-      nao_demonstrada: { label: 'Não Demonstrada', cls: 'badge-nao-demonstrada' },
+      evidencia_favoravel: { label: 'Evidência favorável', cls: 'badge-sustentada' },
+      evidencia_contraria: { label: 'Evidência contrária', cls: 'badge-enfraquecida' },
+      parcialmente_afastada: { label: 'Parcialmente afastada', cls: 'badge-enfraquecida' },
+      afastada_criterio_validado: { label: 'Afastada por critério validado', cls: 'badge-nao-demonstrada' },
+      indeterminada: { label: 'Indeterminada', cls: 'badge-investigacao' },
       confirmada: { label: 'Confirmada', cls: 'badge-confirmada' },
-      nao_avaliada: { label: 'Não Avaliada', cls: 'badge-nao-avaliada' },
+      nao_investigada: { label: 'Não investigada', cls: 'badge-nao-avaliada' },
+      em_investigacao: { label: 'Em investigação', cls: 'badge-investigacao' },
     };
     const item = map[status] || { label: status, cls: 'badge-nao-avaliada' };
     return `<span class="status-badge ${item.cls}">${item.label}</span>`;
+  }
+
+  function renderBayesianEvidence(hypothesis: EvaluatedHypothesis): string {
+    if (
+      hypothesis.bayesianEvidence.length === 0 &&
+      !hypothesis.bayesianCalculation &&
+      !hypothesis.bayesianCaution
+    ) {
+      return '';
+    }
+
+    const observations = hypothesis.bayesianEvidence
+      .map((evidence) => {
+        const interval = evidence.observedState === 'present'
+          ? evidence.confidenceInterval95?.lrPos
+          : evidence.confidenceInterval95?.lrNeg;
+        const intervalText = interval
+          ? ` (IC 95%: ${interval[0]}–${interval[1]})`
+          : '';
+        const limitations = evidence.limitations.length > 0
+          ? `<small>Limitações: ${evidence.limitations.join(' ')}</small>`
+          : '';
+
+        return `
+          <li>
+            <strong>${evidence.findingLabel}</strong>: achado ${evidence.observedState === 'present' ? 'presente' : 'ausente'},
+            RV observada ${evidence.likelihoodRatio}${intervalText}.
+            <small>Fonte: ${evidence.sourceReference}. População: ${evidence.validationPopulation}.</small>
+            ${limitations}
+          </li>
+        `;
+      })
+      .join('');
+
+    const calculation = hypothesis.bayesianCalculation
+      ? `<p>
+          Estimativa contextual, não universal: pré-teste ≈ ${(hypothesis.bayesianCalculation.preTestProb * 100).toFixed(0)}%,
+          RV única ${hypothesis.bayesianCalculation.combinedLR},
+          pós-teste ≈ ${(hypothesis.bayesianCalculation.postTestProb * 100).toFixed(0)}%.
+          ${hypothesis.bayesianCalculation.positivePredictiveValue !== undefined
+            ? `VPP na coorte ≈ ${(hypothesis.bayesianCalculation.positivePredictiveValue * 100).toFixed(0)}%.`
+            : ''}
+          ${hypothesis.bayesianCalculation.negativePredictiveValue !== undefined
+            ? `VPN na coorte ≈ ${(hypothesis.bayesianCalculation.negativePredictiveValue * 100).toFixed(0)}%.`
+            : ''}
+          <small>Fonte: ${hypothesis.bayesianCalculation.sourceReference}. População: ${hypothesis.bayesianCalculation.validationPopulation}.</small>
+          <small>Limitações: ${hypothesis.bayesianCalculation.limitations.join(' ')}</small>
+          <small>${hypothesis.bayesianCalculation.cautionNote}</small>
+        </p>`
+      : '';
+    const caution = hypothesis.bayesianCaution
+      ? `<small class="bayes-caution">${hypothesis.bayesianCaution}</small>`
+      : '';
+
+    return `
+      <div class="bayes-box">
+        <span class="bayes-title">Evidência Bayesiana documentada:</span>
+        ${observations ? `<ul>${observations}</ul>` : ''}
+        ${calculation}
+        ${caution}
+      </div>
+    `;
   }
 
   function renderAxis2(hypotheses: EvaluatedHypothesis[], state: IDGState) {
@@ -638,13 +714,7 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations();
              </div>`
           : '';
 
-        const bayes = h.bayesianCalculation
-          ? `<div class="bayes-box">
-              <span class="bayes-title">Estimativa Bayesiana:</span>
-              <span>Pós-teste: ~${(h.bayesianCalculation.postTestProb * 100).toFixed(0)}% (RV combinada: ${h.bayesianCalculation.combinedLR.toFixed(1)})</span>
-              <small class="bayes-caution">${h.bayesianCalculation.cautionNote}</small>
-             </div>`
-          : '';
+        const bayes = renderBayesianEvidence(h);
 
         return `
           <div class="hypothesis-card hypothesis-card-critical">
@@ -660,8 +730,8 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations();
             <!-- Barra de priorização multidimensional -->
             <div class="matrix-scores-bar">
               <span class="matrix-pill">Compatibilidade: ${h.multidimensional.compatibility}%</span>
-              <span class="matrix-pill matrix-pill-severity">Gravidade: ${h.multidimensional.severity}/10</span>
-              <span class="matrix-pill matrix-pill-urgency">Urgência: ${h.multidimensional.urgency}/10</span>
+              <span class="matrix-pill matrix-pill-severity">Gravidade potencial: ${h.multidimensional.severity}/100</span>
+              <span class="matrix-pill matrix-pill-urgency">Urgência: ${h.multidimensional.urgency}/100</span>
             </div>
 
             <div class="hypo-guidance">
@@ -713,22 +783,23 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations();
                 <span class="category-pill">${h.def.category.replace('_', ' ')}</span>
               </div>
               <div class="hypo-right">
-                <span class="score-pill">Plausibilidade: ${h.scoreProbable}%</span>
+                <span class="score-pill">Pontuação relativa (não probabilística): ${h.scoreProbable}/100</span>
                 ${getStatusBadge(h.status)}
               </div>
             </div>
 
             <div class="matrix-scores-bar">
               <span class="matrix-pill">Compatibilidade: ${h.multidimensional.compatibility}%</span>
-              <span class="matrix-pill">Prioridade Composta: ${h.multidimensional.compositePriority}</span>
+              <span class="matrix-pill">Ordem heurística: ${h.multidimensional.compositePriority} (não probabilística)</span>
             </div>
 
             ${exclusionTag}
 
             <!-- Divulgação progressiva -->
             <details class="progressive-details">
-              <summary class="progressive-summary">Ver justificativa e achados confrontados</summary>
+              <summary class="progressive-summary">Ver justificativa, evidências e limitações</summary>
               <p class="hypo-rationale">${h.def.summaryRationale}</p>
+              ${renderBayesianEvidence(h)}
               <div class="matched-pills">
                 <span class="pill-fav">✓ ${favCount} achado(s) a favor</span>
                 <span class="pill-con">✗ ${conCount} achado(s) contra</span>
@@ -1218,6 +1289,18 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations();
   .chip-button:hover {
     border-color: var(--sl-color-accent);
     color: var(--sl-color-white);
+  }
+  .chip-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+  }
+  .chip-button:disabled:hover {
+    border-color: var(--sl-color-gray-5);
+    color: var(--sl-color-gray-2);
+  }
+  .chip-coverage-pending {
+    font-size: 0.68rem;
+    opacity: 0.85;
   }
   .chip-selected {
     background: var(--sl-color-accent);
@@ -1969,6 +2052,13 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations();
   .initial-lab-field .clinical-input {
     min-height: 38px;
     padding: 8px 10px;
+  }
+  .bayes-box ul {
+    margin: 6px 0;
+    padding-left: 18px;
+  }
+  .bayes-box li {
+    margin: 6px 0;
   }
   .initial-labs-section .field-help {
     margin-top: 12px;

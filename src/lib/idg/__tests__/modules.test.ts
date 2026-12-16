@@ -13,7 +13,7 @@ describe('IDG — Os Quatro Módulos Clínicos Iniciais', () => {
 
       const disseccao = evaluation.axis1Probable.find((h) => h.def.id === 'disseccao_aorta');
       expect(disseccao).toBeDefined();
-      expect(disseccao?.status).toBe('sustentada');
+      expect(disseccao?.status).toBe('evidencia_favoravel');
       expect(disseccao?.scoreProbable).toBeGreaterThanOrEqual(80);
 
       // Alerta crítico disparado
@@ -49,7 +49,7 @@ describe('IDG — Os Quatro Módulos Clínicos Iniciais', () => {
       const compressao = evaluation.axis1Probable.find((h) => h.def.id === 'compressao_medular_metastatica');
 
       expect(compressao).toBeDefined();
-      expect(compressao?.status).toBe('sustentada');
+      expect(compressao?.status).toBe('evidencia_favoravel');
 
       // Alerta oncológico de emergência
       const alerta = evaluation.activeSafetyAlerts.find((a) => a.id === 'alerta_compressao_medular_emergencia');
@@ -69,7 +69,7 @@ describe('IDG — Os Quatro Módulos Clínicos Iniciais', () => {
       const caudaEquina = evaluation.axis1Probable.find((h) => h.def.id === 'sindrome_cauda_equina');
 
       expect(caudaEquina).toBeDefined();
-      expect(caudaEquina?.status).toBe('sustentada');
+      expect(caudaEquina?.status).toBe('evidencia_favoravel');
       expect(evaluation.activeSafetyAlerts.some((a) => a.id === 'alerta_cauda_equina_urgente')).toBe(true);
     });
   });
@@ -89,7 +89,7 @@ describe('IDG — Os Quatro Módulos Clínicos Iniciais', () => {
       expect(isquemia).toBeDefined();
       // Não pode constar como excluída!
       expect(isquemia?.exclusionStatus?.excluded).toBeFalsy();
-      expect(isquemia?.status).toBe('sustentada'); // Continua sustentada pela dor desproporcional + FA
+      expect(isquemia?.status).toBe('evidencia_favoravel'); // Continua sustentada pela dor desproporcional + FA
 
       // Alerta de segurança cognitiva deve estar ativo destacando a armadilha do lactato
       const alerta = evaluation.activeSafetyAlerts.find((a) => a.id === 'alerta_isquemia_mesenterica_lactato');
@@ -106,7 +106,7 @@ describe('IDG — Os Quatro Módulos Clínicos Iniciais', () => {
       const ectopica = evaluation.axis1Probable.find((h) => h.def.id === 'gravidez_ectopica_rota');
 
       expect(ectopica).toBeDefined();
-      expect(ectopica?.status).toBe('sustentada');
+      expect(ectopica?.status).toBe('evidencia_favoravel');
       expect(evaluation.activeSafetyAlerts.some((a) => a.id === 'alerta_gravidez_ectopica')).toBe(true);
     });
   });
@@ -149,7 +149,7 @@ describe('IDG — Os Quatro Módulos Clínicos Iniciais', () => {
       sepse = evalState.axis1Probable.find((h) => h.def.id === 'sepse_choque_septico');
 
       // Sepse passa a estar sustentada com alerta imediato da Golden Hour
-      expect(sepse?.status).toBe('sustentada');
+      expect(sepse?.status).toBe('evidencia_favoravel');
       expect(evalState.activeSafetyAlerts.some((a) => a.id === 'alerta_sepse_tempo_dependente')).toBe(true);
       expect(evalState.activeSafetyAlerts[0].immediateActionRequired).toContain('Golden Hour');
     });
@@ -164,7 +164,7 @@ describe('IDG — Os Quatro Módulos Clínicos Iniciais', () => {
       const anafilaxia = evaluation.axis1Probable.find((h) => h.def.id === 'anafilaxia_mimetizador_sepse');
 
       expect(anafilaxia).toBeDefined();
-      expect(anafilaxia?.status).toBe('sustentada');
+      expect(anafilaxia?.status).toBe('evidencia_favoravel');
       expect(evaluation.activeSafetyAlerts.some((a) => a.id === 'alerta_anafilaxia_adrenalina')).toBe(true);
     });
   });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { InMemoryIDGStore } from '../state/in-memory-store';
+import { estruturarProximosPassos } from '../engine/next-steps';
 
 describe('IDG — exames iniciais e plano SOAP conciso', () => {
   it('inclui resultados laboratoriais preenchidos na síntese SOAP', () => {
@@ -33,5 +34,24 @@ describe('IDG — exames iniciais e plano SOAP conciso', () => {
     expect(planSection).not.toContain('Risco de falso negativo');
     expect(planSection).not.toContain('**Imediato:** .');
     expect(planSection).not.toContain('Investiga: fecaloma_');
+  });
+
+  it('inclui hipótese com evidência favorável nos próximos passos clínicos', () => {
+    const store = new InMemoryIDGStore(['dor_toracica']);
+    store.setFinding('dor_subita_intensidade_maxima', 'presente');
+    const evaluation = store.getEvaluation();
+    const axis1 = evaluation.axis1Probable.map((hypothesis) =>
+      Object.assign({ ...hypothesis }, { status: 'evidencia_favoravel' as const }),
+    );
+
+    const steps = estruturarProximosPassos(
+      store.getState(),
+      axis1,
+      evaluation.axis2Critical,
+      evaluation.activeSafetyAlerts,
+      evaluation.suggestedTests,
+    );
+
+    expect(steps.hipotesesEixo1Probabilidade).toContain('Dissecção Aguda de Aorta');
   });
 });

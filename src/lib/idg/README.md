@@ -83,8 +83,19 @@ O cálculo de probabilidades respeita regras estritas de responsabilidade clíni
 
 ### 3.2. Salvaguardas e Dependência Condicional
 - **Proibição de Números Simulados:** Se não houver razão de verossimilhança com base em coorte validada na literatura, o sistema utiliza avaliação qualitativa explicável e não gera probabilidades pós-teste artificiais.
-- **Atenuação de Dependência Condicional:** Achados clínicos pertencentes à mesma síndrome compartilham variância. A multiplicação cega de razões de verossimilhança inflaciona artificialmente os odds. A função `combineLikelihoodRatios` aplica amortecimento decrescente para achados correlacionados:
-  $$\ln(\text{RV}_{\text{comb}}) = \ln(\text{RV}_{1}) + \sum_{i=2}^{n} \frac{\ln(\text{RV}_{i})}{i}$$
+- **Sem combinação de RVs não validada:** Uma RV documentada pode ser exibida para o achado observado. RVs de achados múltiplos não são combinadas sem evidência de independência condicional. Sem prevalência explícita da população de validação, não se calcula probabilidade pós-teste nem VPP/VPN.
+- **Proveniência visível:** Valores exibidos mantêm fonte, população de validação e limitações disponíveis na definição. A prevalência da coorte não é tratada como prevalência universal do paciente.
+- **Pontuação não probabilística:** As pontuações heurísticas de ordenação são relativas e não representam probabilidade diagnóstica calibrada.
+
+### 3.3. Estado das hipóteses
+
+O estado é derivado dos achados relevantes registrados: `nao_investigada`,
+`em_investigacao`, `evidencia_favoravel`, `evidencia_contraria`,
+`parcialmente_afastada`, `afastada_criterio_validado` ou `indeterminada`.
+Evidências favoráveis e contrárias simultâneas produzem indeterminação. Apenas um
+critério cadastrado como definitivo pode afastar a hipótese; critérios não
+definitivos não removem condições do eixo de segurança. Dados ausentes,
+desconhecidos ou não avaliados nunca equivalem a resultado negativo.
 
 ---
 
@@ -94,7 +105,7 @@ A interface não compacta as hipóteses em uma lista linear única. O sistema su
 
 ### Eixo 1 — O que é mais provável?
 - Agrupa hipóteses com maior coerência empírica com os achados relatados.
-- Ordenado por pontuação de plausibilidade clínica e razões de verossimilhança.
+- Ordenado por pontuação heurística relativa, explicitamente não probabilística.
 - Atualizado em tempo real conforme perguntas são respondidas.
 
 ### Eixo 2 — O que não posso deixar passar?
@@ -133,14 +144,31 @@ A interface não compacta as hipóteses em uma lista linear única. O sistema su
   - **qSOFA não é ferramenta isolada de triagem:** Devido à sensibilidade de apenas 50-60%, sua negatividade não afasta sepse. O sistema prioriza NEWS2 e SIRS para rastreio precoce.
   - Alerta imediato da Hora de Ouro (Golden Hour) para coleta de hemoculturas, dosagem de lactato e antibiótico na 1ª hora na presença de choque ou disfunção.
 
+### Apresentações combinadas e cobertura incremental
+
+O registry considera, além das hipóteses do `presentationId` primário, os IDs de
+hipóteses perigosas declarados por cada apresentação. IDs sem definição registrada
+são ignorados, e hipóteses compartilhadas são deduplicadas antes de uma única
+avaliação sobre os achados globais. Perguntas, exames e alertas reutilizados vêm
+das definições dos módulos existentes; isto não representa cobertura completa de
+todas as etiologias de cada apresentação.
+
+Apresentações sem hipótese cadastrada com perguntas e exames associados permanecem
+no catálogo, mas ficam desabilitadas na seleção até existir fluxo funcional.
+Exemplos de diferenciais reutilizados nas apresentações adicionais: TEP,
+pneumotórax, tamponamento, anafilaxia, sepse, meningite bacteriana, compressão
+medular, gravidez ectópica e SCA. Arritmias primárias, AVC e hemorragia digestiva
+massiva ainda dependem de conhecimento específico e não são inferidas por este
+mapeamento.
+
 ---
 
 ## 6. Validação e Testes Automatizados
 
-A suíte de testes em Vitest (`src/lib/idg/__tests__/`) conta com 139 testes cobrindo:
-1. `bayesian.test.ts`: Conversões exatas de probabilidade e odds, cálculo de VPP/VPN com prevalências customizadas, e salvaguarda com atenuação conservadora de dependência condicional.
+A suíte de testes em Vitest (`src/lib/idg/__tests__/`) cobre:
+1. `bayesian.test.ts`: Conversões exatas de probabilidade e odds, cálculo de VPP/VPN com prevalências customizadas e recusa de combinação de RVs sem independência validada.
 2. `safety-engine.test.ts`: Garantia de que ausência de dados nunca equivale a negativo; disparo imediato de alertas críticos; permanência obrigatória de hipóteses perigosas no Eixo 2 até exclusão definitiva.
-3. `differentials.test.ts`: Geração automática de diferenciais independentemente da opinião prévia do médico; Cognitive Forcing para hipóteses esquecidas; atualização contínua de plausibilidade.
+3. `differentials.test.ts`: Geração automática de diferenciais independentemente da opinião prévia do médico; apresentações individuais e combinadas; estados de evidência; Cognitive Forcing; ausência de pós-teste sem prevalência validada.
 4. `modules.test.ts`: Cenários clínicos completos para os 4 módulos (típicos, atípicos, incompletos, contraditórios e com resultados falsamente tranquilizadores, como lactato normal na isquemia mesentérica e RX normal na dissecção).
 5. `privacy.test.ts`: Verificação de que nenhuma escrita em `sessionStorage` ou `localStorage` ocorre durante a investigação.
 

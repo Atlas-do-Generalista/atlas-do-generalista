@@ -233,8 +233,8 @@ export function composeSOAPSummary(
     else if (h.def.dangerLevel === 'alto') severityTag = '[ALTO RISCO]';
 
     let rationale = h.def.summaryRationale.split('.')[0] + '.';
-    if (h.status === 'sustentada') {
-      rationale = `Sustentada por achados clínicos compatíveis (${h.matchedFavorableFindings.length} favoráveis).`;
+    if (h.status === 'evidencia_favoravel') {
+      rationale = `Apoiada por achados clínicos compatíveis (${h.matchedFavorableFindings.length} favoráveis); requer confirmação apropriada.`;
     }
 
     return {

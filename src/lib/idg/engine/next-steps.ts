@@ -43,7 +43,7 @@ export function estruturarProximosPassos(
   return {
     dadosFaltantes,
     hipotesesEixo1Probabilidade: axis1
-      .filter((h) => h.status === 'sustentada' || h.status === 'possivel')
+      .filter((h) => h.status === 'evidencia_favoravel')
       .map((h) => h.def.name),
     hipotesesEixo2Periculosidade: axis2
       .filter((h) => h.status !== 'improvavel_ou_excluida')
