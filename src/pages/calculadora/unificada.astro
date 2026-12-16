@@ -308,6 +308,9 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
           try {
             removeClinicalTimelineRecord(record.id, new Date().toISOString(), 'Removido pela interface unificada');
             renderClinicalTimeline();
+            if (record.category === 'assessment' && record.nature === 'observed') {
+              timelineComparisonEl?.replaceChildren();
+            }
           } catch (error) {
             showTimelineError(error);
           }
