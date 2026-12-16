@@ -5,7 +5,8 @@ import type {
   IDGEvaluation,
 } from '../types';
 import { evaluateIDGState } from '../engine/evaluator';
-import { getPatientSession } from '../../patient-state';
+import { getPatientSession, getValidatedGeneralContext } from '../../patient-state';
+import { UNIDADES_CANONICAS } from '../../calc-engine/types';
 
 /**
  * InMemoryIDGStore — Gerenciador de Estado 100% em Memória para a IDG.
@@ -31,6 +32,8 @@ export class InMemoryIDGStore {
       importedPatientContext: {},
       interactionCount: 0,
       currentTag: '[Inicial]',
+      importedPatientContextMetadata: {},
+      derivedFindingSources: {},
     };
   }
 
@@ -108,15 +111,40 @@ export class InMemoryIDGStore {
 
   setPatientDemographics(patch: { sexo?: string; idade?: number | null }): void {
     const context = { ...(this.state.importedPatientContext || {}) };
+    const metadata = { ...(this.state.importedPatientContextMetadata || {}) };
+    const timestamp = new Date().toISOString();
     if (patch.sexo !== undefined) {
-      if (patch.sexo) context.sexo = patch.sexo;
-      else delete context.sexo;
+      if (patch.sexo) {
+        context.sexo = patch.sexo;
+        metadata.sexo = {
+          valor: patch.sexo,
+          unidadeCanonica: UNIDADES_CANONICAS.sexo,
+          origem: 'manual',
+          estado: 'avaliado',
+          timestamp,
+        };
+      } else {
+        delete context.sexo;
+        delete metadata.sexo;
+      }
     }
     if (patch.idade !== undefined) {
-      if (patch.idade !== null && Number.isFinite(patch.idade) && patch.idade >= 0) context.idade = patch.idade;
-      else delete context.idade;
+      if (patch.idade !== null && Number.isFinite(patch.idade) && patch.idade >= 0) {
+        context.idade = patch.idade;
+        metadata.idade = {
+          valor: patch.idade,
+          unidadeCanonica: UNIDADES_CANONICAS.idade,
+          origem: 'manual',
+          estado: 'avaliado',
+          timestamp,
+        };
+      } else {
+        delete context.idade;
+        delete metadata.idade;
+      }
     }
     this.state.importedPatientContext = context;
+    this.state.importedPatientContextMetadata = metadata;
     this.state.currentTag = this.hasInteracted ? '[Atualizado]' : '[Inicial]';
     this.hasInteracted = true;
     this.notify();
@@ -127,6 +155,9 @@ export class InMemoryIDGStore {
       ...this.state.findings,
       [findingId]: status,
     };
+    const derivedFindingSources = { ...(this.state.derivedFindingSources || {}) };
+    delete derivedFindingSources[findingId];
+    this.state.derivedFindingSources = derivedFindingSources;
     this.state.currentTag = this.hasInteracted ? '[Atualizado]' : '[Inicial]';
     this.hasInteracted = true;
     this.notify();
@@ -137,6 +168,9 @@ export class InMemoryIDGStore {
       ...this.state.findings,
       ...patch,
     };
+    const derivedFindingSources = { ...(this.state.derivedFindingSources || {}) };
+    for (const findingId of Object.keys(patch)) delete derivedFindingSources[findingId];
+    this.state.derivedFindingSources = derivedFindingSources;
     this.state.currentTag = this.hasInteracted ? '[Atualizado]' : '[Inicial]';
     this.hasInteracted = true;
     this.notify();
@@ -168,42 +202,45 @@ export class InMemoryIDGStore {
    * nenhum dado da investigação na sessão do navegador.
    */
   importContextoPaciente(): { importedCount: number } {
-    try {
-      const session = getPatientSession();
-      if (!session || !session.general) {
-        return { importedCount: 0 };
-      }
+    const session = getPatientSession();
+    const { data, metadata } = getValidatedGeneralContext(session);
+    const findings = { ...this.state.findings };
+    const derivedFindingSources: NonNullable<IDGState['derivedFindingSources']> = {};
 
-      this.state.importedPatientContext = { ...session.general };
-      this.state.currentTag = this.hasInteracted ? '[Atualizado]' : '[Inicial]';
-      this.hasInteracted = true;
-
-      // Se houver dados vitais ou laboratoriais, converte para achados da IDG em memória
-      const general = session.general as Record<string, any>;
-      const findingsPatch: Record<string, FindingStatus> = {};
-
-      if (typeof general.fc === 'number' && general.fc > 100) {
-        findingsPatch['taquicardia_fc_maior_100'] = 'presente';
-      }
-      if (typeof general.lactato === 'number' && general.lactato > 2.0) {
-        findingsPatch['lactato_serico_elevado'] = 'presente';
-      }
-      if (typeof general.spo2 === 'number' && general.spo2 < 90) {
-        findingsPatch['hipoxemia_grave'] = 'presente';
-      }
-
-      if (Object.keys(findingsPatch).length > 0) {
-        this.state.findings = {
-          ...this.state.findings,
-          ...findingsPatch,
-        };
-      }
-
-      this.notify();
-      return { importedCount: Object.keys(general).length };
-    } catch {
-      return { importedCount: 0 };
+    for (const findingId of Object.keys(this.state.derivedFindingSources || {})) {
+      delete findings[findingId];
     }
+
+    const addDerivedFinding = (findingId: string, field: string) => {
+      if (Object.prototype.hasOwnProperty.call(findings, findingId)) return;
+      const fieldMetadata = metadata[field];
+      if (!fieldMetadata) return;
+      findings[findingId] = 'presente';
+      derivedFindingSources[findingId] = {
+        fields: [field],
+        timestamp: fieldMetadata.timestamp,
+      };
+    };
+
+    if (typeof data.fc === 'number' && data.fc > 100) {
+      addDerivedFinding('taquicardia_fc_maior_100', 'fc');
+    }
+    if (typeof data.lactato === 'number' && data.lactato > 2.0) {
+      addDerivedFinding('lactato_serico_elevado', 'lactato');
+    }
+    if (typeof data.spo2 === 'number' && data.spo2 < 90) {
+      addDerivedFinding('hipoxemia_grave', 'spo2');
+    }
+
+    this.state.importedPatientContext = data;
+    this.state.importedPatientContextMetadata = metadata;
+    this.state.findings = findings;
+    this.state.derivedFindingSources = derivedFindingSources;
+    this.state.currentTag = this.hasInteracted ? '[Atualizado]' : '[Inicial]';
+    this.hasInteracted = true;
+
+    this.notify();
+    return { importedCount: Object.keys(data).length };
   }
 
   /**
@@ -218,6 +255,8 @@ export class InMemoryIDGStore {
       findings: {},
       testResults: {},
       importedPatientContext: {},
+      importedPatientContextMetadata: {},
+      derivedFindingSources: {},
     };
     this.notify();
   }

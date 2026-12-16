@@ -1,33 +1,13 @@
 import {
   getPatientSession,
+  getValidatedGeneralContext,
   updateGeneralData,
   removeGeneralFields,
 } from './session-store';
 import type { PatientSessionState } from './types';
+import { DERIVED_FIELD_DEPENDENCIES } from './derived-dependencies';
 
-/**
- * Mapa de dependências entre campos derivados e seus campos-base.
- * Quando um campo-base é apagado, os campos derivados dependentes
- * são invalidados em cascata, a menos que continuem presentes na coleta atual.
- */
-export const DERIVED_FIELD_DEPENDENCIES: Record<string, readonly string[]> = {
-  gcs: ['glasgow_ocular', 'glasgow_verbal', 'glasgow_motor', 'glasgow_avaliacao_limitada', 'glasgow_pre_sedacao'],
-  fio2: ['fio2_percent', 'o2_suplementar'],
-  suporte_ventilatorio_avancado: ['suporte_ventilatorio_tipo'],
-  sofa2_suporte_ventilatorio: ['suporte_ventilatorio_tipo'],
-  sofa2_diurese_ml_hora: ['diurese_ml', 'diurese_horas'],
-  sofa2_diurese_horas: ['diurese_horas'],
-  sofa2_delirium_tratamento: ['delirium_tratamento'],
-  sofa2_norepinefrina: ['norepinefrina'],
-  sofa2_epinefrina: ['epinefrina'],
-  sofa2_ecmo: ['ecmo_respiratorio'],
-  sofa2_suporte_mecanico_cardiovascular: ['suporte_mecanico_cardiovascular'],
-  sofa2_trs: ['terapia_renal_substitutiva'],
-  sofa2_outro_vasoativo: ['vasopressina', 'dobutamina', 'milrinona'],
-  imc: ['peso', 'altura'],
-  pam: ['pas', 'pad'],
-  relacao_pao2_fio2: ['pao2', 'fio2_percent', 'o2_suplementar'],
-};
+export { DERIVED_FIELD_DEPENDENCIES } from './derived-dependencies';
 
 export interface FormSyncController {
   /** Indica se o formulário está em processo de hidratação inicial */
@@ -60,10 +40,10 @@ export function createFormSyncController(): FormSyncController {
       hydrating = true;
       try {
         const session = getPatientSession();
-        const general = session?.general || {};
+        const { data: general } = getValidatedGeneralContext(session);
         const snapshot: Record<string, unknown> = {};
         for (const [key, val] of Object.entries(general)) {
-          if (key === '_meta' || val === null || val === undefined) continue;
+          if (val === null || val === undefined) continue;
           snapshot[key] = val;
         }
         lastSyncedValues = snapshot;
@@ -100,14 +80,56 @@ export function createFormSyncController(): FormSyncController {
         }
       }
 
-      // 3. Invalidação em cascata de derivados cujos campos-base foram removidos
-      if (removedFields.size > 0) {
+      // 3. Renova derivados após mudanças de base e invalida os que perderam entradas.
+      const changedFields = new Set(Object.keys(patchBase));
+      const pendingChanges = [...changedFields];
+      const pendingRemovals = [...removedFields];
+      const processedChanges = new Set<string>();
+      const processedRemovals = new Set<string>();
+
+      while (pendingChanges.length > 0 || pendingRemovals.length > 0) {
+        while (pendingRemovals.length > 0) {
+          const removedBase = pendingRemovals.shift()!;
+          if (processedRemovals.has(removedBase)) continue;
+          processedRemovals.add(removedBase);
+
+          for (const [derivedField, baseDeps] of Object.entries(DERIVED_FIELD_DEPENDENCIES)) {
+            if (!derivedKeys?.has(derivedField) || !baseDeps.includes(removedBase)) continue;
+            patchDerived[derivedField] = undefined;
+            changedFields.delete(derivedField);
+            if (!removedFields.has(derivedField)) {
+              removedFields.add(derivedField);
+              pendingRemovals.push(derivedField);
+            }
+          }
+        }
+
+        if (pendingChanges.length === 0) continue;
+        const changedBase = pendingChanges.shift()!;
+        if (processedChanges.has(changedBase)) continue;
+        processedChanges.add(changedBase);
+
         for (const [derivedField, baseDeps] of Object.entries(DERIVED_FIELD_DEPENDENCIES)) {
-          const anyBaseRemoved = baseDeps.some((dep) => removedFields.has(dep));
-          const stillPresentInCurrent =
-            currentData[derivedField] !== undefined && currentData[derivedField] !== null;
-          if (anyBaseRemoved && !stillPresentInCurrent) {
-            removedFields.add(derivedField);
+          if (!derivedKeys?.has(derivedField) || !baseDeps.includes(changedBase)) continue;
+
+          if (
+            baseDeps.some((dep) => removedFields.has(dep)) ||
+            currentData[derivedField] === undefined ||
+            currentData[derivedField] === null
+          ) {
+            if (!removedFields.has(derivedField)) {
+              removedFields.add(derivedField);
+              pendingRemovals.push(derivedField);
+            }
+            patchDerived[derivedField] = undefined;
+            changedFields.delete(derivedField);
+          } else {
+            patchDerived[derivedField] = currentData[derivedField];
+            if (!changedFields.has(derivedField)) {
+              changedFields.add(derivedField);
+              pendingChanges.push(derivedField);
+            }
+            removedFields.delete(derivedField);
           }
         }
       }
@@ -117,7 +139,30 @@ export function createFormSyncController(): FormSyncController {
         updateGeneralData(patchBase, { origem: 'manual' });
       }
       if (Object.keys(patchDerived).length > 0) {
-        updateGeneralData(patchDerived, { origem: 'derivado' });
+        const derivationTimestamp = new Date().toISOString();
+        const derivacoes = Object.fromEntries(
+          Object.keys(patchDerived)
+            .filter((key) => patchDerived[key] !== undefined)
+            .map((key) => [
+              key,
+              {
+                origem: 'form-sync',
+                formulaOuVersao: 'form-sync-v1',
+                camposBase: [...(DERIVED_FIELD_DEPENDENCIES[key] || [])],
+                executadoEm: derivationTimestamp,
+              },
+            ]),
+        );
+        const valuesToUpdate = Object.fromEntries(
+          Object.entries(patchDerived).filter(([, value]) => value !== undefined),
+        );
+        if (Object.keys(valuesToUpdate).length > 0) {
+          updateGeneralData(valuesToUpdate, {
+            origem: 'derivado',
+            timestamp: derivationTimestamp,
+            derivacoes,
+          });
+        }
       }
       if (removedFields.size > 0) {
         removeGeneralFields(Array.from(removedFields));

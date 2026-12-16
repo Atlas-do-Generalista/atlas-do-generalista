@@ -19,6 +19,24 @@ describe('Etapas 7 e 8 — Módulos Especializados e Próximos Passos Clínicos'
     expect(news2?.categoria).toBe('nao_elegivel');
   });
 
+  it('não ativa módulos especializados quando os únicos campos são null', () => {
+    const session = createEmptyPatientSession();
+    session.obstetric = {
+      dum: '   ',
+      pesoPreGestacionalKg: null,
+      pesoAtualKg: null,
+    };
+    session.pediatric = {
+      pesoNascerGramas: null,
+      perimetroCefalicoCm: null,
+    };
+
+    const contexto = avaliarModulosEspecializados(session);
+
+    expect(contexto.gestacao.ativa).toBe(false);
+    expect(contexto.pediatria.ativa).toBe(false);
+  });
+
   it('estrutura próximos passos com exames marcados como sugerido e separação Eixo 1 / Eixo 2', () => {
     const state: IDGState = {
       presentations: [],

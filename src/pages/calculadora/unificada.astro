@@ -65,6 +65,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 <script>
   import {
     getPatientSession,
+    getValidatedGeneralContext,
     updateGeneralData,
     removeGeneralFields,
     clearPatientSession,
@@ -89,7 +90,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
     isHydrating = true;
     try {
       const session = getPatientSession();
-      const g = session.general || {};
+      const g = getValidatedGeneralContext(session).data;
       if (idadeEl) idadeEl.value = g.idade !== undefined ? String(g.idade) : '';
       if (sexoEl) sexoEl.value = typeof g.sexo === 'string' ? g.sexo : '';
       if (pasEl) pasEl.value = g.pas !== undefined ? String(g.pas) : '';

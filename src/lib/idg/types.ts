@@ -7,6 +7,8 @@
  * rigor epistêmico absoluto (segurança clínica).
  */
 
+import type { MetadadoCampoClinico } from '../calc-engine/types';
+
 export type FindingStatus =
   | 'present'
   | 'absent'
@@ -269,6 +271,8 @@ export interface IDGState {
   findings: Record<string, FindingStatus>;
   testResults: Record<string, string>;
   importedPatientContext: Record<string, unknown>;
+  importedPatientContextMetadata?: Record<string, MetadadoCampoClinico>;
+  derivedFindingSources?: Record<string, { fields: string[]; timestamp: string }>;
   soapHistory?: Array<{ tag: SOAPTag; timestamp: string; markdown: string }>;
   interactionCount?: number;
   currentTag?: SOAPTag;

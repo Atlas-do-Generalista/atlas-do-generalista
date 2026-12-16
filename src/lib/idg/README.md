@@ -62,6 +62,7 @@ A privacidade e o isolamento de dados clínicos são princípios inegociáveis:
 - **Estado Exclusivamente em Memória (`InMemoryIDGStore`):** Nenhum dado da investigação da IDG é persistido em `localStorage`, `sessionStorage`, `IndexedDB` ou cookies.
 - **Descarte Imediato:** Recarregar a página, fechar a aba ou acionar o botão de reset descarta 100% dos dados.
 - **Importação Unidirecional sob Demanda:** É permitida a leitura pontual em memória dos dados existentes do `ContextoPaciente` mediante clique explícito do médico ("Importar dados do ContextoPaciente"), sem gravar de volta os dados da investigação no armazenamento do navegador.
+- A importação transfere apenas campos avaliados e coerentes com seus metadados; a proveniência é mantida separada dos valores, e achados derivados da importação são recalculados ou removidos em uma nova importação. Achados editados manualmente na IDG não são sobrescritos.
 - **Exportação Ativa:** A cópia da síntese para o prontuário eletrônico ocorre unicamente através de ação explícita do médico.
 
 ---

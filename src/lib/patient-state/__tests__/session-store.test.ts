@@ -7,6 +7,7 @@ import {
   updatePediatricData,
   updateSpecificAssessment,
   updateMentalState,
+  removeGeneralFields,
   clearPatientSession,
 } from '../session-store';
 import { PATIENT_SESSION_STORAGE_KEY, CURRENT_SCHEMA_VERSION } from '../types';
@@ -216,6 +217,63 @@ describe('Patient State — Armazenamento e Compartilhamento de Sessão', () => 
     // Tentativa de gravar dado mais antigo de outra fonte
     updateGeneralData({ glicemia: 100 }, { timestamp: tAntigo });
     expect(getPatientSession().general.glicemia).toBe(190);
+  });
+
+  it('invalida dado derivado quando uma entrada-base é alterada diretamente', () => {
+    updateGeneralData(
+      { pas: 120, pad: 80 },
+      { timestamp: '2026-11-29T18:00:00.000Z' },
+    );
+    updateGeneralData(
+      { pam: 93 },
+      {
+        origem: 'derivado',
+        timestamp: '2026-11-29T18:01:00.000Z',
+        derivacao: {
+          origem: 'test',
+          formulaOuVersao: '1',
+          camposBase: ['pas', 'pad'],
+          executadoEm: '2026-11-29T18:01:00.000Z',
+        },
+      },
+    );
+
+    updateGeneralData(
+      { pas: 130 },
+      { timestamp: '2026-11-29T18:02:00.000Z' },
+    );
+
+    const session = getPatientSession();
+    expect(session.general.pam).toBeUndefined();
+    expect((session.general._meta as Record<string, any>).pam).toBeUndefined();
+    expect(session.general.pad).toBe(80);
+  });
+
+  it('invalida dado derivado em cascata quando uma entrada-base é removida diretamente', () => {
+    updateGeneralData(
+      { peso: 70, altura: 175 },
+      { timestamp: '2026-11-29T18:00:00.000Z' },
+    );
+    updateGeneralData(
+      { imc: 22.9 },
+      {
+        origem: 'derivado',
+        timestamp: '2026-11-29T18:01:00.000Z',
+        derivacao: {
+          origem: 'test',
+          formulaOuVersao: '1',
+          camposBase: ['peso', 'altura'],
+          executadoEm: '2026-11-29T18:01:00.000Z',
+        },
+      },
+    );
+
+    removeGeneralFields(['altura']);
+
+    const session = getPatientSession();
+    expect(session.general.imc).toBeUndefined();
+    expect((session.general._meta as Record<string, any>).imc).toBeUndefined();
+    expect(session.general.peso).toBe(70);
   });
 
   it('realiza migração explícita e não-destrutiva de v1 para v2 preservando dados e criando metadados', () => {

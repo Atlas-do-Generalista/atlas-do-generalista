@@ -42,4 +42,18 @@ describe('IDG — filtro de hipóteses por sexo informado', () => {
         .some((hypothesis) => hypothesis.def.id === 'gravidez_ectopica_rota'),
     ).toBe(true);
   });
+
+  it('marca dados demográficos digitados na IDG como manuais e avaliados', () => {
+    const store = new InMemoryIDGStore();
+    store.setPatientDemographics({ sexo: 'feminino', idade: 0 });
+
+    expect(store.getState().importedPatientContextMetadata).toMatchObject({
+      sexo: { valor: 'feminino', origem: 'manual', estado: 'avaliado' },
+      idade: { valor: 0, unidadeCanonica: 'anos', origem: 'manual', estado: 'avaliado' },
+    });
+
+    store.setPatientDemographics({ idade: null });
+    expect(store.getState().importedPatientContextMetadata?.idade).toBeUndefined();
+    expect(store.getState().importedPatientContext.idade).toBeUndefined();
+  });
 });

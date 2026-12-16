@@ -10,6 +10,7 @@ import { evaluateSafetyAlerts } from '../../idg/engine/safety';
 import { estruturarProximosPassos } from '../../idg/engine/next-steps';
 import { composeSOAPSummary } from '../../idg/engine/soap-composer';
 import type { IDGState } from '../../idg/types';
+import { InMemoryIDGStore } from '../../idg/state/in-memory-store';
 
 function createMockSessionStorage(): Storage {
   const store = new Map<string, string>();
@@ -117,5 +118,76 @@ describe('Etapa 9.1 — Validação da Integração Clínica Real (Cenários Evo
 
     const soap = composeSOAPSummary(idgState, [], [], undefined, alerts, []);
     expect(soap.subjective).toContain('Paciente (idade e sexo não informados)');
+  });
+
+  it('transmite dados avaliados à IDG e invalida achado derivado após alteração e remoção', () => {
+    updateGeneralData(
+      { idade: 45, lactato: 3 },
+      { timestamp: '2026-12-01T10:00:00.000Z' },
+    );
+    const store = new InMemoryIDGStore(['febre']);
+
+    expect(store.importContextoPaciente().importedCount).toBe(2);
+    let state = store.getState();
+    expect(state.importedPatientContext).not.toHaveProperty('_meta');
+    expect(state.importedPatientContextMetadata?.idade).toMatchObject({
+      valor: 45,
+      origem: 'manual',
+      estado: 'avaliado',
+    });
+    expect(state.findings.lactato_serico_elevado).toBe('presente');
+    expect(state.derivedFindingSources?.lactato_serico_elevado?.fields).toEqual(['lactato']);
+
+    updateGeneralData(
+      { lactato: 1 },
+      { timestamp: '2026-12-01T10:01:00.000Z' },
+    );
+    store.importContextoPaciente();
+    state = store.getState();
+    expect(state.importedPatientContext.lactato).toBe(1);
+    expect(state.findings.lactato_serico_elevado).toBeUndefined();
+    expect(state.derivedFindingSources?.lactato_serico_elevado).toBeUndefined();
+
+    removeGeneralFields(['lactato']);
+    store.importContextoPaciente();
+    state = store.getState();
+    expect(state.importedPatientContext).not.toHaveProperty('lactato');
+    expect(state.importedPatientContextMetadata?.lactato).toBeUndefined();
+    expect(state.findings.lactato_serico_elevado).toBeUndefined();
+  });
+
+  it('preserva proveniência calculada e não sobrescreve achado informado na IDG', () => {
+    const timestampBase = '2026-12-01T10:00:00.000Z';
+    const timestampDerivacao = '2026-12-01T10:01:00.000Z';
+    updateGeneralData(
+      { glasgow_ocular: 4, glasgow_verbal: 5, glasgow_motor: 5, lactato: 3 },
+      { timestamp: timestampBase },
+    );
+    updateGeneralData(
+      { gcs: 14 },
+      {
+        origem: 'derivado',
+        timestamp: timestampDerivacao,
+        derivacao: {
+          origem: 'form-sync',
+          formulaOuVersao: 'form-sync-v1',
+          camposBase: ['glasgow_ocular', 'glasgow_verbal', 'glasgow_motor'],
+          executadoEm: timestampDerivacao,
+        },
+      },
+    );
+    const store = new InMemoryIDGStore(['febre']);
+    store.importContextoPaciente();
+
+    expect(store.getState().importedPatientContextMetadata?.gcs).toMatchObject({
+      valor: 14,
+      origem: 'derivado',
+      estado: 'avaliado',
+    });
+
+    store.setFinding('lactato_serico_elevado', 'ausente');
+    store.importContextoPaciente();
+    expect(store.getState().findings.lactato_serico_elevado).toBe('ausente');
+    expect(store.getState().derivedFindingSources?.lactato_serico_elevado).toBeUndefined();
   });
 });

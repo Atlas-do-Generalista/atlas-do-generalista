@@ -822,6 +822,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   import type { ContextoPaciente, ValorClinico, DominioClinico, TipoMetrica, NivelGravidade } from '../../lib/calc-engine/types';
   import {
     getPatientSession,
+    getValidatedGeneralContext,
     clearPatientSession,
     createFormSyncController,
   } from '../../lib/patient-state';
@@ -997,7 +998,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       const session = getPatientSession();
       if (!session || !session.general) return;
 
-      const entries = Object.entries(session.general);
+      const entries = Object.entries(getValidatedGeneralContext(session).data);
       for (const [key, val] of entries) {
         if (val === null || val === undefined) continue;
         const field = form.querySelector<Campo>(`[name="${key}"]`);

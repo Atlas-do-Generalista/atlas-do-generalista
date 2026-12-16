@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   createFormSyncController,
   getPatientSession,
@@ -48,6 +48,7 @@ describe('Patient State — Form Sync, Exclusão em Cascata, Limpeza e Unidades'
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     if (originalWindow === undefined) {
       delete (globalThis as Record<string, unknown>).window;
     } else {
@@ -84,6 +85,21 @@ describe('Patient State — Form Sync, Exclusão em Cascata, Limpeza e Unidades'
     expect(meta.pas.timestamp).toBe('2026-12-01T10:00:00.000Z');
     expect(meta.fc.origem).toBe('legado');
     expect(meta.fc.estado).toBe('desconhecido');
+  });
+
+  it('não remove dados desconhecidos apenas por não os hidratar no formulário', () => {
+    updateGeneralData(
+      { pas: 120 },
+      { origem: 'importado', estado: 'desconhecido', timestamp: '2026-12-01T10:00:00.000Z' },
+    );
+    const controller = createFormSyncController();
+    controller.hydrate(() => {});
+
+    controller.syncChanges({});
+
+    const session = getPatientSession();
+    expect(session.general.pas).toBe(120);
+    expect((session.general._meta as Record<string, any>).pas.estado).toBe('desconhecido');
   });
 
   it('grava apenas alterações reais e evita duplicidade entre eventos input e change', () => {
@@ -152,6 +168,50 @@ describe('Patient State — Form Sync, Exclusão em Cascata, Limpeza e Unidades'
     // Campo independente permanece intacto
     expect(session.general.pas).toBe(130);
     expect(meta.pas.valor).toBe(130);
+  });
+
+  it('renova a derivação quando uma entrada muda mesmo que o resultado continue igual', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-01T10:00:00.000Z'));
+    const controller = createFormSyncController();
+    controller.hydrate(() => {});
+    controller.syncChanges(
+      {
+        glasgow_ocular: 4,
+        glasgow_verbal: 5,
+        glasgow_motor: 5,
+        glasgow_avaliacao_limitada: false,
+        glasgow_pre_sedacao: false,
+        gcs: 14,
+      },
+      new Set(['gcs']),
+    );
+    const derivacaoInicial = (getPatientSession().general._meta as Record<string, any>).gcs.derivacao;
+
+    vi.setSystemTime(new Date('2026-12-01T10:00:01.000Z'));
+    controller.syncChanges(
+      {
+        glasgow_ocular: 3,
+        glasgow_verbal: 5,
+        glasgow_motor: 6,
+        glasgow_avaliacao_limitada: false,
+        glasgow_pre_sedacao: false,
+        gcs: 14,
+      },
+      new Set(['gcs']),
+    );
+
+    const gcsMeta = (getPatientSession().general._meta as Record<string, any>).gcs;
+    expect(gcsMeta.origem).toBe('derivado');
+    expect(gcsMeta.derivacao.camposBase).toEqual([
+      'glasgow_ocular',
+      'glasgow_verbal',
+      'glasgow_motor',
+      'glasgow_avaliacao_limitada',
+      'glasgow_pre_sedacao',
+    ]);
+    expect(Date.parse(gcsMeta.timestamp)).toBeGreaterThan(Date.parse(derivacaoInicial?.executadoEm ?? ''));
+    expect(gcsMeta.derivacao.executadoEm).toBe(gcsMeta.timestamp);
   });
 
   it('limpa estado ativo e backups do Patient State sem apagar dados de outros módulos', () => {
