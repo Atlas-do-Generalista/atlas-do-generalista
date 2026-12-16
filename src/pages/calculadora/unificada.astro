@@ -1,183 +1,1041 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { IDGKnowledgeRegistry } from '../../lib/idg/knowledge/registry';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const presentations = IDGKnowledgeRegistry.getAllPresentations();
+
+const booleanOptions = [
+  { value: '', label: 'Não informado' },
+  { value: 'false', label: 'Não' },
+  { value: 'true', label: 'Sim' },
+];
+
+const fieldGroups = [
+  {
+    id: 'patient-context',
+    number: '01',
+    title: 'Identificação e contexto',
+    description: 'Dados demográficos e fatores que alteram a elegibilidade clínica.',
+    fields: [
+      { key: 'idade', label: 'Idade', unit: 'anos', type: 'number', min: 0, max: 130 },
+      {
+        key: 'sexo',
+        label: 'Sexo biológico',
+        type: 'select',
+        options: [
+          { value: '', label: 'Não informado' },
+          { value: 'feminino', label: 'Feminino' },
+          { value: 'masculino', label: 'Masculino' },
+          { value: 'outro', label: 'Outro / não aplicável' },
+        ],
+      },
+      { key: 'gestante', label: 'Gestante', type: 'select', valueType: 'boolean', options: booleanOptions },
+      {
+        key: 'consciencia',
+        label: 'Consciência (NEWS2)',
+        type: 'select',
+        options: [
+          { value: '', label: 'Não informado' },
+          { value: 'alerta', label: 'Alerta' },
+          { value: 'confusao', label: 'Confusão / alteração aguda' },
+          { value: 'rebaixamento', label: 'Rebaixamento / não alerta' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'vitals-anthro',
+    number: '02',
+    title: 'Sinais vitais e antropometria',
+    description: 'Medidas registradas na avaliação atual.',
+    fields: [
+      { key: 'altura', label: 'Altura', unit: 'cm', type: 'number', min: 30, max: 250 },
+      { key: 'peso', label: 'Peso', unit: 'kg', type: 'number', min: 1, max: 500, step: 0.1 },
+      { key: 'fc', label: 'Frequência cardíaca', unit: 'bpm', type: 'number', min: 0, max: 300 },
+      { key: 'fr', label: 'Frequência respiratória', unit: 'irpm', type: 'number', min: 0, max: 100 },
+      { key: 'pas', label: 'Pressão arterial sistólica', unit: 'mmHg', type: 'number', min: 0, max: 300 },
+      { key: 'pad', label: 'Pressão arterial diastólica', unit: 'mmHg', type: 'number', min: 0, max: 200 },
+      { key: 'temperatura', label: 'Temperatura', unit: '°C', type: 'number', min: 25, max: 45, step: 0.1 },
+      { key: 'spo2', label: 'Saturação de O₂', unit: '%', type: 'number', min: 50, max: 100 },
+      { key: 'gcs', label: 'Glasgow', unit: 'pontos', type: 'number', min: 3, max: 15 },
+      { key: 'o2_suplementar', label: 'Oxigênio suplementar', type: 'select', valueType: 'boolean', options: booleanOptions },
+    ],
+  },
+  {
+    id: 'history-risk',
+    number: '03',
+    title: 'Antecedentes e fatores de risco',
+    description: 'Registre apenas condições avaliadas; “não informado” não significa ausência.',
+    fields: [
+      {
+        key: 'insuficiencia_organica_grave_imunossupressao',
+        label: 'Insuficiência orgânica grave / imunossupressão',
+        type: 'select',
+        valueType: 'boolean',
+        options: booleanOptions,
+      },
+      {
+        key: 'tipo_admissao',
+        label: 'Tipo de admissão',
+        type: 'select',
+        options: [
+          { value: '', label: 'Não informado' },
+          { value: 'clinica', label: 'Clínica / não operatório' },
+          { value: 'pos_operatorio_eletivo', label: 'Pós-operatório eletivo' },
+          { value: 'pos_operatorio_nao_eletivo', label: 'Pós-operatório não eletivo / urgência' },
+        ],
+      },
+      { key: 'rcri_cirurgia_alto_risco', label: 'RCRI: cirurgia de alto risco', type: 'select', valueType: 'boolean', options: booleanOptions },
+      { key: 'rcri_doenca_isquemica', label: 'RCRI: doença isquêmica', type: 'select', valueType: 'boolean', options: booleanOptions },
+      { key: 'rcri_insuficiencia_cardiaca', label: 'RCRI: insuficiência cardíaca', type: 'select', valueType: 'boolean', options: booleanOptions },
+      { key: 'rcri_doenca_cerebrovascular', label: 'RCRI: doença cerebrovascular', type: 'select', valueType: 'boolean', options: booleanOptions },
+      { key: 'rcri_diabetes_insulina', label: 'RCRI: diabetes em uso de insulina', type: 'select', valueType: 'boolean', options: booleanOptions },
+      { key: 'padua_cancer_ativo', label: 'Pádua: câncer ativo', type: 'select', valueType: 'boolean', options: booleanOptions },
+      { key: 'padua_teve_vte', label: 'Pádua: TEV prévio', type: 'select', valueType: 'boolean', options: booleanOptions },
+      { key: 'padua_mobilidade_reduzida', label: 'Pádua: mobilidade reduzida', type: 'select', valueType: 'boolean', options: booleanOptions },
+      { key: 'padua_trombofilia', label: 'Pádua: trombofilia', type: 'select', valueType: 'boolean', options: booleanOptions },
+    ],
+  },
+  {
+    id: 'exam-results',
+    number: '04',
+    title: 'Exames e achados',
+    description: 'Resultados laboratoriais e de gasometria disponíveis.',
+    fields: [
+      { key: 'hemoglobina', label: 'Hemoglobina', unit: 'g/dL', type: 'number', min: 0, max: 30, step: 0.1 },
+      { key: 'hematocrito', label: 'Hematócrito', unit: '%', type: 'number', min: 0, max: 100, step: 0.1 },
+      { key: 'leucocitos', label: 'Leucócitos', unit: '×10³/µL', type: 'number', min: 0, max: 500, step: 0.1 },
+      { key: 'plaquetas', label: 'Plaquetas', unit: '×10³/µL', type: 'number', min: 0, max: 2000, step: 1 },
+      { key: 'ureia', label: 'Ureia', unit: 'mg/dL', type: 'number', min: 0, max: 500, step: 0.1 },
+      { key: 'creatinina', label: 'Creatinina', unit: 'mg/dL', type: 'number', min: 0, max: 50, step: 0.1 },
+      { key: 'glicemia', label: 'Glicemia', unit: 'mg/dL', type: 'number', min: 0, max: 2000, step: 1 },
+      { key: 'sodio', label: 'Sódio', unit: 'mEq/L', type: 'number', min: 0, max: 250, step: 0.1 },
+      { key: 'potassio', label: 'Potássio', unit: 'mEq/L', type: 'number', min: 0, max: 20, step: 0.1 },
+      { key: 'bilirrubina', label: 'Bilirrubina total', unit: 'mg/dL', type: 'number', min: 0, max: 100, step: 0.1 },
+      { key: 'albumina', label: 'Albumina', unit: 'g/dL', type: 'number', min: 0, max: 20, step: 0.1 },
+      { key: 'inr', label: 'INR', type: 'number', min: 0, max: 100, step: 0.1 },
+      { key: 'ast', label: 'AST / TGO', unit: 'U/L', type: 'number', min: 0, max: 100000, step: 1 },
+      { key: 'alt', label: 'ALT / TGP', unit: 'U/L', type: 'number', min: 0, max: 100000, step: 1 },
+      { key: 'lactato', label: 'Lactato', unit: 'mmol/L', type: 'number', min: 0, max: 100, step: 0.1 },
+      { key: 'ph', label: 'pH', type: 'number', min: 6, max: 8, step: 0.01 },
+      { key: 'pao2', label: 'PaO₂', unit: 'mmHg', type: 'number', min: 0, max: 800, step: 1 },
+      { key: 'paco2', label: 'PaCO₂', unit: 'mmHg', type: 'number', min: 0, max: 300, step: 1 },
+      { key: 'hco3', label: 'Bicarbonato', unit: 'mEq/L', type: 'number', min: 0, max: 100, step: 0.1 },
+      { key: 'fio2_percent', label: 'FiO₂', unit: '%', type: 'number', min: 21, max: 100, step: 1 },
+    ],
+  },
+] as const;
 ---
 
 <StarlightPage
   frontmatter={{
-    title: 'Avaliação Clínica Unificada (Rota Paralela)',
-    description: 'Interface unificada baseada no Motor de Contexto, Elegibilidade Estruturada e Patient State.',
+    title: 'Avaliação Clínica Unificada',
+    description: 'Contexto do paciente, calculadoras clínicas, diagnóstico diferencial, segurança e plano em uma só tela.',
+    tableOfContents: false,
   }}
 >
-  <div class="unified-shell">
-    <section class="unified-context-bar" aria-label="Contexto do Paciente">
-      <div class="unified-inputs">
-        <label>
-          Idade (anos)
-          <input id="uni-idade" type="number" min="0" max="130" step="1" placeholder="Não informada" />
-        </label>
-        <label>
-          Sexo biológico
-          <select id="uni-sexo">
-            <option value="">Não informado</option>
-            <option value="feminino">Feminino</option>
-            <option value="masculino">Masculino</option>
-          </select>
-        </label>
-        <label>
-          PAS (mmHg)
-          <input id="uni-pas" type="number" min="20" max="350" step="1" placeholder="—" />
-        </label>
-        <label>
-          FR (irpm)
-          <input id="uni-fr" type="number" min="1" max="80" step="1" placeholder="—" />
-        </label>
-        <label>
-          Glasgow (3–15)
-          <input id="uni-gcs" type="number" min="3" max="15" step="1" placeholder="—" />
-        </label>
-        <label>
-          Gestante
-          <select id="uni-gestante">
-            <option value="">Não informado</option>
-            <option value="false">Não</option>
-            <option value="true">Sim</option>
-          </select>
-        </label>
+  <main class="unified-shell">
+    <header class="unified-header">
+      <div>
+        <a class="back-link" href={`${base}/calculadora/`}>← Voltar ao Motor de Decisão Clínica</a>
+        <p class="eyebrow">MOTOR DE DECISÃO CLÍNICA</p>
+        <h1>Avaliação clínica unificada</h1>
+        <p class="lead">
+          Dados do paciente, resultados calculados, hipóteses e pendências da investigação em um só fluxo.
+          Os resultados dependem apenas das informações registradas e dos módulos clínicos conectados.
+        </p>
       </div>
-      <div class="unified-actions">
-        <button id="uni-clear" type="button">Limpar sessão</button>
+      <aside class="patient-summary" aria-label="Resumo do paciente">
+        <span class="summary-label">Paciente em avaliação</span>
+        <strong id="patient-summary">Idade e sexo não informados</strong>
+        <small id="patient-session"></small>
+        <button type="button" id="uni-clear" class="clear-button">Limpar sessão / novo paciente</button>
+      </aside>
+    </header>
+
+    <nav class="section-nav" aria-label="Navegação da avaliação">
+      <a href="#patient-context">Paciente</a>
+      <a href="#chief-complaint">Queixa e apresentações</a>
+      <a href="#vitals-anthro">Sinais vitais</a>
+      <a href="#history-risk">Antecedentes</a>
+      <a href="#exam-results">Exames</a>
+      <a href="#calculator-results">Calculadoras</a>
+      <a href="#idg-differential">Hipóteses</a>
+      <a href="#investigation-gaps">Pendências e ações</a>
+      <a href="#soap-panel">SOAP</a>
+    </nav>
+
+    <section id="safety-alerts" class="safety-panel" aria-live="assertive" aria-atomic="false">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SEGURANÇA</p>
+          <h2>Alertas de segurança</h2>
+        </div>
+        <span class="source-badge">IDG · avaliação atual</span>
       </div>
+      <div id="safety-output"></div>
     </section>
 
-    <section class="unified-results" aria-live="polite">
-      <h2>Ferramentas Determinadas</h2>
-      <div id="uni-determinadas" class="uni-grid"></div>
+    <form id="patient-form" class="clinical-form" autocomplete="off">
+      <section id="chief-complaint" class="clinical-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PROBLEMA ATUAL</p>
+            <h2>Queixa principal e apresentações clínicas</h2>
+          </div>
+          <span class="source-badge">Informação inserida</span>
+        </div>
+        <label class="complaint-field" for="chief-complaint-input">
+          <span>Queixa principal / resumo do caso</span>
+          <textarea
+            id="chief-complaint-input"
+            data-patient-field="queixa_principal"
+            data-value-type="string"
+            rows="3"
+            placeholder="Registre o motivo da avaliação e o contexto clínico relevante."
+          ></textarea>
+        </label>
+        <div class="field-block">
+          <p class="field-label">Selecione uma ou mais apresentações para acionar o diagnóstico diferencial:</p>
+          <div id="presentation-buttons" class="presentation-buttons">
+            {
+              presentations.map((presentation) => (
+                <button
+                  type="button"
+                  class="presentation-button"
+                  data-presentation-id={presentation.id}
+                  aria-pressed="false"
+                  title={presentation.description}
+                >
+                  <span aria-hidden="true">{presentation.icon}</span>
+                  {presentation.label}
+                </button>
+              ))
+            }
+          </div>
+          <p id="presentation-feedback" class="field-help" role="status" aria-live="polite">
+            Selecione uma apresentação; o diferencial é gerado pelo módulo IDG.
+          </p>
+        </div>
+      </section>
 
-      <h2>Pendentes de Dados</h2>
-      <div id="uni-pendentes" class="uni-grid"></div>
+      {
+        fieldGroups.map((group) => (
+          <section id={group.id} class="clinical-section">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">AVALIAÇÃO · {group.number}</p>
+                <h2>{group.title}</h2>
+                <p>{group.description}</p>
+              </div>
+              <span class="source-badge">Patient State</span>
+            </div>
+            <div class="field-grid">
+              {group.fields.map((field) => (
+                <label class="clinical-field" for={`field-${field.key}`}>
+                  <span class="field-label">
+                    {field.label}
+                    {'unit' in field && field.unit ? <small>({field.unit})</small> : null}
+                  </span>
+                  {field.type === 'select' ? (
+                    <select
+                      id={`field-${field.key}`}
+                      data-patient-field={field.key}
+                      data-field-label={field.label}
+                      data-value-type={'valueType' in field ? field.valueType ?? 'string' : 'string'}
+                    >
+                      {field.options?.map((option) => (
+                        <option value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      id={`field-${field.key}`}
+                      type="number"
+                      inputmode="decimal"
+                      data-patient-field={field.key}
+                      data-value-type="number"
+                      data-field-label={field.label}
+                      min={'min' in field ? field.min : undefined}
+                      max={'max' in field ? field.max : undefined}
+                      step={'step' in field ? field.step : 1}
+                      placeholder="Não informado"
+                    />
+                  )}
+                  <small class="field-origin" data-origin-for={field.key} hidden></small>
+                </label>
+              ))}
+            </div>
+          </section>
+        ))
+      }
 
-      <h2>Não Aplicáveis / Elegibilidade Indeterminada</h2>
-      <div id="uni-indisponiveis" class="uni-grid"></div>
+      <p id="form-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+    </form>
+
+    <section id="calculator-results" class="clinical-section" aria-live="polite">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">MOTOR DE CONTEXTO</p>
+          <h2>Resultados dos módulos e calculadoras</h2>
+          <p>Valores calculados e pendências retornados pelos módulos clínicos conectados.</p>
+        </div>
+        <span class="source-badge">Calculado</span>
+      </div>
+      <h3>Calculadoras determinadas</h3>
+      <div id="calculated-output" class="result-grid"></div>
+      <h3>Pendências de dados</h3>
+      <div id="pending-output" class="result-grid"></div>
+      <h3>Não aplicáveis ou elegibilidade indeterminada</h3>
+      <div id="eligibility-output" class="result-grid"></div>
+      <div id="calculation-errors"></div>
     </section>
-  </div>
+
+    <section id="idg-differential" class="clinical-section" aria-live="polite">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">INVESTIGAÇÃO DIAGNÓSTICA GUIADA</p>
+          <h2>Hipóteses diagnósticas a considerar</h2>
+          <p>Hipóteses sugeridas pelo IDG; não equivalem a diagnósticos confirmados.</p>
+        </div>
+        <span class="source-badge">Sugestão · IDG</span>
+      </div>
+      <h3>Hipóteses prioritárias</h3>
+      <div id="probable-hypotheses" class="result-grid"></div>
+      <h3>Condições graves ainda não excluídas</h3>
+      <div id="dangerous-hypotheses" class="result-grid"></div>
+      <h3>Escores relacionados</h3>
+      <div id="idg-scores" class="result-grid"></div>
+    </section>
+
+    <section id="investigation-gaps" class="clinical-section" aria-live="polite">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PRÓXIMOS PASSOS</p>
+          <h2>Pendências de investigação e ações sugeridas</h2>
+          <p>Responda às perguntas direcionadas e registre resultados quando disponíveis.</p>
+        </div>
+        <span class="source-badge">Sugestão · IDG</span>
+      </div>
+      <p id="idg-sync-feedback" class="field-help" role="status" aria-live="polite"></p>
+      <h3>Perguntas direcionadas</h3>
+      <div id="questions-output" class="result-grid"></div>
+      <h3>Exames sugeridos</h3>
+      <div id="tests-output" class="result-grid"></div>
+      <h3>Plano sugerido</h3>
+      <div id="next-actions-output"></div>
+    </section>
+
+    <section id="soap-panel" class="clinical-section" aria-live="polite">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">DOCUMENTAÇÃO</p>
+          <h2>Síntese clínica SOAP</h2>
+        </div>
+        <span id="soap-tag" class="source-badge">Aguardando dados</span>
+      </div>
+      <div id="soap-output"></div>
+      <label class="soap-document-label" for="soap-document">Texto para revisão e cópia</label>
+      <textarea id="soap-document" rows="12" readonly aria-label="Síntese SOAP gerada"></textarea>
+      <div class="soap-actions">
+        <button type="button" id="copy-soap" disabled>Copiar síntese SOAP</button>
+        <span id="copy-feedback" role="status" aria-live="polite"></span>
+      </div>
+      <small class="field-help">Revise a síntese e confirme os dados antes de incorporá-la ao prontuário.</small>
+    </section>
+  </main>
 </StarlightPage>
 
 <script>
   import {
     getPatientSession,
-    updateGeneralData,
-    removeGeneralFields,
     clearPatientSession,
+    createFormSyncController,
+    subscribeToPatientSession,
+    updateSpecificAssessment,
   } from '../../lib/patient-state';
   import { avaliarContextoClinico } from '../../lib/context-engine';
+  import { InMemoryIDGStore } from '../../lib/idg/state/in-memory-store';
+  import { IDGKnowledgeRegistry } from '../../lib/idg/knowledge/registry';
+  import { registry } from '../../lib/calc-engine/registry';
+  import type { ClinicalPresentationId, FindingStatus, IDGEvaluation, IDGState } from '../../lib/idg/types';
+  import type { PatientSessionState } from '../../lib/patient-state';
+  import type { ContextoPaciente } from '../../lib/calc-engine/types';
 
-  const idadeEl = document.getElementById('uni-idade') as HTMLInputElement | null;
-  const sexoEl = document.getElementById('uni-sexo') as HTMLSelectElement | null;
-  const pasEl = document.getElementById('uni-pas') as HTMLInputElement | null;
-  const frEl = document.getElementById('uni-fr') as HTMLInputElement | null;
-  const gcsEl = document.getElementById('uni-gcs') as HTMLInputElement | null;
-  const gestanteEl = document.getElementById('uni-gestante') as HTMLSelectElement | null;
-  const clearBtn = document.getElementById('uni-clear') as HTMLButtonElement | null;
-
-  const detEl = document.getElementById('uni-determinadas');
-  const pendEl = document.getElementById('uni-pendentes');
-  const indispEl = document.getElementById('uni-indisponiveis');
-
-  let isHydrating = false;
-
-  function hydrate() {
-    isHydrating = true;
-    try {
-      const session = getPatientSession();
-      const g = session.general || {};
-      if (idadeEl) idadeEl.value = g.idade !== undefined ? String(g.idade) : '';
-      if (sexoEl) sexoEl.value = typeof g.sexo === 'string' ? g.sexo : '';
-      if (pasEl) pasEl.value = g.pas !== undefined ? String(g.pas) : '';
-      if (frEl) frEl.value = g.fr !== undefined ? String(g.fr) : '';
-      if (gcsEl) gcsEl.value = g.gcs !== undefined ? String(g.gcs) : '';
-    } finally {
-      isHydrating = false;
-    }
+  const form = document.getElementById('patient-form') as HTMLFormElement | null;
+  const chiefComplaint = document.getElementById('chief-complaint-input') as HTMLTextAreaElement | null;
+  const presentationContainer = document.getElementById('presentation-buttons');
+  const clearButton = document.getElementById('uni-clear') as HTMLButtonElement | null;
+  const formFeedback = document.getElementById('form-feedback');
+  const patientSummary = document.getElementById('patient-summary');
+  const patientSession = document.getElementById('patient-session');
+  const presentationFeedback = document.getElementById('presentation-feedback');
+  const safetyOutput = document.getElementById('safety-output');
+  const calculatedOutput = document.getElementById('calculated-output');
+  const pendingOutput = document.getElementById('pending-output');
+  const eligibilityOutput = document.getElementById('eligibility-output');
+  const calculationErrors = document.getElementById('calculation-errors');
+  const probableHypotheses = document.getElementById('probable-hypotheses');
+  const dangerousHypotheses = document.getElementById('dangerous-hypotheses');
+  const idgScores = document.getElementById('idg-scores');
+  const questionsOutput = document.getElementById('questions-output');
+  const testsOutput = document.getElementById('tests-output');
+  const nextActionsOutput = document.getElementById('next-actions-output');
+  const idgSyncFeedback = document.getElementById('idg-sync-feedback');
+  const soapOutput = document.getElementById('soap-output');
+  const soapDocument = document.getElementById('soap-document') as HTMLTextAreaElement | null;
+  const soapTag = document.getElementById('soap-tag');
+  const copySoap = document.getElementById('copy-soap') as HTMLButtonElement | null;
+  const copyFeedback = document.getElementById('copy-feedback');
+  const questionStatuses: FindingStatus[] = ['presente', 'ausente', 'desconhecido'];
+  const idgLabBindings = [
+    { stateKey: 'hemoglobina', testKey: 'hemoglobina' },
+    { stateKey: 'hematocrito', testKey: 'hematocrito' },
+    { stateKey: 'leucocitos', testKey: 'leucocitos' },
+    { stateKey: 'plaquetas', testKey: 'plaquetas' },
+    { stateKey: 'creatinina', testKey: 'creatinina' },
+    { stateKey: 'ureia', testKey: 'ureia' },
+    { stateKey: 'ast', testKey: 'tgo' },
+    { stateKey: 'alt', testKey: 'tgp' },
+    { stateKey: 'bilirrubina', testKey: 'bilirrubina_total' },
+    { stateKey: 'albumina', testKey: 'albumina' },
+    { stateKey: 'sodio', testKey: 'sodio' },
+    { stateKey: 'potassio', testKey: 'potassio' },
+    { stateKey: 'lactato', testKey: 'lactato' },
+    { stateKey: 'inr', testKey: 'inr' },
+  ] as const;
+  const availablePresentations = IDGKnowledgeRegistry.getAllPresentations();
+  const availablePresentationIds = new Set<string>(availablePresentations.map((item) => item.id));
+  function isClinicalPresentationId(value: string): value is ClinicalPresentationId {
+    return availablePresentationIds.has(value);
   }
 
-  function render() {
-    const session = getPatientSession();
-    const gestanteVal = gestanteEl?.value;
-    const gestante = gestanteVal === 'true' ? true : gestanteVal === 'false' ? false : undefined;
-    const resumo = avaliarContextoClinico(session, { gestante });
+  const initialSession = getPatientSession();
+  const idgStore = new InMemoryIDGStore(
+    readPresentations(initialSession.specificAssessments.idgPresentations),
+  );
+  const formSync = createFormSyncController();
+  let currentSessionId = initialSession.sessionId;
+  let cachedGeneral: Record<string, unknown> = {};
+  let latestSoapMarkdown = '';
 
-    if (detEl) {
-      detEl.innerHTML = resumo.elegiveisCalculadas.length
-        ? resumo.elegiveisCalculadas
-            .map((f) => {
-              const r = f.resultado?.status === 'ok' ? f.resultado.resultado : undefined;
-              return `<article class="uni-card uni-ok"><strong>${f.nome}</strong><div>${r?.rotuloFormatado ?? 'Determinado'}</div><small>${f.elegibilidade.motivo}</small></article>`;
-            })
-            .join('')
-        : '<p>Nenhuma ferramenta determinável com os dados atuais.</p>';
-    }
-
-    if (pendEl) {
-      pendEl.innerHTML = resumo.pendentesDados
-        .slice(0, 8)
-        .map((f) => `<article class="uni-card uni-pend"><strong>${f.nome}</strong><small>${f.elegibilidade.motivo}</small></article>`)
-        .join('');
-    }
-
-    if (indispEl) {
-      const combined = [...resumo.naoElegiveis, ...resumo.indeterminadas].slice(0, 8);
-      indispEl.innerHTML = combined
-        .map((f) => `<article class="uni-card uni-na"><strong>${f.nome}</strong><small>${f.elegibilidade.motivo}</small></article>`)
-        .join('');
-    }
+  function readPresentations(value: unknown): ClinicalPresentationId[] {
+    if (!Array.isArray(value)) return [];
+    return value.filter(
+      (item): item is ClinicalPresentationId => typeof item === 'string' && isClinicalPresentationId(item),
+    );
   }
 
-  function syncNumeric(el: HTMLInputElement | null, key: string) {
-    if (!el) return;
-    el.addEventListener('change', () => {
-      if (isHydrating) return;
-      const raw = el.value.trim();
-      if (raw === '') {
-        removeGeneralFields([key]);
-      } else {
-        const num = Number(raw);
-        if (Number.isFinite(num)) updateGeneralData({ [key]: num }, { origem: 'manual' });
-      }
-      render();
+  function escapeHtml(value: unknown): string {
+    return String(value ?? '').replace(/[&<>"']/g, (character) => {
+      const entities: Record<string, string> = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      };
+      return entities[character];
     });
   }
 
-  syncNumeric(idadeEl, 'idade');
-  syncNumeric(pasEl, 'pas');
-  syncNumeric(frEl, 'fr');
-  syncNumeric(gcsEl, 'gcs');
+  function samePresentations(left: ClinicalPresentationId[], right: ClinicalPresentationId[]): boolean {
+    return left.length === right.length && left.every((item, index) => item === right[index]);
+  }
 
-  sexoEl?.addEventListener('change', () => {
-    if (isHydrating) return;
-    if (sexoEl.value === '') removeGeneralFields(['sexo']);
-    else updateGeneralData({ sexo: sexoEl.value }, { origem: 'manual' });
-    render();
+  function getPatientFieldValue(element: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement): unknown {
+    const raw = element.value.trim();
+    if (!raw) return undefined;
+    if (element.dataset.valueType === 'number') {
+      const value = Number(raw);
+      return Number.isFinite(value) ? value : undefined;
+    }
+    if (element.dataset.valueType === 'boolean') return raw === 'true';
+    return raw;
+  }
+
+  function collectGeneralData(): Record<string, unknown> {
+    const data = { ...cachedGeneral };
+    const fields = form?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+      '[data-patient-field]',
+    );
+    fields?.forEach((element) => {
+      const key = element.dataset.patientField;
+      if (!key) return;
+      const value = getPatientFieldValue(element);
+      if (value === undefined) delete data[key];
+      else data[key] = value;
+    });
+    return data;
+  }
+
+  function setFieldProvenance(session: PatientSessionState): void {
+    const metadata = session.general._meta as Record<string, { origem?: string; estado?: string }> | undefined;
+    document.querySelectorAll<HTMLElement>('[data-origin-for]').forEach((element) => {
+      const key = element.dataset.originFor;
+      const meta = key ? metadata?.[key] : undefined;
+      const origins: Record<string, string> = {
+        manual: 'Informado manualmente',
+        importado: 'Importado',
+        derivado: 'Derivado pelo sistema',
+        legado: 'Registro legado',
+      };
+      element.textContent = meta?.origem ? `${origins[meta.origem] ?? 'Origem não identificada'} · ${meta.estado ?? 'estado desconhecido'}` : '';
+      element.hidden = !meta?.origem;
+    });
+  }
+
+  function renderPatientSummary(session: PatientSessionState): void {
+    if (patientSummary) {
+      const age = typeof session.general.idade === 'number' ? `${session.general.idade} anos` : 'Idade não informada';
+      const sex = typeof session.general.sexo === 'string' ? session.general.sexo : 'Sexo não informado';
+      patientSummary.textContent = `${age} · ${sex}`;
+    }
+    if (patientSession) patientSession.textContent = `Sessão ${session.sessionId}`;
+  }
+
+  function hydratePatientForm(): void {
+    formSync.hydrate((session) => {
+      cachedGeneral = { ...session.general };
+      const fields = form?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+        '[data-patient-field]',
+      );
+      fields?.forEach((element) => {
+        const key = element.dataset.patientField;
+        if (!key) return;
+        const value = session.general[key];
+        element.value = value === undefined || value === null ? '' : String(value);
+      });
+      if (chiefComplaint) {
+        const complaint = session.general.queixa_principal;
+        chiefComplaint.value = typeof complaint === 'string' ? complaint : '';
+      }
+      setFieldProvenance(session);
+      renderPatientSummary(session);
+    });
+  }
+
+  function syncIdgFromPatientState(session: PatientSessionState): void {
+    const selected = readPresentations(session.specificAssessments.idgPresentations);
+    if (!samePresentations(selected, [...idgStore.getState().presentations])) {
+      idgStore.setPresentations(selected);
+    }
+
+    const complaint = typeof session.general.queixa_principal === 'string'
+      ? session.general.queixa_principal
+      : '';
+    if (idgStore.getState().freeTextDescription !== complaint) {
+      idgStore.setFreeTextDescription(complaint);
+    }
+
+    const imported = idgStore.importContextoPaciente();
+    const clinicalFieldCount = Object.keys(session.general).filter((key) => key !== '_meta').length;
+    if (idgSyncFeedback) {
+      idgSyncFeedback.textContent = clinicalFieldCount > 0 && imported.importedCount === 0
+        ? 'Não foi possível sincronizar o Patient State com a IDG. A investigação atual pode estar incompleta.'
+        : '';
+    }
+
+    for (const binding of idgLabBindings) {
+      const value = session.general[binding.stateKey];
+      const result = value === undefined || value === null || value === ''
+        ? ''
+        : String(value);
+      if ((idgStore.getState().testResults[binding.testKey] ?? '') !== result) {
+        idgStore.setTestResult(binding.testKey, result);
+      }
+    }
+  }
+
+  function fieldLabel(key: string): string {
+    const element = Array.from(
+      form?.querySelectorAll<HTMLElement>('[data-patient-field]') ?? [],
+    ).find((item) => item.dataset.patientField === key);
+    return element?.dataset.fieldLabel ?? key.replace(/_/g, ' ');
+  }
+
+  function renderToolCard(tool: { nome: string }, reason: string, missing: string[]): string {
+    const missingHtml = missing.length
+      ? `<p><strong>Faltam:</strong> ${missing.map((field) => escapeHtml(fieldLabel(field))).join(', ')}</p>`
+      : '';
+    return `
+      <article class="result-card">
+        <div class="result-card-heading">
+          <h4>${escapeHtml(tool.nome)}</h4>
+          <span class="source-badge">Pendente</span>
+        </div>
+        <p>${escapeHtml(reason)}</p>
+        ${missingHtml}
+      </article>
+    `;
+  }
+
+  function renderCalculatedTool(
+    tool: ReturnType<typeof avaliarContextoClinico>['elegiveisCalculadas'][number],
+  ): string {
+    const result = tool.resultado;
+    if (!result || result.status !== 'ok') {
+      return `
+        <article class="result-card result-error">
+          <div class="result-card-heading"><h4>${escapeHtml(tool.nome)}</h4><span class="source-badge">Falha</span></div>
+          <p>${escapeHtml(result?.status === 'erro' ? result.erro : tool.elegibilidade.motivo)}</p>
+        </article>
+      `;
+    }
+
+    const calculation = result.resultado;
+    const value = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(calculation.valor);
+    const details = calculation.detalhamento?.length
+      ? `<details><summary>Ver componentes do cálculo</summary><ul>${calculation.detalhamento.map((detail) => `<li>${escapeHtml(detail.descricao ?? detail.campo)}: ${escapeHtml(detail.valor)}${detail.pontos === undefined ? '' : ` · ${escapeHtml(detail.pontos)} ponto(s)`}</li>`).join('')}</ul></details>`
+      : '';
+    const warnings = calculation.avisos?.length
+      ? `<ul class="result-warnings">${calculation.avisos.map((warning) => `<li>${escapeHtml(warning)}</li>`).join('')}</ul>`
+      : '';
+
+    return `
+      <article class="result-card calculated-card">
+        <div class="result-card-heading"><h4>${escapeHtml(tool.nome)}</h4><span class="source-badge">Calculado</span></div>
+        <p class="calculated-value">${escapeHtml(value)} ${escapeHtml(calculation.unidade ?? '')}</p>
+        ${calculation.resumo ? `<p>${escapeHtml(calculation.resumo)}</p>` : ''}
+        ${calculation.nivelGravidade ? `<small>Nível: ${escapeHtml(calculation.nivelGravidade)}</small>` : ''}
+        ${warnings}
+        ${details}
+      </article>
+    `;
+  }
+
+  function renderContextEngine(session: PatientSessionState): void {
+    const general = session.general as ContextoPaciente;
+    const gestante = typeof session.general.gestante === 'boolean' ? session.general.gestante : undefined;
+    const summary = avaliarContextoClinico(session, { gestante });
+
+    if (calculatedOutput) {
+      calculatedOutput.innerHTML = summary.elegiveisCalculadas.length
+        ? summary.elegiveisCalculadas.map(renderCalculatedTool).join('')
+        : '<p class="empty-state">Nenhuma calculadora foi determinada com os dados atuais.</p>';
+    }
+
+    if (pendingOutput) {
+      pendingOutput.innerHTML = summary.pendentesDados.length
+        ? summary.pendentesDados.map((item) => {
+            const calculation = registry.find((candidate) => candidate.id === item.ferramentaId);
+            const missing = [
+              ...(item.elegibilidade.camposFaltantes ?? []),
+              ...(calculation?.obterEntradasFaltantes?.(general) ?? []),
+            ];
+            return renderToolCard(
+              calculation ?? { nome: item.nome },
+              item.elegibilidade.motivo,
+              [...new Set(missing)],
+            );
+          }).join('')
+        : '<p class="empty-state">Nenhum módulo aguarda dados adicionais.</p>';
+    }
+
+    if (eligibilityOutput) {
+      const items = [...summary.naoElegiveis, ...summary.indeterminadas];
+      eligibilityOutput.innerHTML = items.length
+        ? items.map((item) => {
+            const calculation = registry.find((candidate) => candidate.id === item.ferramentaId);
+            return renderToolCard(
+              calculation ?? { nome: item.nome },
+              item.elegibilidade.motivo,
+              item.elegibilidade.camposFaltantes ?? [],
+            );
+          }).join('')
+        : '<p class="empty-state">Não há ferramentas não aplicáveis ou indeterminadas.</p>';
+    }
+
+    if (calculationErrors) {
+      const errors = summary.ferramentas.filter((item) => item.categoria === 'erro');
+      calculationErrors.innerHTML = errors.length
+        ? `<h3>Falhas de cálculo</h3>${errors.map((item) => `<article class="result-card result-error"><h4>${escapeHtml(item.nome)}</h4><p>${escapeHtml(item.resultado?.status === 'erro' ? item.resultado.erro : item.elegibilidade.motivo)}</p></article>`).join('')}`
+        : '';
+    }
+  }
+
+  function renderSafetyAlerts(evaluation: IDGEvaluation): void {
+    if (!safetyOutput) return;
+    safetyOutput.innerHTML = evaluation.activeSafetyAlerts.length
+      ? evaluation.activeSafetyAlerts.map((alert) => `
+          <article class="safety-alert severity-${escapeHtml(alert.severity)}">
+            <div class="result-card-heading">
+              <strong>${escapeHtml(alert.title)}</strong>
+              <span>${escapeHtml(alert.severity)}</span>
+            </div>
+            <p>${escapeHtml(alert.description)}</p>
+            <p><strong>Ação imediata sugerida:</strong> ${escapeHtml(alert.immediateActionRequired)}</p>
+          </article>
+        `).join('')
+      : '<p class="empty-state">Nenhum alerta automático foi acionado para os dados atuais. A ausência de alerta não exclui risco clínico.</p>';
+  }
+
+  function renderHypothesisCard(hypothesis: IDGEvaluation['axis1Probable'][number]): string {
+    const statusLabels: Record<string, string> = {
+      nao_avaliada: 'Não avaliada',
+      em_investigacao: 'Em investigação',
+      sustentada: 'Sustentada pelos achados',
+      enfraquecida: 'Enfraquecida pelos achados',
+      nao_demonstrada: 'Não demonstrada',
+      confirmada: 'Confirmada pelo avaliador',
+    };
+    const missing = hypothesis.missingCriticalFindings.length
+      ? `<p><strong>Achados críticos pendentes:</strong> ${hypothesis.missingCriticalFindings.map(escapeHtml).join(', ')}</p>`
+      : '';
+    return `
+      <article class="result-card hypothesis-card">
+        <div class="result-card-heading">
+          <h4>${escapeHtml(hypothesis.def.name)}</h4>
+          <span class="source-badge">${escapeHtml(statusLabels[hypothesis.status] ?? hypothesis.status)}</span>
+        </div>
+        <p>${escapeHtml(hypothesis.def.summaryRationale)}</p>
+        <p><strong>Gravidade potencial:</strong> ${escapeHtml(hypothesis.def.dangerLevel)}</p>
+        ${hypothesis.investigationGuidance ? `<p><strong>Investigação:</strong> ${escapeHtml(hypothesis.investigationGuidance)}</p>` : ''}
+        ${missing}
+      </article>
+    `;
+  }
+
+  function renderDifferential(evaluation: IDGEvaluation): void {
+    if (probableHypotheses) {
+      probableHypotheses.innerHTML = evaluation.axis1Probable.length
+        ? evaluation.axis1Probable.map(renderHypothesisCard).join('')
+        : '<p class="empty-state">Selecione uma apresentação clínica para gerar hipóteses diferenciais.</p>';
+    }
+    if (dangerousHypotheses) {
+      const unique = new Map(
+        [...evaluation.axis2Critical, ...evaluation.unconsideredDangerous].map((hypothesis) => [
+          hypothesis.def.id,
+          hypothesis,
+        ]),
+      );
+      const items = [...unique.values()];
+      dangerousHypotheses.innerHTML = items.length
+        ? items.map(renderHypothesisCard).join('')
+        : '<p class="empty-state">Nenhuma condição grave adicional foi identificada nesta etapa; isso não exclui condições não cobertas pela base atual.</p>';
+    }
+  }
+
+  function renderQuestions(questions: IDGEvaluation['suggestedQuestions'], state: IDGState): void {
+    if (!questionsOutput) return;
+    questionsOutput.innerHTML = questions.length
+      ? questions.map((question) => {
+          const current = state.findings[question.targetFindingId] ?? 'nao_avaliado';
+          const answers: Array<{ value: FindingStatus; label: string }> = [
+            { value: 'presente', label: 'Presente' },
+            { value: 'ausente', label: 'Ausente' },
+            { value: 'desconhecido', label: 'Desconhecido' },
+          ];
+          return `
+            <article class="result-card question-card">
+              <div class="result-card-heading">
+                <strong>${escapeHtml(question.text)}</strong>
+                <span class="source-badge">Pergunta sugerida</span>
+              </div>
+              <p>${escapeHtml(question.clinicalUtility)}</p>
+              <div class="answer-options" role="group" aria-label="Resposta para ${escapeHtml(question.text)}">
+                ${answers.map((answer) => `
+                  <button
+                    type="button"
+                    class="answer-button ${current === answer.value ? 'answer-selected' : ''}"
+                    data-finding-id="${escapeHtml(question.targetFindingId)}"
+                    data-finding-status="${answer.value}"
+                    aria-pressed="${current === answer.value}"
+                  >${answer.label}</button>
+                `).join('')}
+              </div>
+            </article>
+          `;
+        }).join('')
+      : '<p class="empty-state">Selecione uma apresentação clínica para ver perguntas direcionadas.</p>';
+  }
+
+  function renderSuggestedTests(tests: IDGEvaluation['suggestedTests'], state: IDGState): void {
+    if (!testsOutput) return;
+    const unique = [...new Map(tests.map((test) => [test.id, test])).values()];
+    testsOutput.innerHTML = unique.length
+      ? unique.map((test) => `
+          <article class="result-card test-card">
+            <div class="result-card-heading">
+              <strong>${escapeHtml(test.name)}</strong>
+              <span class="source-badge">Sugestão · ${escapeHtml(test.priority)}</span>
+            </div>
+            <p>${escapeHtml(test.exclusionRationale)}</p>
+            <p><strong>Limitações:</strong> ${escapeHtml(test.limitations)}</p>
+            <p><strong>Risco de falso negativo:</strong> ${escapeHtml(test.falseNegativeRisk)}</p>
+            <label class="test-result-field">
+              Resultado informado
+              <input
+                type="text"
+                class="idg-test-result"
+                data-test-id="${escapeHtml(test.id)}"
+                value="${escapeHtml(state.testResults[test.id] ?? '')}"
+                placeholder="Não realizado / não informado"
+              />
+            </label>
+          </article>
+        `).join('')
+      : '<p class="empty-state">Nenhum exame foi sugerido pelo IDG para a investigação atual.</p>';
+  }
+
+  function renderScores(scores: IDGEvaluation['integratedScores']): void {
+    if (!idgScores) return;
+    idgScores.innerHTML = scores.length
+      ? scores.map((score) => `
+          <article class="result-card">
+            <div class="result-card-heading">
+              <h4>${escapeHtml(score.scoreName)}</h4>
+              <span class="source-badge">${score.status === 'ok' ? 'Calculado · IDG' : 'Pendente · IDG'}</span>
+            </div>
+            ${score.status === 'ok' ? `<p class="calculated-value">${escapeHtml(score.value)}${score.summary ? ` · ${escapeHtml(score.summary)}` : ''}</p>` : ''}
+            <p>${escapeHtml(score.clinicalInterpretation)}</p>
+            ${score.missingFields?.length ? `<p><strong>Faltam:</strong> ${score.missingFields.map((field) => escapeHtml(fieldLabel(field))).join(', ')}</p>` : ''}
+            <small><strong>Limitações:</strong> ${escapeHtml(score.limitations)}</small>
+          </article>
+        `).join('')
+      : '<p class="empty-state">Nenhum escore IDG aplicável foi retornado.</p>';
+  }
+
+  function renderPlan(soap: IDGEvaluation['soap']): void {
+    if (!nextActionsOutput) return;
+    const list = (items: string[], empty: string) => items.length
+      ? `<ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
+      : `<p class="empty-state">${escapeHtml(empty)}</p>`;
+    nextActionsOutput.innerHTML = `
+      ${soap.plan.immediate.length ? `<div class="action-callout"><strong>Ações imediatas sugeridas</strong>${list(soap.plan.immediate, '')}</div>` : ''}
+      <div class="action-columns">
+        <div><h4>Investigação</h4>${list(soap.plan.investigation, 'Nenhuma investigação adicional priorizada.')}</div>
+        <div><h4>Intervenções a considerar</h4>${list(soap.plan.therapeuticsToConsider, 'Nenhuma intervenção sugerida nesta etapa.')}</div>
+        <div><h4>Reavaliação e alertas</h4>${list(soap.plan.reassessmentAndAlerts, 'Nenhuma reavaliação específica sugerida.')}</div>
+      </div>
+    `;
+  }
+
+  function renderSoap(evaluation: IDGEvaluation, state: IDGState): void {
+    if (!soapOutput) return;
+    const soap = evaluation.soap;
+    latestSoapMarkdown = soap.formattedMarkdown;
+    if (soapDocument) soapDocument.value = soap.formattedMarkdown;
+    if (soapTag) soapTag.textContent = soap.versionTag;
+    if (copySoap) copySoap.disabled = !soap.formattedMarkdown.trim();
+
+    const hasClinicalData = Object.keys(state.importedPatientContext).some((key) => key !== '_meta') ||
+      state.presentations.length > 0 ||
+      Boolean(state.freeTextDescription.trim()) ||
+      Object.keys(state.findings).length > 0 ||
+      Object.keys(state.testResults).length > 0;
+    if (!hasClinicalData) {
+      latestSoapMarkdown = '';
+      if (soapDocument) soapDocument.value = '';
+      if (copySoap) copySoap.disabled = true;
+      soapOutput.innerHTML = '<p class="empty-state">A síntese SOAP será formulada a partir dos dados clínicos registrados.</p>';
+      return;
+    }
+
+    const list = (items: string[], empty: string) => items.length
+      ? `<ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
+      : `<p class="empty-state">${escapeHtml(empty)}</p>`;
+    soapOutput.innerHTML = `
+      <div class="soap-grid">
+        <article class="soap-block"><h3>S · Subjetivo</h3><p>${escapeHtml(soap.subjective || 'Não informado.')}</p></article>
+        <article class="soap-block"><h3>O · Objetivo</h3>
+          <p><strong>Sinais vitais:</strong> ${escapeHtml(soap.objective.vitalSigns)}</p>
+          <p><strong>Exame físico:</strong> ${escapeHtml(soap.objective.physicalExam)}</p>
+          <p><strong>Exames disponíveis:</strong> ${escapeHtml(soap.objective.availableTests)}</p>
+        </article>
+        <article class="soap-block"><h3>A · Avaliação</h3>
+          <p>${escapeHtml(soap.assessment.unifyingSynthesis)}</p>
+          <strong>Hipóteses prioritárias</strong>
+          ${soap.assessment.priorityDifferentials.length
+            ? `<ul>${soap.assessment.priorityDifferentials.map((item) => `<li><strong>${escapeHtml(item.name)}</strong> — ${escapeHtml(item.oneLineRationale)} ${item.severityTag ? escapeHtml(item.severityTag) : ''}</li>`).join('')}</ul>`
+            : '<p class="empty-state">Aguardando dados discriminatórios.</p>'}
+          <strong>Condições graves ainda não excluídas</strong>
+          ${soap.assessment.unruledOutDangerous.length
+            ? `<ul>${soap.assessment.unruledOutDangerous.map((item) => `<li><strong>${escapeHtml(item.name)}</strong> — ${escapeHtml(item.whatIsMissingToExclude)}</li>`).join('')}</ul>`
+            : '<p class="empty-state">Nenhuma condição adicional identificada nesta etapa.</p>'}
+          <p><strong>Incerteza:</strong> ${escapeHtml(soap.assessment.uncertaintyDegree)}</p>
+          ${soap.assessment.criticalGaps.length ? `<p><strong>Lacunas críticas:</strong> ${soap.assessment.criticalGaps.map(escapeHtml).join('; ')}</p>` : ''}
+        </article>
+        <article class="soap-block"><h3>P · Plano / conduta</h3>
+          ${soap.plan.immediate.length ? `<strong>Ações imediatas sugeridas</strong>${list(soap.plan.immediate, '')}` : ''}
+          <strong>Investigação sugerida</strong>${list(soap.plan.investigation, 'Nenhum exame adicional priorizado.')}
+          <strong>Intervenções a considerar</strong>${list(soap.plan.therapeuticsToConsider, 'Nenhuma intervenção sugerida.')}
+          <strong>Reavaliação e alertas</strong>${list(soap.plan.reassessmentAndAlerts, 'Nenhuma reavaliação específica sugerida.')}
+        </article>
+      </div>
+    `;
+  }
+
+  function renderIdg(evaluation: IDGEvaluation, state: IDGState): void {
+    renderSafetyAlerts(evaluation);
+    renderDifferential(evaluation);
+    renderQuestions(evaluation.suggestedQuestions, state);
+    renderSuggestedTests(evaluation.suggestedTests, state);
+    renderScores(evaluation.integratedScores);
+    renderPlan(evaluation.soap);
+    renderSoap(evaluation, state);
+
+    document.querySelectorAll<HTMLButtonElement>('[data-presentation-id]').forEach((button) => {
+      const selected = state.presentations.some((id) => id === button.dataset.presentationId);
+      button.classList.toggle('presentation-selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+  }
+
+  function updatePatientForm(): void {
+    if (formSync.isHydrating() || !form) return;
+    const invalid = Array.from(form.querySelectorAll<HTMLInputElement>('input[type="number"]'))
+      .find((input) => input.value !== '' && !input.checkValidity());
+    if (invalid) {
+      const label = invalid.dataset.fieldLabel ?? invalid.id;
+      if (formFeedback) formFeedback.textContent = `Revise ${label}: ${invalid.validationMessage}`;
+      invalid.focus();
+      return;
+    }
+    if (formFeedback) formFeedback.textContent = '';
+    formSync.syncChanges(collectGeneralData());
+  }
+
+  function handlePatientStateChange(session: PatientSessionState): void {
+    const sessionChanged = session.sessionId !== currentSessionId;
+    if (sessionChanged) {
+      currentSessionId = session.sessionId;
+      formSync.reset();
+      idgStore.reset();
+    }
+    const activeElement = document.activeElement;
+    const editingPatientField = activeElement instanceof HTMLElement && Boolean(form?.contains(activeElement));
+    if (!editingPatientField || sessionChanged) hydratePatientForm();
+    else cachedGeneral = { ...session.general };
+
+    syncIdgFromPatientState(session);
+    renderPatientSummary(session);
+    renderContextEngine(session);
+    setFieldProvenance(session);
+  }
+
+  form?.addEventListener('input', updatePatientForm);
+  form?.addEventListener('change', updatePatientForm);
+
+  presentationContainer?.addEventListener('click', (event: MouseEvent) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest<HTMLButtonElement>('[data-presentation-id]');
+    const presentationId = button?.dataset.presentationId;
+    if (!button || !presentationId || !isClinicalPresentationId(presentationId)) return;
+    idgStore.togglePresentation(presentationId);
+    updateSpecificAssessment('idgPresentations', [...idgStore.getState().presentations]);
+    if (presentationFeedback) presentationFeedback.textContent = 'Diferencial atualizado pelo módulo IDG.';
   });
 
-  gestanteEl?.addEventListener('change', () => render());
+  questionsOutput?.addEventListener('click', (event: MouseEvent) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest<HTMLButtonElement>('[data-finding-id][data-finding-status]');
+    const findingId = button?.dataset.findingId;
+    const status = button?.dataset.findingStatus;
+    const findingStatus = questionStatuses.find((candidate) => candidate === status);
+    if (!button || !findingId || !findingStatus) return;
+    idgStore.setFinding(findingId, findingStatus);
+  });
 
-  clearBtn?.addEventListener('click', () => {
+  testsOutput?.addEventListener('change', (event: Event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement) || !target.matches('.idg-test-result')) return;
+    const testId = target.dataset.testId;
+    if (testId) idgStore.setTestResult(testId, target.value);
+  });
+
+  clearButton?.addEventListener('click', () => {
     clearPatientSession();
-    if (gestanteEl) gestanteEl.value = '';
-    hydrate();
-    render();
+    if (formFeedback) formFeedback.textContent = 'Sessão limpa. Inicie o registro do novo paciente.';
   });
 
-  hydrate();
-  render();
+  copySoap?.addEventListener('click', () => {
+    if (!latestSoapMarkdown.trim()) return;
+    if (!navigator.clipboard?.writeText) {
+      if (copyFeedback) copyFeedback.textContent = 'Cópia indisponível neste navegador; selecione o texto SOAP e copie manualmente.';
+      return;
+    }
+    navigator.clipboard.writeText(latestSoapMarkdown).then(() => {
+      if (copyFeedback) copyFeedback.textContent = 'Síntese SOAP copiada.';
+    }).catch(() => {
+      if (copyFeedback) copyFeedback.textContent = 'Falha ao copiar automaticamente; selecione o texto SOAP e copie manualmente.';
+    });
+  });
+
+  hydratePatientForm();
+  syncIdgFromPatientState(initialSession);
+  idgStore.subscribe(renderIdg);
+  renderContextEngine(initialSession);
+  subscribeToPatientSession(handlePatientStateChange);
 </script>
 
 <style>
-  .unified-shell { display: grid; gap: 1.5rem; }
-  .unified-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; }
-  .unified-inputs label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.875rem; }
-  .uni-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
-  .uni-card { border: 1px solid var(--sl-color-gray-5); border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.25rem; }
+  .unified-shell { display: grid; gap: 1.25rem; max-width: 1200px; margin-inline: auto; }
+  .unified-header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 1rem; align-items: end; }
+  .unified-header h1 { margin-block: 0.35rem; }
+  .back-link { display: inline-block; margin-bottom: 0.75rem; }
+  .eyebrow { margin: 0 0 0.35rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; opacity: 0.76; }
+  .lead { max-width: 68ch; margin: 0; }
+  .patient-summary, .clinical-section, .safety-panel { border: 1px solid var(--sl-color-gray-5); border-radius: 12px; padding: 1rem; }
+  .patient-summary { display: grid; gap: 0.5rem; background: var(--sl-color-gray-6); }
+  .summary-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .patient-summary strong { font-size: 1.05rem; }
+  .patient-summary small { overflow-wrap: anywhere; }
+  .clear-button, .soap-actions button { min-height: 2.5rem; border: 1px solid var(--sl-color-gray-5); border-radius: 7px; padding: 0.45rem 0.7rem; font: inherit; color: inherit; background: var(--sl-color-bg); cursor: pointer; }
+  .section-nav { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.25rem 0 0.5rem; }
+  .section-nav a { flex: 0 0 auto; border: 1px solid var(--sl-color-gray-5); border-radius: 999px; padding: 0.35rem 0.65rem; font-size: 0.8rem; text-decoration: none; }
+  .safety-panel { border-color: #b42318; background: rgba(180, 35, 24, 0.06); }
+  .safety-alert { border-left: 4px solid #b42318; border-radius: 5px; padding: 0.75rem; margin-block: 0.5rem; background: rgba(180, 35, 24, 0.08); }
+  .severity-moderada { border-color: #a15c00; }
+  .severity-alta { border-color: #bd4d00; }
+  .clinical-form { display: grid; gap: 1rem; }
+  .clinical-section { min-width: 0; }
+  .section-heading, .result-card-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+  .section-heading { margin-bottom: 1rem; }
+  .section-heading h2, .section-heading p { margin-block: 0.25rem; }
+  .source-badge { display: inline-flex; align-items: center; flex: 0 0 auto; border: 1px solid var(--sl-color-gray-5); border-radius: 999px; padding: 0.15rem 0.5rem; font-size: 0.72rem; line-height: 1.4; }
+  .field-grid, .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0.75rem; }
+  .clinical-field, .complaint-field, .test-result-field { display: grid; gap: 0.35rem; min-width: 0; }
+  .field-label, .complaint-field > span { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: baseline; font-size: 0.875rem; font-weight: 600; }
+  .field-label small { font-weight: 400; opacity: 0.8; }
+  input, select, textarea { min-width: 0; border: 1px solid var(--sl-color-gray-5); border-radius: 6px; padding: 0.55rem 0.65rem; color: var(--sl-color-text); background: var(--sl-color-bg); font: inherit; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--sl-color-accent); outline-offset: 2px; }
+  textarea { resize: vertical; }
+  .field-origin, .field-help { display: block; font-size: 0.78rem; opacity: 0.82; }
+  .field-block { display: grid; gap: 0.4rem; margin-top: 1rem; }
+  .field-block p { margin: 0; }
+  .presentation-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .presentation-button, .answer-button { min-height: 2.35rem; border: 1px solid var(--sl-color-gray-5); border-radius: 7px; padding: 0.4rem 0.65rem; color: inherit; background: var(--sl-color-bg); font: inherit; cursor: pointer; }
+  .presentation-selected, .answer-selected { border-color: var(--sl-color-accent); background: var(--sl-color-accent-low); font-weight: 700; }
+  .clinical-section > h3 { margin-top: 1.2rem; }
+  .result-card { min-width: 0; border: 1px solid var(--sl-color-gray-5); border-radius: 8px; padding: 0.8rem; overflow-wrap: anywhere; }
+  .result-card h4, .result-card p { margin-block: 0.25rem 0.5rem; }
+  .calculated-value { font-size: 1.2rem; font-weight: 700; }
+  .calculated-card { border-left: 3px solid var(--sl-color-accent); }
+  .result-error { border-left: 3px solid #b42318; }
+  .result-warnings { padding-left: 1.2rem; }
+  .empty-state { border-left: 2px solid var(--sl-color-gray-4); padding: 0.3rem 0.65rem; opacity: 0.85; }
+  details { margin-top: 0.5rem; }
+  summary { cursor: pointer; }
+  .answer-options { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .test-result-field { margin-top: 0.75rem; font-size: 0.85rem; }
+  .action-callout { border-left: 4px solid #b42318; padding: 0.7rem; background: rgba(180, 35, 24, 0.06); }
+  .action-columns, .soap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 0.75rem; }
+  .soap-block { border: 1px solid var(--sl-color-gray-5); border-radius: 8px; padding: 0.8rem; }
+  .soap-block h3 { margin-top: 0; }
+  .soap-block p { overflow-wrap: anywhere; }
+  .soap-document-label { display: block; margin-top: 1rem; font-weight: 600; }
+  #soap-document { width: 100%; margin-top: 0.35rem; font-family: var(--sl-font-mono); }
+  .soap-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-block: 0.6rem; }
+  .soap-actions button:disabled { opacity: 0.55; cursor: not-allowed; }
+  .form-feedback { min-height: 1.3rem; margin: 0; color: #b42318; }
+  @media (max-width: 700px) {
+    .unified-header { grid-template-columns: minmax(0, 1fr); }
+    .patient-summary { grid-template-columns: minmax(0, 1fr); }
+    .section-heading { flex-direction: column; }
+    .source-badge { white-space: normal; }
+  }
 </style>
-
-      
