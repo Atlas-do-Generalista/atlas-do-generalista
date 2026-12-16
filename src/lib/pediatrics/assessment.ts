@@ -26,6 +26,12 @@ export interface HollidaySegarCalculation {
   hourlyMl: number;
 }
 
+export interface HollidaySegarApplicability {
+  ageInCompletedMonths?: number;
+  unableToReceiveEnteralFluids?: boolean;
+  specializedFluidContext?: boolean;
+}
+
 export type PediatricRedFlag =
   | 'suspected-sepsis'
   | 'severe-dehydration'
@@ -38,6 +44,44 @@ export interface PediatricAlert {
   priority: 'critical' | 'attention' | 'informational';
   title: string;
   detail: string;
+}
+
+export type UnderFiveFeverSign =
+  | 'pale-mottled-or-blue'
+  | 'no-social-response'
+  | 'appears-ill'
+  | 'does-not-wake'
+  | 'weak-high-pitched-or-continuous-cry'
+  | 'grunting'
+  | 'moderate-severe-chest-indrawing'
+  | 'reduced-skin-turgor'
+  | 'pallor-reported'
+  | 'abnormal-social-response'
+  | 'no-smile'
+  | 'wakes-only-with-stimulation'
+  | 'decreased-activity'
+  | 'nasal-flaring'
+  | 'crackles'
+  | 'dry-mucous-membranes'
+  | 'poor-infant-feeding'
+  | 'reduced-urine-output'
+  | 'rigors'
+  | 'non-blanching-rash'
+  | 'bulging-fontanelle'
+  | 'neck-stiffness'
+  | 'status-epilepticus'
+  | 'focal-neurological-signs-or-seizures';
+
+export interface UnderFiveFeverAssessment {
+  ageInCompletedMonths: number;
+  ageDaysAfterCompletedMonth?: number;
+  febrileIllness: boolean;
+  temperatureC?: number;
+  heartRate?: number;
+  respiratoryRate?: number;
+  spo2PercentInRoomAir?: number;
+  capillaryRefillSeconds?: number;
+  signs?: Partial<Record<UnderFiveFeverSign, RedFlagState>>;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -153,19 +197,23 @@ export function calculateCorrectedAge(
 }
 
 export function calculateBmi(weightKg: number, heightCm: number): ClinicalResult<number> {
-  if (!Number.isFinite(weightKg) || weightKg <= 0) {
-    return { status: 'error', reason: 'O peso deve ser um número maior que zero.' };
+  if (!Number.isFinite(weightKg) || weightKg < 0.1 || weightKg > 300) {
+    return { status: 'error', reason: 'O peso deve estar entre 0,1 e 300 kg.' };
   }
-  if (!Number.isFinite(heightCm) || heightCm <= 0) {
-    return { status: 'error', reason: 'A estatura/comprimento deve ser um número maior que zero.' };
+  if (!Number.isFinite(heightCm) || heightCm < 20 || heightCm > 250) {
+    return { status: 'error', reason: 'O comprimento/estatura deve estar entre 20 e 250 cm.' };
   }
 
-  return { status: 'determined', value: Number((weightKg / (heightCm / 100) ** 2).toFixed(2)) };
+  const bmi = weightKg / (heightCm / 100) ** 2;
+  if (!Number.isFinite(bmi)) {
+    return { status: 'error', reason: 'Não foi possível calcular o IMC com as medidas informadas.' };
+  }
+  return { status: 'determined', value: Number(bmi.toFixed(2)) };
 }
 
 export function calculateHollidaySegar(weightKg: number): ClinicalResult<HollidaySegarCalculation> {
-  if (!Number.isFinite(weightKg) || weightKg <= 0) {
-    return { status: 'error', reason: 'O peso deve ser um número maior que zero.' };
+  if (!Number.isFinite(weightKg) || weightKg < 0.1 || weightKg > 300) {
+    return { status: 'error', reason: 'O peso deve estar entre 0,1 e 300 kg.' };
   }
 
   const first10KgMlPerDay = Math.min(weightKg, 10) * 100;
@@ -184,6 +232,46 @@ export function calculateHollidaySegar(weightKg: number): ClinicalResult<Hollida
       hourlyMl: Number((totalMlPerDay / 24).toFixed(2)),
     },
   };
+}
+
+export function evaluateHollidaySegarApplicability(
+  context: HollidaySegarApplicability,
+): ClinicalResult<true> {
+  const { ageInCompletedMonths, unableToReceiveEnteralFluids, specializedFluidContext } = context;
+  if (ageInCompletedMonths === undefined) {
+    return { status: 'indeterminate', reason: 'Informe a idade cronológica para avaliar a faixa de aplicação.' };
+  }
+  if (!Number.isInteger(ageInCompletedMonths) || ageInCompletedMonths < 0) {
+    return { status: 'error', reason: 'A idade em meses completos deve ser um número inteiro não negativo.' };
+  }
+  if (ageInCompletedMonths < 1) {
+    return {
+      status: 'indeterminate',
+      reason: 'Neonatos e menores de 1 mês exigem orientação específica; Holliday-Segar não será estimado.',
+    };
+  }
+  if (ageInCompletedMonths >= 216) {
+    return {
+      status: 'indeterminate',
+      reason: 'A faixa consultada aplica-se a crianças de 1 mês a menores de 18 anos.',
+    };
+  }
+  if (typeof unableToReceiveEnteralFluids !== 'boolean' || typeof specializedFluidContext !== 'boolean') {
+    return { status: 'indeterminate', reason: 'Confirme a via enteral e a ausência de condição que exija manejo hídrico especializado.' };
+  }
+  if (!unableToReceiveEnteralFluids) {
+    return {
+      status: 'indeterminate',
+      reason: 'A referência consultada é para manutenção intravenosa quando a via enteral não é possível.',
+    };
+  }
+  if (specializedFluidContext) {
+    return {
+      status: 'indeterminate',
+      reason: 'Distúrbio hidroeletrolítico, doença aguda ou condição com manejo hídrico especializado requer protocolo específico.',
+    };
+  }
+  return { status: 'determined', value: true };
 }
 
 const RED_FLAG_LABELS: Record<PediatricRedFlag, string> = {
@@ -225,4 +313,223 @@ export function evaluatePediatricRedFlags(
     title: 'Sinais de alerta registrados como ausentes',
     detail: 'Este registro não exclui gravidade nem substitui avaliação clínica.',
   }];
+}
+
+const UNDER_FIVE_RED_SIGNS: Record<UnderFiveFeverSign, string> = {
+  'pale-mottled-or-blue': 'pele, lábios ou língua pálidos, mosqueados, acinzentados ou azulados',
+  'no-social-response': 'não responde a estímulos sociais',
+  'appears-ill': 'aparência considerada doente pelo profissional',
+  'does-not-wake': 'não desperta ou não permanece desperta quando estimulada',
+  'weak-high-pitched-or-continuous-cry': 'choro fraco, agudo ou contínuo',
+  grunting: 'gemência',
+  'moderate-severe-chest-indrawing': 'tiragem torácica moderada ou grave',
+  'reduced-skin-turgor': 'turgor cutâneo reduzido',
+  'non-blanching-rash': 'exantema não branqueável',
+  'bulging-fontanelle': 'fontanela abaulada',
+  'neck-stiffness': 'rigidez de nuca',
+  'status-epilepticus': 'estado de mal epiléptico',
+  'focal-neurological-signs-or-seizures': 'sinais neurológicos focais ou convulsões focais',
+  'pallor-reported': 'palidez relatada por cuidador',
+  'abnormal-social-response': 'resposta social diferente do habitual',
+  'no-smile': 'não sorri',
+  'wakes-only-with-stimulation': 'desperta somente após estímulo prolongado',
+  'decreased-activity': 'atividade reduzida',
+  'nasal-flaring': 'batimento de asa nasal',
+  crackles: 'crepitações à ausculta',
+  'dry-mucous-membranes': 'mucosas secas',
+  'poor-infant-feeding': 'dificuldade de alimentação em lactente',
+  'reduced-urine-output': 'redução do débito urinário',
+  rigors: 'calafrios intensos',
+};
+
+const UNDER_FIVE_RED_SIGN_KEYS: UnderFiveFeverSign[] = [
+  'pale-mottled-or-blue',
+  'no-social-response',
+  'appears-ill',
+  'does-not-wake',
+  'weak-high-pitched-or-continuous-cry',
+  'grunting',
+  'moderate-severe-chest-indrawing',
+  'reduced-skin-turgor',
+  'non-blanching-rash',
+  'bulging-fontanelle',
+  'neck-stiffness',
+  'status-epilepticus',
+  'focal-neurological-signs-or-seizures',
+];
+
+const UNDER_FIVE_ATTENTION_SIGN_KEYS: UnderFiveFeverSign[] = [
+  'pallor-reported',
+  'abnormal-social-response',
+  'no-smile',
+  'wakes-only-with-stimulation',
+  'decreased-activity',
+  'nasal-flaring',
+  'crackles',
+  'dry-mucous-membranes',
+  'poor-infant-feeding',
+  'reduced-urine-output',
+  'rigors',
+];
+
+function isValidOptionalMeasurement(
+  value: number | undefined,
+  minimum: number,
+  maximum: number,
+): boolean {
+  return value === undefined || (Number.isFinite(value) && value >= minimum && value <= maximum);
+}
+
+export function evaluateUnderFiveFeverAssessment(
+  assessment: UnderFiveFeverAssessment,
+): ClinicalResult<PediatricAlert[]> {
+  const { ageInCompletedMonths: ageMonths, febrileIllness } = assessment;
+  if (!Number.isInteger(ageMonths) || ageMonths < 0) {
+    return { status: 'error', reason: 'A idade em meses completos deve ser um número inteiro não negativo.' };
+  }
+  if (ageMonths >= 60) {
+    return {
+      status: 'indeterminate',
+      reason: 'Os critérios NICE NG143 usados aqui aplicam-se somente a crianças menores de 5 anos com doença febril.',
+    };
+  }
+  const ageDays = assessment.ageDaysAfterCompletedMonth ?? 0;
+  if (!Number.isInteger(ageDays) || ageDays < 0 || ageDays > 30) {
+    return { status: 'error', reason: 'Os dias após o mês completo devem ser um número inteiro entre 0 e 30.' };
+  }
+  if (typeof febrileIllness !== 'boolean') {
+    return { status: 'error', reason: 'Informe explicitamente se a avaliação é de uma doença febril.' };
+  }
+  if (!febrileIllness) {
+    return {
+      status: 'indeterminate',
+      reason: 'Os critérios NICE NG143 usados aqui aplicam-se somente a crianças menores de 5 anos com doença febril.',
+    };
+  }
+
+  const signs = assessment.signs ?? {};
+  const invalidSign = Object.entries(signs).find(([, state]) =>
+    state !== 'present' && state !== 'absent' && state !== 'not-assessed');
+  if (invalidSign) {
+    return { status: 'error', reason: `O estado do sinal ${invalidSign[0]} é inválido.` };
+  }
+  const redFindings: string[] = [];
+  for (const sign of UNDER_FIVE_RED_SIGN_KEYS) {
+    if (signs[sign] === 'present') redFindings.push(UNDER_FIVE_RED_SIGNS[sign]);
+  }
+
+  const measurements: [number | undefined, number, number, string][] = [
+    [assessment.temperatureC, 25, 45, 'temperatura'],
+    [assessment.heartRate, 0, 350, 'frequência cardíaca'],
+    [assessment.respiratoryRate, 0, 150, 'frequência respiratória'],
+    [assessment.spo2PercentInRoomAir, 0, 100, 'SpO₂ em ar ambiente'],
+    [assessment.capillaryRefillSeconds, 0, 120, 'tempo de enchimento capilar'],
+  ];
+  const invalidMeasurement = measurements.find(([value, minimum, maximum]) =>
+    !isValidOptionalMeasurement(value, minimum, maximum));
+  if (invalidMeasurement) {
+    if (redFindings.length > 0) {
+      return {
+        status: 'determined',
+        value: [{
+          priority: 'critical',
+          title: 'Critério de alto risco',
+          detail: `Critério(s) NICE NG143 presente(s): ${redFindings.join('; ')}. Também há valor de ${invalidMeasurement[3]} fora do limite de entrada aceito; revise sem desconsiderar o sinal de alto risco.`,
+        }],
+      };
+    }
+    return { status: 'error', reason: `O valor de ${invalidMeasurement[3]} está fora do limite de entrada aceito.` };
+  }
+
+  const attentionFindings: string[] = [];
+  for (const sign of UNDER_FIVE_ATTENTION_SIGN_KEYS) {
+    if (signs[sign] === 'present') attentionFindings.push(UNDER_FIVE_RED_SIGNS[sign]);
+  }
+
+  const { temperatureC, heartRate, respiratoryRate, spo2PercentInRoomAir, capillaryRefillSeconds } = assessment;
+  if (ageMonths < 3 && temperatureC !== undefined && temperatureC >= 38) {
+    redFindings.push('temperatura ≥38 °C em criança menor de 3 meses');
+  }
+  if (respiratoryRate !== undefined && respiratoryRate > 60) {
+    redFindings.push('frequência respiratória >60 irpm');
+  }
+  if (
+    ageMonths >= 3 && (ageMonths < 6 || (ageMonths === 6 && ageDays === 0)) &&
+    temperatureC !== undefined && temperatureC >= 39
+  ) {
+    attentionFindings.push('temperatura ≥39 °C entre 3 e 6 meses');
+  }
+  if (
+    respiratoryRate !== undefined &&
+    ((ageMonths >= 6 &&
+      (ageMonths < 12 || (ageMonths === 12 && ageDays === 0)) &&
+      respiratoryRate > 50) ||
+      ((ageMonths > 12 || (ageMonths === 12 && ageDays > 0)) && respiratoryRate > 40))
+  ) {
+    attentionFindings.push('frequência respiratória acima do critério etário NICE');
+  }
+  if (
+    heartRate !== undefined &&
+    ((ageMonths < 12 && heartRate > 160) ||
+      (ageMonths >= 12 && ageMonths < 24 && heartRate > 150) ||
+      (ageMonths >= 24 && heartRate > 140))
+  ) {
+    attentionFindings.push('frequência cardíaca acima do critério etário APLS citado pelo NICE');
+  }
+  if (spo2PercentInRoomAir !== undefined && spo2PercentInRoomAir <= 95) {
+    attentionFindings.push('SpO₂ ≤95% em ar ambiente');
+  }
+  if (capillaryRefillSeconds !== undefined && capillaryRefillSeconds >= 3) {
+    attentionFindings.push('tempo de enchimento capilar ≥3 segundos');
+  }
+
+  if (redFindings.length > 0) {
+    const additionalFindings = attentionFindings.length > 0
+      ? ` Critérios intermediários também presentes: ${attentionFindings.join('; ')}.`
+      : '';
+    return {
+      status: 'determined',
+      value: [{
+        priority: 'critical',
+        title: 'Critério de alto risco',
+        detail: `Critério(s) NICE NG143 presente(s): ${redFindings.join('; ')}.${additionalFindings} Requer avaliação clínica urgente; isto não é um diagnóstico.`,
+      }],
+    };
+  }
+  if (attentionFindings.length > 0) {
+    return {
+      status: 'determined',
+      value: [{
+        priority: 'attention',
+        title: 'Critério de risco intermediário',
+        detail: `Critério(s) NICE NG143 presente(s): ${attentionFindings.join('; ')}. Interpretar no contexto clínico; isto não é um diagnóstico.`,
+      }],
+    };
+  }
+
+  const measurementsComplete = temperatureC !== undefined &&
+    heartRate !== undefined &&
+    respiratoryRate !== undefined &&
+    spo2PercentInRoomAir !== undefined &&
+    capillaryRefillSeconds !== undefined;
+  const signsComplete = [...UNDER_FIVE_RED_SIGN_KEYS, ...UNDER_FIVE_ATTENTION_SIGN_KEYS]
+    .every((sign) => signs[sign] === 'absent' || signs[sign] === 'present');
+  if (!measurementsComplete || !signsComplete) {
+    return {
+      status: 'determined',
+      value: [{
+        priority: 'informational',
+        title: 'Avaliação incompleta',
+        detail: 'Há dados clínicos não avaliados. A ausência de marcação não significa ausência de risco e não permite classificar como baixo risco.',
+      }],
+    };
+  }
+  return {
+    status: 'determined',
+    value: [{
+      priority: 'informational',
+      title: 'Nenhum critério de alerta identificado',
+      detail: 'Os dados registrados não atingem os critérios NICE NG143 avaliados. Isto não classifica a criança como baixo risco nem exclui gravidade.',
+    }],
+  };
 }

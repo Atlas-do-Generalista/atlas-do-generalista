@@ -91,7 +91,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <input name="heightCm" type="number" min="20" max="250" step="0.1" inputmode="decimal" />
           </label>
           <label class="field">
-            <span>Perímetro cefálico <small>(cm; até 2 anos)</small></span>
+            <span>Perímetro cefálico <small>(cm)</small></span>
             <input name="headCircumferenceCm" type="number" min="10" max="100" step="0.1" inputmode="decimal" />
           </label>
           <label class="field">
@@ -107,12 +107,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <output id="bmi-result" class="result-panel" aria-live="polite">
           O IMC será calculado quando peso e estatura estiverem informados; sem classificação por idade.
         </output>
+        <output id="growth-result" class="result-panel" aria-live="polite">
+          Informe as medidas disponíveis. Z-scores e percentis por idade permanecem indisponíveis.
+        </output>
         <div class="reference-note">
           <strong>Curvas de crescimento:</strong> Z-score e percentil por peso/idade, estatura/idade,
           IMC/idade e perímetro cefálico/idade estão bloqueados até a integração e validação das
           tabelas de referência. Não use IMC adulto para classificar crianças.
           <a href="https://www.who.int/tools/child-growth-standards/standards" target="_blank" rel="noreferrer">
             Padrões de crescimento OMS
+          </a>
+          <a href="https://www.who.int/tools/growth-reference-data-for-5to19-years" target="_blank" rel="noreferrer">
+            Referência OMS para 5–19 anos
           </a>
         </div>
       </section>
@@ -122,7 +128,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <span class="section-number">03</span>
           <div>
             <h2 id="vitals-heading">Sinais vitais</h2>
-            <p>Registre os valores observados. Sem limites etários validados, não haverá classificação automática.</p>
+            <p>Registre os valores observados. Somente critérios de alerta em doença febril abaixo de 5 anos são avaliados.</p>
           </div>
         </div>
         <div class="field-grid">
@@ -139,8 +145,20 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <input name="temperature" type="number" min="25" max="45" step="0.1" inputmode="decimal" />
           </label>
           <label class="field">
-            <span>SpO₂ <small>(%)</small></span>
+            <span>SpO₂ <small>(%; informe se em ar ambiente)</small></span>
             <input name="spo2" type="number" min="0" max="100" step="1" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span>Condição de medida da SpO₂</span>
+            <select name="spo2Context">
+              <option value="unknown">Não informado</option>
+              <option value="room-air">Em ar ambiente</option>
+              <option value="supplemental-oxygen">Com oxigênio suplementar</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Tempo de enchimento capilar <small>(segundos)</small></span>
+            <input name="capillaryRefillSeconds" type="number" min="0" max="120" step="0.1" inputmode="decimal" />
           </label>
           <label class="field">
             <span>Pressão sistólica <small>(mmHg)</small></span>
@@ -150,13 +168,22 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <span>Pressão diastólica <small>(mmHg)</small></span>
             <input name="diastolicBp" type="number" min="0" max="200" step="1" inputmode="numeric" />
           </label>
+          <label class="field">
+            <span>Avaliação de doença febril</span>
+            <select name="febrileIllness">
+              <option value="unknown">Não informado</option>
+              <option value="yes">Sim</option>
+              <option value="no">Não</option>
+            </select>
+          </label>
         </div>
         <output id="vitals-result" class="result-panel" aria-live="polite">
           Sem valores registrados.
         </output>
         <p class="reference-note">
-          Limites pediátricos por idade e percentis de pressão arterial por idade/sexo/estatura
-          aguardam tabelas e validação de referência; não são usados pontos de corte de adultos.
+          Os critérios numéricos exibidos abaixo são critérios de alerta para doença febril em menores de 5 anos
+          (NICE NG143), não faixas de normalidade nem substitutos de tendência clínica. Não se aplicam a crianças
+          com 5 anos ou mais; não são usados limites adultos. A SpO₂ só é interpretada se medida em ar ambiente.
         </p>
       </section>
 
@@ -207,6 +234,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             </select>
           </label>
         </fieldset>
+        <div id="under-five-sign-fields" aria-label="Sinais clínicos para avaliação de doença febril em menores de cinco anos"></div>
+        <p class="reference-note">
+          A avaliação estruturada registra achados, mas não calcula um escore diagnóstico. Os níveis NICE só são
+          aplicados a doença febril em menores de 5 anos; os demais achados permanecem observações clínicas e
+          não são classificados automaticamente.
+        </p>
+        <div id="fever-risk-result" class="alerts-list" aria-live="assertive" aria-atomic="true">
+          Selecione se a avaliação é de doença febril para habilitar os critérios etários aplicáveis.
+        </div>
         <div id="alerts-result" class="alerts-list" aria-live="assertive" aria-atomic="true"></div>
         <label class="field">
           <span>Exame físico direcionado / itens avaliados</span>
@@ -226,13 +262,37 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <p>Resultados matemáticos com memória de cálculo; não constituem uma prescrição.</p>
           </div>
         </div>
+        <div class="field-grid">
+          <label class="field">
+            <span>Não é possível usar a via enteral?</span>
+            <select name="unableToReceiveEnteralFluids">
+              <option value="unknown">Não informado</option>
+              <option value="yes">Sim</option>
+              <option value="no">Não</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Há doença aguda ou outro contexto que exija manejo hídrico especializado?</span>
+            <small>Ex.: distúrbio hidroeletrolítico, perdas em curso ou condição cardíaca, renal ou hepática.</small>
+            <select name="specializedFluidContext">
+              <option value="unknown">Não informado</option>
+              <option value="yes">Sim</option>
+              <option value="no">Não</option>
+            </select>
+          </label>
+        </div>
         <output id="fluid-result" class="result-panel" aria-live="polite">
-          Informe o peso para calcular o volume matemático de manutenção por Holliday-Segar.
+          Informe idade, peso, via enteral e contexto clínico para avaliar se a estimativa pode ser exibida.
         </output>
         <div class="reference-note">
-          Holliday-Segar estima manutenção basal. O cálculo não contempla déficit, perdas em curso,
-          reanimação, composição da solução, restrições ou condições clínicas; não iniciar hidratação
-          com base apenas neste resultado.
+          Holliday-Segar é apenas uma estimativa matemática de manutenção intravenosa para crianças de 1 mês a
+          menores de 18 anos quando a via enteral não é possível. Neonatos, doença aguda, distúrbios
+          hidroeletrolíticos, perdas em curso e condições cardíacas, renais ou hepáticas exigem avaliação e
+          protocolos específicos; crianças doentes podem necessitar de menos que a manutenção integral. O
+          resultado não define solução, indicação, déficit, perdas ou prescrição.
+          <a href="https://www.rch.org.au/clinicalguide/guideline_index/Intravenous_fluids/" target="_blank" rel="noreferrer">
+            Referência RCH — fluidos intravenosos
+          </a>
         </div>
         <div class="medication-note" role="note">
           <strong>Posologia automatizada indisponível.</strong>
@@ -270,6 +330,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <a href="https://www.who.int/tools/child-growth-standards/standards" target="_blank" rel="noreferrer">OMS — Child Growth Standards</a>
       <a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-crianca/caderneta" target="_blank" rel="noreferrer">Ministério da Saúde — Caderneta da Criança</a>
       <a href="https://www.gov.br/saude/pt-br/vacinacao/calendario" target="_blank" rel="noreferrer">Ministério da Saúde — Calendário de Vacinação</a>
+      <a href="https://www.nice.org.uk/guidance/ng143/chapter/recommendations" target="_blank" rel="noreferrer">NICE NG143 — doença febril em menores de 5 anos</a>
+      <a href="https://www.rch.org.au/clinicalguide/guideline_index/Dehydration/" target="_blank" rel="noreferrer">RCH — avaliação clínica da desidratação</a>
+      <a href="https://www.rch.org.au/clinicalguide/guideline_index/Intravenous_fluids/" target="_blank" rel="noreferrer">RCH — fluidos intravenosos e limites de aplicação</a>
     </footer>
   </main>
 </StarlightPage>
@@ -280,9 +343,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     calculateCorrectedAge,
     calculateHollidaySegar,
     calculatePediatricAge,
+    evaluateHollidaySegarApplicability,
     evaluatePediatricRedFlags,
+    evaluateUnderFiveFeverAssessment,
     type PediatricRedFlag,
     type RedFlagState,
+    type UnderFiveFeverSign,
   } from '../../lib/pediatrics/assessment';
 
   const form = document.getElementById('child-form');
@@ -296,8 +362,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   const ageOutput = output('age-result');
   const bmiOutput = output('bmi-result');
+  const growthOutput = output('growth-result');
   const vitalsOutput = output('vitals-result');
   const fluidOutput = output('fluid-result');
+  const feverRiskOutput = document.getElementById('fever-risk-result');
+  const underFiveSignFields = document.getElementById('under-five-sign-fields');
+  if (!(feverRiskOutput instanceof HTMLDivElement) || !(underFiveSignFields instanceof HTMLDivElement)) {
+    throw new Error('Áreas de avaliação clínica pediátrica não encontradas.');
+  }
   const alertsOutput = document.getElementById('alerts-result');
   if (!(alertsOutput instanceof HTMLDivElement)) throw new Error('Área de alertas pediátricos não encontrada.');
 
@@ -336,6 +408,103 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     element.textContent = text;
   };
 
+  const underFiveSignSections: { title: string; signs: [UnderFiveFeverSign, string][] }[] = [
+    {
+      title: 'Sinais de alto risco — NICE NG143',
+      signs: [
+        ['pale-mottled-or-blue', 'Pele, lábios ou língua pálidos, mosqueados, acinzentados ou azulados'],
+        ['no-social-response', 'Não responde a estímulos sociais'],
+        ['appears-ill', 'Aparência considerada doente pelo profissional'],
+        ['does-not-wake', 'Não desperta ou não permanece desperta quando estimulada'],
+        ['weak-high-pitched-or-continuous-cry', 'Choro fraco, agudo ou contínuo'],
+        ['grunting', 'Gemência'],
+        ['moderate-severe-chest-indrawing', 'Tiragem torácica moderada ou grave'],
+        ['reduced-skin-turgor', 'Turgor cutâneo reduzido'],
+        ['non-blanching-rash', 'Exantema não branqueável'],
+        ['bulging-fontanelle', 'Fontanela abaulada'],
+        ['neck-stiffness', 'Rigidez de nuca'],
+        ['status-epilepticus', 'Estado de mal epiléptico'],
+        ['focal-neurological-signs-or-seizures', 'Sinais neurológicos focais ou convulsões focais'],
+      ],
+    },
+    {
+      title: 'Outros sinais de alerta — NICE NG143',
+      signs: [
+        ['pallor-reported', 'Palidez relatada por cuidador'],
+        ['abnormal-social-response', 'Resposta social diferente do habitual'],
+        ['no-smile', 'Não sorri'],
+        ['wakes-only-with-stimulation', 'Desperta somente após estímulo prolongado'],
+        ['decreased-activity', 'Atividade reduzida'],
+        ['nasal-flaring', 'Batimento de asa nasal'],
+        ['crackles', 'Crepitações à ausculta'],
+        ['dry-mucous-membranes', 'Mucosas secas'],
+        ['poor-infant-feeding', 'Dificuldade de alimentação em lactente'],
+        ['reduced-urine-output', 'Redução do débito urinário'],
+        ['rigors', 'Calafrios intensos'],
+      ],
+    },
+  ];
+
+  for (const section of underFiveSignSections) {
+    const fieldset = document.createElement('fieldset');
+    fieldset.className = 'checklist';
+    const legend = document.createElement('legend');
+    legend.textContent = section.title;
+    fieldset.append(legend);
+    for (const [sign, label] of section.signs) {
+      const field = document.createElement('label');
+      field.className = 'field';
+      const caption = document.createElement('span');
+      caption.textContent = label;
+      const select = document.createElement('select');
+      select.name = `fever-sign-${sign}`;
+      for (const [value, text] of [
+        ['not-assessed', 'Não avaliado'],
+        ['present', 'Presente'],
+        ['absent', 'Ausente'],
+      ]) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = text;
+        select.append(option);
+      }
+      field.append(caption, select);
+      fieldset.append(field);
+    }
+    underFiveSignFields.append(fieldset);
+  }
+
+  const renderAlertCards = (container: HTMLDivElement, alerts: ReturnType<typeof evaluatePediatricRedFlags>): void => {
+    container.replaceChildren();
+    for (const alert of alerts) {
+      const card = document.createElement('article');
+      card.className = `alert-card alert-${alert.priority}`;
+      const title = document.createElement('strong');
+      const priorityLabel = alert.priority === 'critical'
+        ? 'CRÍTICO'
+        : alert.priority === 'attention'
+          ? 'ATENÇÃO'
+          : 'INFORMATIVO';
+      title.textContent = `${priorityLabel} · ${alert.title}`;
+      const detail = document.createElement('p');
+      detail.textContent = alert.detail;
+      card.append(title, detail);
+      container.append(card);
+    }
+  };
+
+  const formatCorrectedAge = (days: number): string => {
+    if (days < 0) {
+      return `${Math.abs(days)} ${Math.abs(days) === 1 ? 'dia' : 'dias'} antes da data equivalente a 40 semanas`;
+    }
+    if (days < 28) return `${days} ${days === 1 ? 'dia' : 'dias'}`;
+    const weeks = Math.floor(days / 7);
+    const remainingDays = days % 7;
+    return remainingDays > 0
+      ? `${weeks} ${weeks === 1 ? 'semana' : 'semanas'} e ${remainingDays} ${remainingDays === 1 ? 'dia' : 'dias'}`
+      : `${weeks} ${weeks === 1 ? 'semana' : 'semanas'}`;
+  };
+
   function render(): void {
     const age = calculatePediatricAge(fieldValue('birthDate'), fieldValue('referenceDate'));
 
@@ -353,10 +522,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           const corrected = calculateCorrectedAge(age.value.totalDays, weeks, days);
           if (corrected.status === 'determined') {
             const correctedDays = corrected.value.correctedAgeDays;
-            const correctionText = correctedDays < 0
-              ? `${Math.abs(correctedDays)} dias antes da data equivalente a 40 semanas`
-              : `${correctedDays} dias`;
-            ageText += ` Idade corrigida: ${correctionText}. Memória: ${age.value.totalDays} − (280 − ${corrected.value.gestationalAgeAtBirthDays}) dias.`;
+            ageText += ` Idade corrigida: ${formatCorrectedAge(correctedDays)} (${correctedDays} dias). Memória: ${age.value.totalDays} − (280 − ${corrected.value.gestationalAgeAtBirthDays}) dias.`;
           } else {
             ageText += ` Idade corrigida indisponível: ${corrected.reason}`;
           }
@@ -385,11 +551,32 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       setText(bmiOutput, 'Informe peso e comprimento/estatura para calcular IMC; sem classificação por idade.');
     }
 
+    const headCircumference = numberValue('headCircumferenceCm');
+    const growthMeasurements = [
+      weight === undefined ? undefined : `peso ${weight} kg`,
+      height === undefined ? undefined : `comprimento/estatura ${height} cm`,
+      headCircumference === undefined ? undefined : `perímetro cefálico ${headCircumference} cm`,
+    ].filter((value): value is string => value !== undefined);
+    const invalidGrowthFields = ['weightKg', 'heightCm', 'headCircumferenceCm']
+      .filter((name) => numericFieldInvalid(name));
+    const headCircumferenceScope = age.status !== 'determined'
+      ? 'A faixa etária do perímetro cefálico não pôde ser avaliada sem idade válida.'
+      : age.value.years * 12 + age.value.months < 60
+        ? 'A referência OMS de perímetro cefálico/idade abrange a faixa do nascimento até 5 anos.'
+        : age.value.years === 5 && age.value.months === 0 && age.value.days === 0
+          ? 'Idade no limite de 5 anos da referência OMS de perímetro cefálico/idade; confirme a faixa exata na tabela.'
+          : 'A referência OMS de perímetro cefálico/idade citada não se aplica após 5 anos.';
+    setText(
+      growthOutput,
+      `${growthMeasurements.length ? `Medidas registradas: ${growthMeasurements.join(' · ')}. ` : 'Nenhuma medida antropométrica válida registrada. '}${headCircumferenceScope} Z-scores e percentis não calculados até integração e validação das tabelas de referência.${invalidGrowthFields.length ? ` Revise os campos fora do limite aceito: ${invalidGrowthFields.join(', ')}.` : ''}`,
+    );
+
     const vitalFields = [
       ['FC', 'heartRate', 'bpm'],
       ['FR', 'respiratoryRate', 'irpm'],
       ['Temperatura', 'temperature', '°C'],
       ['SpO₂', 'spo2', '%'],
+      ['TEC', 'capillaryRefillSeconds', 's'],
       ['PA sistólica', 'systolicBp', 'mmHg'],
       ['PA diastólica', 'diastolicBp', 'mmHg'],
     ] as const;
@@ -405,14 +592,87 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     setText(
       vitalsOutput,
       recordedVitals.length
-        ? `Valores registrados: ${recordedVitals.join(' · ')}. Interpretação etária e percentis de PA indisponíveis.${invalidVitals.length ? ` Revise campos fora do limite: ${invalidVitals.join(', ')}.` : ''}`
+        ? `Valores registrados: ${recordedVitals.join(' · ')}. Faixas de normalidade e percentis de PA indisponíveis.${fieldValue('spo2Context') === 'room-air' ? ' SpO₂ informada em ar ambiente.' : fieldValue('spo2Context') === 'supplemental-oxygen' ? ' SpO₂ sob oxigênio suplementar não é interpretada pelos critérios NICE abaixo.' : ' Contexto da SpO₂ não informado.'}${invalidVitals.length ? ` Revise campos fora do limite: ${invalidVitals.join(', ')}.` : ''}`
         : invalidVitals.length
           ? `Valores fora do limite aceito: ${invalidVitals.join(', ')}. Revise antes de interpretar.`
           : 'Sem valores registrados. Não há classificação automática.',
     );
 
-    if (numericFieldInvalid('weightKg')) {
-      setText(fluidOutput, 'Cálculo indisponível: revise o peso, incluindo os limites e a precisão aceitos.');
+    const febrileIllness = fieldValue('febrileIllness');
+    if (age.status !== 'determined') {
+      renderAlertCards(feverRiskOutput, [{
+        priority: 'informational',
+        title: 'Idade necessária',
+        detail: 'Informe uma idade válida para aplicar critérios etários; idade corrigida não substitui idade cronológica nestes critérios.',
+      }]);
+    } else if (febrileIllness !== 'yes') {
+      renderAlertCards(feverRiskOutput, [{
+        priority: 'informational',
+        title: febrileIllness === 'no' ? 'Critérios não aplicáveis' : 'Confirme o contexto',
+        detail: febrileIllness === 'no'
+          ? 'Os critérios NICE NG143 aqui apresentados aplicam-se somente à avaliação de doença febril.'
+          : 'Selecione se a avaliação é de doença febril para habilitar os critérios etários aplicáveis.',
+      }]);
+    } else {
+      const signs: Partial<Record<UnderFiveFeverSign, RedFlagState>> = {};
+      for (const section of underFiveSignSections) {
+        for (const [sign] of section.signs) {
+          const value = fieldValue(`fever-sign-${sign}`);
+          if (value === 'present' || value === 'absent' || value === 'not-assessed') signs[sign] = value;
+        }
+      }
+      const feverAssessment = evaluateUnderFiveFeverAssessment({
+        ageInCompletedMonths: age.value.years * 12 + age.value.months,
+        ageDaysAfterCompletedMonth: age.value.days,
+        febrileIllness: true,
+        temperatureC: numberValue('temperature'),
+        heartRate: numberValue('heartRate'),
+        respiratoryRate: numberValue('respiratoryRate'),
+        spo2PercentInRoomAir: fieldValue('spo2Context') === 'room-air' ? numberValue('spo2') : undefined,
+        capillaryRefillSeconds: numberValue('capillaryRefillSeconds'),
+        signs,
+      });
+      if (feverAssessment.status === 'determined') {
+        renderAlertCards(feverRiskOutput, feverAssessment.value);
+      } else {
+        renderAlertCards(feverRiskOutput, [{
+          priority: 'informational',
+          title: feverAssessment.status === 'error' ? 'Dados inválidos' : 'Critérios não aplicáveis',
+          detail: feverAssessment.reason,
+        }]);
+      }
+      const invalidFeverInputs = ['temperature', 'heartRate', 'respiratoryRate', 'spo2', 'capillaryRefillSeconds']
+        .filter((name) => numericFieldInvalid(name));
+      if (invalidFeverInputs.length > 0) {
+        const warning = document.createElement('p');
+        warning.className = 'reference-note';
+        warning.textContent = `Revise os valores fora do limite aceito: ${invalidFeverInputs.join(', ')}. Valores inválidos não são interpretados como ausentes.`;
+        feverRiskOutput.append(warning);
+      }
+    }
+
+    const ageInCompletedMonths = age.status === 'determined'
+      ? age.value.years * 12 + age.value.months
+      : undefined;
+    const unableToReceiveEnteralFluids = fieldValue('unableToReceiveEnteralFluids');
+    const specializedFluidContext = fieldValue('specializedFluidContext');
+    const fluidApplicability = evaluateHollidaySegarApplicability({
+      ageInCompletedMonths,
+      unableToReceiveEnteralFluids: unableToReceiveEnteralFluids === 'yes'
+        ? true
+        : unableToReceiveEnteralFluids === 'no'
+          ? false
+          : undefined,
+      specializedFluidContext: specializedFluidContext === 'yes'
+        ? true
+        : specializedFluidContext === 'no'
+          ? false
+          : undefined,
+    });
+    if (fluidApplicability.status !== 'determined') {
+      setText(fluidOutput, `Estimativa não exibida: ${fluidApplicability.reason}`);
+    } else if (numericFieldInvalid('weightKg')) {
+      setText(fluidOutput, 'Estimativa não exibida: revise o peso, incluindo os limites e a precisão aceitos.');
     } else if (weight !== undefined) {
       const fluid = calculateHollidaySegar(weight);
       if (fluid.status === 'determined') {
@@ -427,10 +687,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           `Estimativa matemática de manutenção: ${result.totalMlPerDay} mL/24 h (${result.hourlyMl} mL/h). Memória: ${weight} kg → ${memory}. Não é prescrição.`,
         );
       } else {
-        setText(fluidOutput, `Cálculo indisponível: ${fluid.reason}`);
+        setText(fluidOutput, `Estimativa não exibida: ${fluid.reason}`);
       }
     } else {
-      setText(fluidOutput, 'Informe o peso para calcular o volume matemático de manutenção por Holliday-Segar.');
+      setText(fluidOutput, 'Informe peso válido para calcular o volume matemático de manutenção por Holliday-Segar.');
     }
 
     const flagNames: PediatricRedFlag[] = [
@@ -447,18 +707,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       }
     }
 
-    const alerts = evaluatePediatricRedFlags(flags);
-    alertsOutput.replaceChildren();
-    for (const alert of alerts) {
-      const card = document.createElement('article');
-      card.className = `alert-card alert-${alert.priority}`;
-      const title = document.createElement('strong');
-      title.textContent = `${alert.priority === 'critical' ? 'CRÍTICO' : 'INFORMATIVO'} · ${alert.title}`;
-      const detail = document.createElement('p');
-      detail.textContent = alert.detail;
-      card.append(title, detail);
-      alertsOutput.append(card);
-    }
+    renderAlertCards(alertsOutput, evaluatePediatricRedFlags(flags));
   }
 
   form.addEventListener('input', render);
