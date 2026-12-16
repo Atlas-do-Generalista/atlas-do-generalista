@@ -112,6 +112,9 @@ export const news2: Calculadora = {
   categoria: 'gravidade',
   tipoMetrica: 'escore',
   dominioClinico: 'gravidade',
+  evidenciaIds: ['news2-rcp'],
+  statusRevisao: 'revisado',
+  criticidadeRegra: 'critica',
   entradas: ['fr', 'spo2', 'pas', 'fc', 'temperatura', 'consciencia', 'o2_suplementar'],
   calcular: calcularNews2,
   interpretar: (resultado) => {

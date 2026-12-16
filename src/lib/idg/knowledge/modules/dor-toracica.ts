@@ -758,6 +758,8 @@ export const SAFETY_ALERTS_DOR_TORACICA: ClinicalSafetyAlert[] = [
     immediateActionRequired:
       'Controle rigoroso e imediato de FC (< 60 bpm com betabloqueador IV, ex: esmolol/metoprolol) e PAS (< 100-120 mmHg com nitroprussiato/clevidipina se FC já controlada). Solicitar AngioTC de urgência e contactar sobreaviso cirúrgico cardiovascular.',
     ruleReference: 'AHA/ACC Aortic Guidelines 2022 / Protocolo ADD-RS.',
+    evidenciaIds: ['aha-aacc-aorta-2022'],
+    statusRevisao: 'revisado',
   },
   {
     id: 'alerta_pneumotorax_hipertensivo',

@@ -154,3 +154,7 @@ Para adicionar novos módulos clínicos ou hipóteses:
 3. Registre o módulo em `src/lib/idg/knowledge/registry.ts`.
 4. Crie os testes de cenários correspondentes em `src/lib/idg/__tests__/`.
 5. **Nunca** introduza armazenamento permanente de dados clínicos nem dependências remotas de telemetria.
+6. Para critérios diagnósticos, gravidade, cálculos críticos e alertas de emergência, associe `evidenciaIds` e `statusRevisao` ao objeto clínico e cadastre a regra em `src/lib/clinical-governance/registry.ts`.
+
+Consulte `docs/governanca-cientifica-clinica.md` antes de adicionar referências,
+alterar pontos de corte ou criar novas calculadoras críticas.

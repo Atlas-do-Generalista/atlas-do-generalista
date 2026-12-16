@@ -117,6 +117,15 @@ ContextoPaciente
 
 Os principais arquivos ficam em src/lib/calc-engine/: calculadoras individuais em calculadoras/, registro central em registry.ts, execução em engine.ts e contratos em types.ts.
 
+### Governança científica
+
+Critérios e calculadoras críticas podem manter metadados opcionais de
+rastreabilidade e estado de revisão. O catálogo central em
+`src/lib/clinical-governance/registry.ts` associa regras a evidências já
+existentes no projeto, sem criar referências externas ou alterar resultados
+clínicos. O fluxo de revisão, os estados válidos e os testes obrigatórios estão
+documentados em [docs/governanca-cientifica-clinica.md](./docs/governanca-cientifica-clinica.md).
+
 A camada src/lib/patient-state/ mantém dados gerais, obstétricos, pediátricos e avaliações específicas em sessionStorage durante a sessão da aba. A IDG utiliza um store em memória separado. A integração entre páginas existe para alguns fluxos, mas ainda não é um contexto universal com metadados por campo, proveniência, unidade e horário de coleta.
 
 
