@@ -79,6 +79,7 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
       'pneumotorax_hipertensivo',
       'tamponamento_cardiaco',
       'anafilaxia',
+      'anafilaxia_mimetizador_sepse',
     ],
   },
   alteracao_consciencia: {
@@ -90,6 +91,7 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
       'hemorragia_intracraniana',
       'meningite_encefalite',
       'sepse_choque_septico',
+      'meningite_bacteriana_aguda',
       'hipoglicemia_grave',
       'intoxicacao_exogena',
     ],
@@ -153,6 +155,10 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
       'choque_hipovolemico_hemorragico',
       'choque_obstrutivo_tep_tamponamento',
       'choque_anafilatico',
+      'sepse_choque_septico',
+      'tep',
+      'tamponamento_cardiaco',
+      'anafilaxia_mimetizador_sepse',
     ],
   },
   palpitacoes: {

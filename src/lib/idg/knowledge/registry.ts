@@ -131,12 +131,28 @@ export class IDGKnowledgeRegistry {
     const set = new Set(presentations);
     const extraSet = new Set(extraHypothesisIds);
     this.findHypothesesByNames(extraHypothesisNames).forEach((h) => extraSet.add(h.id));
+    const primaryDangerousIds = new Set(
+      presentations.flatMap((id) => this.presentations[id]?.primaryDangerousHypothesisIds || []),
+    );
 
     // Obstipação também exige considerar hipóteses cadastradas para abdome agudo.
     if (set.has('obstipacao')) set.add('dor_abdominal');
 
     return this.hypotheses.filter(
-      (h) => set.has(h.presentationId) || extraSet.has(h.id),
+      (h) => set.has(h.presentationId) || extraSet.has(h.id) || primaryDangerousIds.has(h.id),
+    );
+  }
+
+  static hasFunctionalFlow(presentationId: string): boolean {
+    if (!Object.prototype.hasOwnProperty.call(this.presentations, presentationId)) return false;
+
+    const hypotheses = this.getHypothesesForPresentations([presentationId as ClinicalPresentationId]);
+    if (hypotheses.length === 0) return false;
+
+    const hypothesisIds = hypotheses.map((hypothesis) => hypothesis.id);
+    return (
+      this.getQuestionsForHypotheses(hypothesisIds).length > 0 &&
+      this.getTestsForHypotheses(hypothesisIds).length > 0
     );
   }
 

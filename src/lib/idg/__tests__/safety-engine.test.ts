@@ -11,7 +11,7 @@ describe('IDG — Princípios de Segurança Clínica e Motor de Alertas', () => 
     expect(disseccao).toBeDefined();
     // A hipótese não pode ser considerada excluída por falta de dados
     expect(disseccao?.exclusionStatus?.excluded).toBeFalsy();
-    expect(disseccao?.status).toBe('nao_avaliada');
+    expect(disseccao?.status).toBe('nao_investigada');
 
     // Registra como 'desconhecido'
     store.setFinding('dor_lancinante_rasgando_dorso', 'desconhecido');
@@ -81,6 +81,19 @@ describe('IDG — Princípios de Segurança Clínica e Motor de Alertas', () => 
     // E no Eixo 1 consta como excluída com justificativa
     const isquemiaEixo1 = evalState.axis1Probable.find((h) => h.def.id === 'isquemia_mesenterica_aguda');
     expect(isquemiaEixo1?.exclusionStatus?.excluded).toBe(true);
+    expect(isquemiaEixo1?.status).toBe('afastada_criterio_validado');
     expect(isquemiaEixo1?.exclusionStatus?.reason).toContain('Angiotomografia');
+  });
+
+  it('marca critério não definitivo como afastamento parcial sem retirar sepse do eixo crítico', () => {
+    const store = new InMemoryIDGStore(['febre']);
+    store.setFinding('infeccao_estavel_sem_disfuncao', 'presente');
+
+    const evaluation = store.getEvaluation();
+    const sepse = evaluation.axis1Probable.find((h) => h.def.id === 'sepse_choque_septico');
+
+    expect(sepse?.status).toBe('parcialmente_afastada');
+    expect(sepse?.exclusionStatus?.excluded).not.toBe(true);
+    expect(evaluation.axis2Critical.some((h) => h.def.id === 'sepse_choque_septico')).toBe(true);
   });
 });

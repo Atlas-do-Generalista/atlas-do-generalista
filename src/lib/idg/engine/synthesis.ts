@@ -51,7 +51,7 @@ export function generateSynthesis(
 
   // Hipóteses sustentadas
   const sustained = axis1
-    .filter((h) => h.status === 'sustentada')
+    .filter((h) => h.status === 'evidencia_favoravel')
     .map((h) => ({
       name: h.def.name,
       rationale: `${h.matchedFavorableFindings.length} achados favoráveis documentados. ${h.investigationGuidance}`,
@@ -72,13 +72,18 @@ export function generateSynthesis(
 
   // Hipóteses enfraquecidas ou não demonstradas
   const weakenedOrUnproven = axis1
-    .filter((h) => h.status === 'enfraquecida' || (h.status === 'nao_demonstrada' && h.exclusionStatus?.excluded))
+    .filter((h) =>
+      h.status === 'evidencia_contraria' ||
+      h.status === 'parcialmente_afastada' ||
+      h.status === 'indeterminada' ||
+      h.status === 'afastada_criterio_validado',
+    )
     .map((h) => ({
       name: h.def.name,
       status: h.status,
       reason: h.exclusionStatus?.reason
-        ? `Exclusão relativa/formal: ${h.exclusionStatus.reason}`
-        : `${h.matchedContraryFindings.length} achados contrários documentados.`,
+        ? `${h.exclusionStatus.excluded ? 'Critério validado' : 'Afastamento parcial'}: ${h.exclusionStatus.reason}`
+        : `${h.matchedContraryFindings.length} achado(s) contrário(s) documentado(s).`,
     }));
 
   // Ações urgentes geradas pelos alertas

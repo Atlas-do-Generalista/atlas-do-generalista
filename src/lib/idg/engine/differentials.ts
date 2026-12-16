@@ -1,14 +1,17 @@
 import type {
   IDGState,
   ClinicalHypothesisDef,
+  DiagnosticFindingAssociation,
   EvaluatedHypothesis,
+  EvaluatedBayesianEvidence,
   HypothesisStatus,
   FindingStatus,
   MultidimensionalScores,
+  ProblemGroupIntegration,
 } from '../types';
 import { normalizeFindingStatus } from '../types';
 import { IDGKnowledgeRegistry } from '../knowledge/registry';
-import { calculatePostTest, combineLikelihoodRatios } from '../bayesian/calculator';
+import { calculatePostTest, calculatePredictiveValues, combineLikelihoodRatios } from '../bayesian/calculator';
 import { analyzeProblemGroups } from './cross-synthesis';
 
 /**
@@ -110,17 +113,20 @@ export function evaluateHypotheses(state: IDGState): {
 function evaluateSingleHypothesis(
   def: ClinicalHypothesisDef,
   state: IDGState,
-  problemIntegration?: any,
+  problemIntegration?: ProblemGroupIntegration,
 ): EvaluatedHypothesis {
-  const matchedFavorable: Array<{ association: any; findingValue: FindingStatus }> = [];
-  const matchedContrary: Array<{ association: any; findingValue: FindingStatus }> = [];
+  const matchedFavorable: Array<{ association: DiagnosticFindingAssociation; findingValue: FindingStatus }> = [];
+  const matchedContrary: Array<{ association: DiagnosticFindingAssociation; findingValue: FindingStatus }> = [];
   const missingCriticalFindings: string[] = [];
 
   let scoreProbable = 20;
   let scoreCritical = def.dangerLevel === 'critico' ? 80 : def.dangerLevel === 'alto' ? 50 : 20;
   if (def.isTimeSensitive) scoreCritical += 15;
 
-  const collectedLRs: number[] = [];
+  const favorableImpactScore = (impact: DiagnosticFindingAssociation['impact']) =>
+    impact === 'forte_favoravel' ? 30 : impact === 'moderado_favoravel' ? 15 : 8;
+  const contraryImpactScore = (impact: DiagnosticFindingAssociation['impact']) =>
+    impact === 'forte_contrario' ? 35 : impact === 'moderado_contrario' ? 18 : 8;
 
   // 1. Avalia achados favoráveis (apenas achados estruturados e confirmados)
   for (const fav of def.favorableFindings) {
@@ -130,13 +136,16 @@ function evaluateSingleHypothesis(
 
     if (normVal === expectedNorm && normVal !== 'not_assessed' && normVal !== 'unknown') {
       matchedFavorable.push({ association: fav, findingValue: rawVal! });
-      if (fav.impact === 'forte_favoravel') scoreProbable += 30;
-      else if (fav.impact === 'moderado_favoravel') scoreProbable += 15;
-      else scoreProbable += 8;
-
-      if (fav.bayesian?.lrPositive && fav.bayesian.lrPositive > 1) {
-        collectedLRs.push(fav.bayesian.lrPositive);
-      }
+      scoreProbable += favorableImpactScore(fav.impact);
+    } else if (
+      normVal === 'absent' &&
+      expectedNorm === 'present' &&
+      typeof fav.bayesian?.lrNegative === 'number' &&
+      Number.isFinite(fav.bayesian.lrNegative) &&
+      fav.bayesian.lrNegative >= 0
+    ) {
+      matchedContrary.push({ association: fav, findingValue: rawVal! });
+      scoreProbable -= favorableImpactScore(fav.impact);
     } else if (normVal === 'not_assessed' || normVal === 'unknown') {
       if (fav.impact === 'forte_favoravel') {
         missingCriticalFindings.push(fav.findingLabel);
@@ -152,17 +161,12 @@ function evaluateSingleHypothesis(
 
     if (normVal === expectedNorm && normVal !== 'not_assessed' && normVal !== 'unknown') {
       matchedContrary.push({ association: con, findingValue: rawVal! });
-      if (con.impact === 'forte_contrario') scoreProbable -= 35;
-      else if (con.impact === 'moderado_contrario') scoreProbable -= 18;
-      else scoreProbable -= 8;
-
-      if (con.bayesian?.lrNegative && con.bayesian.lrNegative < 1) {
-        collectedLRs.push(con.bayesian.lrNegative);
-      }
+      scoreProbable -= contraryImpactScore(con.impact);
     }
   }
 
-  // 3. Avalia critérios de exclusão formais
+  // 3. Avalia critérios de exclusão formais, preservando a diferença entre
+  // critérios definitivos e achados que apenas reduzem a suspeita.
   let exclusionStatus: { excluded: boolean; reason?: string; caveats?: string } | undefined;
 
   for (const exc of def.exclusionCriteria) {
@@ -179,8 +183,50 @@ function evaluateSingleHypothesis(
         };
         scoreProbable = 0;
         break;
+      } else if (!exclusionStatus) {
+        exclusionStatus = {
+          excluded: false,
+          reason: exc.description,
+          caveats: exc.caveats,
+        };
       }
     }
+  }
+
+  const bayesianEvidence: EvaluatedBayesianEvidence[] = [];
+  const evidenceAssociations = [...def.favorableFindings, ...def.contraryFindings];
+  for (const association of evidenceAssociations) {
+    const observedState = normalizeFindingStatus(state.findings[association.findingId]);
+    const evidence = association.bayesian;
+    if (
+      !evidence ||
+      (observedState !== 'present' && observedState !== 'absent') ||
+      !evidence.validationPopulation.trim() ||
+      !evidence.sourceReference.trim()
+    ) {
+      continue;
+    }
+
+    const likelihoodRatio = observedState === 'present' ? evidence.lrPositive : evidence.lrNegative;
+    if (typeof likelihoodRatio !== 'number' || !Number.isFinite(likelihoodRatio) || likelihoodRatio < 0) {
+      continue;
+    }
+
+    bayesianEvidence.push({
+      findingId: association.findingId,
+      findingLabel: association.findingLabel,
+      observedState,
+      likelihoodRatio,
+      prevalenceValidationCohort: evidence.prevalenceValidationCohort,
+      sensitivity: evidence.sensitivity,
+      specificity: evidence.specificity,
+      confidenceInterval95: evidence.confidenceInterval95,
+      validationPopulation: evidence.validationPopulation,
+      sourceReference: evidence.sourceReference,
+      limitations: [evidence.clinicalNotes, def.knownLimitations].filter(
+        (limitation): limitation is string => Boolean(limitation?.trim()),
+      ),
+    });
   }
 
   // 4. Matriz de Priorização Multidimensional (4 eixos independentes)
@@ -235,58 +281,80 @@ function evaluateSingleHypothesis(
     compositePriority,
   };
 
-  // 5. Determinação de Status
-  let status: HypothesisStatus = 'nao_avaliada';
+  // 5. Determinação de Status: ausência de registro não é evidência negativa.
+  const hasRelevantFinding = [
+    ...def.favorableFindings,
+    ...def.contraryFindings,
+    ...def.exclusionCriteria,
+  ].some((item) => Object.prototype.hasOwnProperty.call(state.findings, 'findingId' in item ? item.findingId : item.requiresFindingId));
 
+  let status: HypothesisStatus;
   if (exclusionStatus?.excluded) {
-    status = 'nao_demonstrada';
-  } else if (matchedFavorable.length > 0 && compositePriority >= 55) {
-    status = 'sustentada';
-  } else if (matchedContrary.length > 0 && compositePriority < 25) {
-    status = 'enfraquecida';
+    status = 'afastada_criterio_validado';
+  } else if (matchedFavorable.length > 0 && matchedContrary.length > 0) {
+    status = 'indeterminada';
+  } else if (exclusionStatus) {
+    status = 'parcialmente_afastada';
   } else if (matchedFavorable.length > 0) {
-    status = 'em_investigacao';
+    status = 'evidencia_favoravel';
+  } else if (matchedContrary.length > 0) {
+    status = 'evidencia_contraria';
   } else {
-    const anyEvaluated = def.favorableFindings.some((f) => {
-      const v = normalizeFindingStatus(state.findings[f.findingId]);
-      return v === 'present' || v === 'absent';
-    });
-    status = anyEvaluated ? 'nao_demonstrada' : 'nao_avaliada';
+    status = hasRelevantFinding ? 'em_investigacao' : 'nao_investigada';
   }
 
   // 6. Cálculo Bayesiano (quando parâmetros válidos existirem)
   let bayesianCalc: EvaluatedHypothesis['bayesianCalculation'];
-  const firstFavWithBayes = def.favorableFindings.find((f) => f.bayesian?.prevalenceValidationCohort);
-  const baselinePrevalence = firstFavWithBayes?.bayesian?.prevalenceValidationCohort ?? 0.15;
+  let bayesianCaution: string | undefined;
+  const singleEvidence = bayesianEvidence.length === 1 ? bayesianEvidence[0] : undefined;
+  if (singleEvidence && singleEvidence.prevalenceValidationCohort !== undefined) {
+    const { combinedLR, cautionNote } = combineLikelihoodRatios([singleEvidence.likelihoodRatio]);
+    const postTest = combinedLR === undefined
+      ? undefined
+      : calculatePostTest(singleEvidence.prevalenceValidationCohort, combinedLR);
 
-  if (collectedLRs.length > 0) {
-    const { combinedLR, cautionNote } = combineLikelihoodRatios(collectedLRs, false);
-    const postTest = calculatePostTest(baselinePrevalence, combinedLR);
-
-    if (postTest.isValid) {
+    if (postTest?.isValid && combinedLR !== undefined) {
+      const predictiveValues =
+        singleEvidence.sensitivity !== undefined && singleEvidence.specificity !== undefined
+          ? calculatePredictiveValues(
+              singleEvidence.sensitivity,
+              singleEvidence.specificity,
+              singleEvidence.prevalenceValidationCohort,
+            )
+          : undefined;
       bayesianCalc = {
-        preTestProb: baselinePrevalence,
+        preTestProb: singleEvidence.prevalenceValidationCohort,
         combinedLR,
         postTestProb: postTest.postTestProbability,
-        interpretation:
-          postTest.postTestProbability > 0.6
-            ? 'Alta probabilidade pós-teste baseada nos achados documentados.'
-            : postTest.postTestProbability < 0.05
-              ? 'Muito baixa probabilidade pós-teste.'
-              : 'Probabilidade pós-teste intermediária; investigação adicional necessária.',
+        interpretation: 'Estimativa condicionada à população de validação e ao achado documentado.',
         isEstimateReliable: true,
         cautionNote,
+        sourceReference: singleEvidence.sourceReference,
+        validationPopulation: singleEvidence.validationPopulation,
+        limitations: singleEvidence.limitations,
+        positivePredictiveValue: predictiveValues?.isValid
+          ? predictiveValues.positivePredictiveValue
+          : undefined,
+        negativePredictiveValue: predictiveValues?.isValid
+          ? predictiveValues.negativePredictiveValue
+          : undefined,
       };
     }
+  } else if (bayesianEvidence.length > 1) {
+    bayesianCaution = combineLikelihoodRatios(bayesianEvidence.map((item) => item.likelihoodRatio)).cautionNote;
+  } else if (singleEvidence) {
+    bayesianCaution = 'Probabilidade pós-teste não calculada: prevalência da população de validação não informada.';
   }
 
   let investigationGuidance = '';
-  if (status === 'sustentada') {
-    investigationGuidance = `Hipótese fortemente compatível com o quadro atual (${matchedFavorable.length} achados favoráveis). Proceder com confirmação diagnóstica e conduta direcionada.`;
+  if (status === 'evidencia_favoravel') {
+    investigationGuidance = `Hipótese apoiada por ${matchedFavorable.length} achado(s) documentado(s); ainda requer correlação clínica e confirmação apropriada.`;
   } else if (def.dangerLevel === 'critico' && !exclusionStatus?.excluded) {
     investigationGuidance = `Condição crítica ativa. Exige busca ativa de sinais de alarme e propedêutica confirmatória antes de descartar.`;
-  } else if (status === 'enfraquecida') {
-    investigationGuidance = `Achados contrários documentados reduzem a probabilidade, manter cautela se coexistirem fatores de risco.`;
+  } else if (status === 'evidencia_contraria' || status === 'parcialmente_afastada') {
+    investigationGuidance = `Há evidência que reduz a suspeita, mas a hipótese não foi afastada por critério validado.`;
+  } else if (status === 'indeterminada') {
+    investigationGuidance = 'Há achados favoráveis e contrários; manter a incerteza e considerar investigação adicional.';
   } else {
     investigationGuidance = `Investigar com anamnese focada e exames pertinentes conforme o contexto clínico.`;
   }
@@ -301,6 +369,8 @@ function evaluateSingleHypothesis(
     matchedContraryFindings: matchedContrary,
     missingCriticalFindings,
     exclusionStatus,
+    bayesianEvidence,
+    bayesianCaution,
     isUnconsideredDangerous: false,
     investigationGuidance,
     bayesianCalculation: bayesianCalc,

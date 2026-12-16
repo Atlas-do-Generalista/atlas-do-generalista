@@ -96,22 +96,23 @@ describe('IDG — Raciocínio Bayesiano e Evidência Diagnóstica', () => {
   });
 
   describe('Combinação de Razões de Verossimilhança (combineLikelihoodRatios)', () => {
-    it('deve aplicar atenuação conservadora quando há múltiplos achados para evitar inflação artificial', () => {
-      const lrs = [5.0, 4.0, 3.0];
-      const resultConservative = combineLikelihoodRatios(lrs, false);
-      const resultNaive = combineLikelihoodRatios(lrs, true);
+    it('retorna uma RV isolada sem combiná-la', () => {
+      const result = combineLikelihoodRatios([5.0]);
 
-      // A combinação ingênua daria 5 * 4 * 3 = 60
-      expect(resultNaive.combinedLR).toBeCloseTo(60, 1);
-      // A combinação conservadora deve amortecer o efeito dependente (menor que 60)
-      expect(resultConservative.combinedLR).toBeLessThan(60);
-      expect(resultConservative.combinedLR).toBeGreaterThan(5.0);
-      expect(resultConservative.cautionNote.toLowerCase()).toContain('atenuação');
+      expect(result.combinedLR).toBe(5.0);
     });
 
-    it('retorna LR = 1.0 para lista vazia', () => {
-      const res = combineLikelihoodRatios([]);
-      expect(res.combinedLR).toBe(1.0);
+    it('não combina múltiplas RV sem independência condicional validada', () => {
+      const result = combineLikelihoodRatios([5.0, 4.0, 3.0]);
+
+      expect(result.combinedLR).toBeUndefined();
+      expect(result.cautionNote.toLowerCase()).toContain('não combinada');
+    });
+
+    it('não inventa uma RV neutra quando a lista está vazia', () => {
+      const result = combineLikelihoodRatios([]);
+
+      expect(result.combinedLR).toBeUndefined();
     });
   });
 });

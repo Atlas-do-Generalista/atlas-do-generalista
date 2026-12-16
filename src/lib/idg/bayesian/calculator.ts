@@ -165,45 +165,17 @@ export function calculatePredictiveValues(
  */
 export function combineLikelihoodRatios(
   lrs: number[],
-  areAssumedIndependent = false,
-): { combinedLR: number; cautionNote: string } {
-  if (lrs.length === 0) {
-    return { combinedLR: 1.0, cautionNote: 'Nenhum achado com RV documentada.' };
-  }
-
-  if (lrs.length === 1) {
+): { combinedLR?: number; cautionNote: string } {
+  if (lrs.length === 1 && Number.isFinite(lrs[0]) && lrs[0] >= 0) {
     return {
       combinedLR: lrs[0],
       cautionNote: 'Baseado em achado único com razão de verossimilhança validada.',
     };
   }
 
-  if (areAssumedIndependent) {
-    const rawMultiplication = lrs.reduce((acc, curr) => acc * curr, 1.0);
-    return {
-      combinedLR: rawMultiplication,
-      cautionNote:
-        'Atenção: multiplicação bayesiana ingênua. Assume independência condicional completa entre os achados.',
-    };
-  }
-
-  // Atenuação conservadora: aplica raiz enésima amortecida para achados potencialmente correlacionados
-  // Evita que múltiplos achados de dor aguda resultem em LR de 1000x artificial.
-  // Regra clínica responsável: o achado mais forte prevalece com 100% de peso; achados adicionais contribuem com peso decrescente.
-  const sorted = [...lrs].sort((a, b) => Math.abs(Math.log(b)) - Math.abs(Math.log(a)));
-  let logCombined = Math.log(sorted[0]);
-
-  for (let i = 1; i < sorted.length; i++) {
-    // Fator de decaimento por correlação clínica esperada
-    const dampeningFactor = 1 / (i + 1);
-    logCombined += Math.log(sorted[i]) * dampeningFactor;
-  }
-
-  const combinedLR = Math.exp(logCombined);
-
   return {
-    combinedLR,
-    cautionNote:
-      'Combinação conservadora com atenuação de dependência condicional. Achados clínicos da mesma síndrome frequentemente compartilham variância.',
+    cautionNote: lrs.length === 0
+      ? 'Nenhum achado com RV documentada.'
+      : 'RV não combinada: não há independência condicional validada para estes achados.',
   };
 }

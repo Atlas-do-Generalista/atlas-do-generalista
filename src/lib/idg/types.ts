@@ -37,11 +37,13 @@ export function normalizeFindingStatus(status: FindingStatus | string | undefine
 }
 
 export type HypothesisStatus =
-  | 'nao_avaliada'
+  | 'nao_investigada'
   | 'em_investigacao'
-  | 'sustentada'
-  | 'enfraquecida'
-  | 'nao_demonstrada'
+  | 'evidencia_favoravel'
+  | 'evidencia_contraria'
+  | 'parcialmente_afastada'
+  | 'afastada_criterio_validado'
+  | 'indeterminada'
   | 'confirmada';
 
 export type HypothesisCategory =
@@ -190,10 +192,24 @@ export interface ScoreAdapterResult {
 
 export interface MultidimensionalScores {
   compatibility: number; // 0 a 100: compatibilidade com achados atuais
-  diagnosticProbability: number; // 0 a 100: probabilidade pré-teste/clínica
+  diagnosticProbability: number; // Pontuação heurística relativa; não é uma probabilidade calibrada
   severity: number; // 0 a 100: gravidade potencial (letalidade/morbidade)
   urgency: number; // 0 a 100: urgência de intervenção
   compositePriority: number; // Score final de ordenação ponderado
+}
+
+export interface EvaluatedBayesianEvidence {
+  findingId: string;
+  findingLabel: string;
+  observedState: 'present' | 'absent';
+  likelihoodRatio: number;
+  prevalenceValidationCohort?: number;
+  sensitivity?: number;
+  specificity?: number;
+  confidenceInterval95?: BayesianEvidence['confidenceInterval95'];
+  validationPopulation: string;
+  sourceReference: string;
+  limitations: string[];
 }
 
 export interface EvaluatedHypothesis {
@@ -210,6 +226,8 @@ export interface EvaluatedHypothesis {
     reason?: string;
     caveats?: string;
   };
+  bayesianEvidence: EvaluatedBayesianEvidence[];
+  bayesianCaution?: string;
   isUnconsideredDangerous: boolean;
   investigationGuidance: string;
   bayesianCalculation?: {
@@ -219,6 +237,11 @@ export interface EvaluatedHypothesis {
     interpretation: string;
     isEstimateReliable: boolean;
     cautionNote: string;
+    sourceReference: string;
+    validationPopulation: string;
+    limitations: string[];
+    positivePredictiveValue?: number;
+    negativePredictiveValue?: number;
   };
 }
 
