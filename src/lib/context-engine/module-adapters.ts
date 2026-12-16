@@ -1,6 +1,10 @@
 import type { PatientSessionState } from '../patient-state/types';
 import { calcularIdadeRealAnos } from '../eligibility/pediatric-age';
-import { avaliarContextoClinico, type ResumoMotorContexto } from './context-engine';
+import {
+  avaliarContextoClinico,
+  hasClinicalValue,
+  type ResumoMotorContexto,
+} from './context-engine';
 
 export interface ContextoModulosEspecializados {
   gestacao: {
@@ -34,7 +38,10 @@ export function avaliarModulosEspecializados(
   const mental = session.mentalState || {};
 
   const gestacaoAtiva = Boolean(
-    obs.dum || obs.usgData || obs.pesoPreGestacionalKg !== undefined || obs.pesoAtualKg !== undefined,
+    hasClinicalValue(obs.dum) ||
+    hasClinicalValue(obs.usgData) ||
+    hasClinicalValue(obs.pesoPreGestacionalKg) ||
+    hasClinicalValue(obs.pesoAtualKg),
   );
 
   let idadeRealAnos: number | undefined;
@@ -47,8 +54,8 @@ export function avaliarModulosEspecializados(
 
   const pediatriaAtiva = Boolean(
     (idadeRealAnos !== undefined && idadeRealAnos < 18) ||
-    ped.pesoNascerGramas !== undefined ||
-    ped.perimetroCefalicoCm !== undefined,
+    hasClinicalValue(ped.pesoNascerGramas) ||
+    hasClinicalValue(ped.perimetroCefalicoCm),
   );
 
   const possuiEstadoMental = Boolean(

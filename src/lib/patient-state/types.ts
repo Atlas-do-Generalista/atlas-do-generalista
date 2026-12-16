@@ -33,6 +33,7 @@ export interface UpdateGeneralOptions {
   estado?: EstadoAvaliacaoClinica;
   unidadeCanonica?: string;
   derivacao?: DerivacaoDadoClinico;
+  derivacoes?: Record<string, DerivacaoDadoClinico>;
   timestamp?: string;
   force?: boolean;
 }

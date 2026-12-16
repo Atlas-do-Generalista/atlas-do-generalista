@@ -16,6 +16,38 @@ import {
   type OrigemDadoClinico,
 } from '../calc-engine/types';
 import { createEmptyPatientSession, validateAndSanitizeSessionState } from './validator';
+import { DERIVED_FIELD_DEPENDENCIES } from './derived-dependencies';
+
+function invalidateDerivedFields(
+  general: Record<string, unknown>,
+  metadata: RegistroMetadadosClinicos,
+  changedFields: Iterable<string>,
+  explicitlyUpdated: ReadonlySet<string> = new Set(),
+): boolean {
+  const pending = [...changedFields];
+  const invalidated = new Set<string>();
+
+  while (pending.length > 0) {
+    const changedField = pending.pop()!;
+    for (const [derivedField, dependencies] of Object.entries(DERIVED_FIELD_DEPENDENCIES)) {
+      if (
+        !dependencies.includes(changedField) ||
+        explicitlyUpdated.has(derivedField) ||
+        invalidated.has(derivedField) ||
+        metadata[derivedField]?.origem !== 'derivado'
+      ) {
+        continue;
+      }
+
+      delete general[derivedField];
+      delete metadata[derivedField];
+      invalidated.add(derivedField);
+      pending.push(derivedField);
+    }
+  }
+
+  return invalidated.size > 0;
+}
 
 function isBrowser(): boolean {
   return typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined';
@@ -86,6 +118,82 @@ export function canOverwriteClinicalField(
   }
 
   return { allowed: true };
+}
+
+export interface ValidatedGeneralContext {
+  data: Record<string, unknown>;
+  metadata: RegistroMetadadosClinicos;
+}
+
+/**
+ * Retorna somente dados gerais avaliados e coerentes com seus metadados.
+ * Derivações também precisam apontar para campos-base ainda válidos.
+ */
+export function getValidatedGeneralContext(session: PatientSessionState): ValidatedGeneralContext {
+  const general = session.general || {};
+  const metadata = (general._meta || {}) as RegistroMetadadosClinicos;
+  const data: Record<string, unknown> = {};
+  const validatedMetadata: RegistroMetadadosClinicos = {};
+  const validOrigins = new Set<OrigemDadoClinico>(['manual', 'importado', 'derivado', 'legado']);
+
+  const isValidField = (key: string, visiting = new Set<string>()): boolean => {
+    const value = general[key];
+    const meta = metadata[key];
+    if (
+      key === '_meta' ||
+      value === undefined ||
+      value === null ||
+      (typeof value === 'string' && value.trim() === '') ||
+      (typeof value === 'number' && !Number.isFinite(value)) ||
+      typeof value === 'object' ||
+      !meta ||
+      meta.estado !== 'avaliado' ||
+      !validOrigins.has(meta.origem) ||
+      !Object.is(meta.valor, value) ||
+      Number.isNaN(Date.parse(meta.timestamp))
+    ) {
+      return false;
+    }
+
+    const expectedUnit = UNIDADES_CANONICAS[key];
+    if (expectedUnit && meta.unidadeCanonica !== expectedUnit) return false;
+    if (meta.origem !== 'derivado') return true;
+
+    const derivacao = meta.derivacao;
+    if (
+      !derivacao ||
+      !Array.isArray(derivacao.camposBase) ||
+      derivacao.camposBase.length === 0 ||
+      !derivacao.executadoEm ||
+      Number.isNaN(Date.parse(derivacao.executadoEm)) ||
+      Date.parse(meta.timestamp) !== Date.parse(derivacao.executadoEm) ||
+      visiting.has(key)
+    ) {
+      return false;
+    }
+
+    const nextVisiting = new Set(visiting);
+    nextVisiting.add(key);
+    const derivationTime = Date.parse(derivacao.executadoEm);
+    return derivacao.camposBase.every((base) =>
+      isValidField(base, nextVisiting) &&
+      Date.parse(metadata[base].timestamp) <= derivationTime
+    );
+  };
+
+  for (const key of Object.keys(general)) {
+    if (!isValidField(key)) continue;
+    data[key] = general[key];
+    const meta = metadata[key];
+    validatedMetadata[key] = {
+      ...meta,
+      derivacao: meta.derivacao
+        ? { ...meta.derivacao, camposBase: meta.derivacao.camposBase ? [...meta.derivacao.camposBase] : undefined }
+        : undefined,
+    };
+  }
+
+  return { data, metadata: validatedMetadata };
 }
 
 /**
@@ -169,6 +277,8 @@ export function updateGeneralData(
   const currentGeneral = { ...(current.general || {}) } as Record<string, unknown>;
   const currentMeta = { ...((currentGeneral._meta || {}) as RegistroMetadadosClinicos) };
   let changed = false;
+  const changedFields = new Set<string>();
+  const acceptedFields = new Set<string>();
   let conflicts = [...(current.clinicalConflicts || [])];
 
   const now = options?.timestamp || new Date().toISOString();
@@ -183,17 +293,19 @@ export function updateGeneralData(
       origem: defaultOrigem,
       estado: options?.estado || (val === null || val === undefined ? 'nao_avaliado' : 'avaliado'),
       timestamp: now,
-      derivacao: options?.derivacao,
+      derivacao: options?.derivacoes?.[key] || options?.derivacao,
     };
 
     const check = canOverwriteClinicalField(currentMeta[key], incomingMeta, options?.force);
     if (check.allowed) {
+      acceptedFields.add(key);
       const sameValue = Object.is(currentGeneral[key], val);
       const sameMetadata = JSON.stringify(currentMeta[key]) === JSON.stringify(incomingMeta);
       if (!sameValue || !sameMetadata) {
         currentGeneral[key] = val;
         currentMeta[key] = incomingMeta;
         changed = true;
+        changedFields.add(key);
       }
       if (options?.force) {
         conflicts = conflicts.map((conflict) =>
@@ -231,6 +343,12 @@ export function updateGeneralData(
 
   if (!changed) return current;
 
+  changed = invalidateDerivedFields(
+    currentGeneral,
+    currentMeta,
+    changedFields,
+    acceptedFields,
+  ) || changed;
   currentGeneral._meta = currentMeta;
   const updated: PatientSessionState = {
     ...current,
@@ -337,6 +455,7 @@ export function removeGeneralFields(fields: string[]): PatientSessionState {
 
   if (!changed) return current;
 
+  changed = invalidateDerivedFields(currentGeneral, currentMeta, fields) || changed;
   currentGeneral._meta = currentMeta;
   const updated: PatientSessionState = {
     ...current,

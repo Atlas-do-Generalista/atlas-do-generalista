@@ -4,6 +4,13 @@ import { registry } from '../calc-engine/registry';
 import { calcularDisponiveis } from '../calc-engine/engine';
 import { avaliarElegibilidade } from '../eligibility/evaluator';
 import type { ResultadoElegibilidade } from '../eligibility/types';
+import { getValidatedGeneralContext } from '../patient-state/session-store';
+
+export function hasClinicalValue(value: unknown): boolean {
+  if (value === undefined || value === null) return false;
+  if (typeof value === 'string') return value.trim() !== '';
+  return typeof value !== 'number' || Number.isFinite(value);
+}
 
 export type CategoriaFerramentaContexto =
   | 'elegivel_calculada'
@@ -45,11 +52,12 @@ export function avaliarContextoClinico(
   session: PatientSessionState,
   opcoes?: { gestante?: boolean; dataNascimento?: string; dataReferencia?: string },
 ): ResumoMotorContexto {
-  const general = (session.general || {}) as ContextoPaciente;
+  const { data: validatedGeneral } = getValidatedGeneralContext(session);
+  const general = validatedGeneral as ContextoPaciente;
   const gestante = opcoes?.gestante ?? Boolean(
-    session.obstetric?.dum ||
-    session.obstetric?.usgData ||
-    session.obstetric?.pesoPreGestacionalKg !== undefined,
+    hasClinicalValue(session.obstetric?.dum) ||
+    hasClinicalValue(session.obstetric?.usgData) ||
+    hasClinicalValue(session.obstetric?.pesoPreGestacionalKg),
   );
 
   const resultadosCalculo = calcularDisponiveis(general, registry);
