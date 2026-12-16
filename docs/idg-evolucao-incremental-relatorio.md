@@ -125,5 +125,5 @@ Não foi feito merge.
 
 - Branch: `agents/agente-4-evoluc-a-o-do-i-ndice`
 - Commit de implementação: `67c6711`.
-- PR: a registrar após publicação da branch.
+- PR: [#28](https://github.com/Atlas-do-Generalista/atlas-do-generalista/pull/28).
 - Merge e deploy: não realizados.
