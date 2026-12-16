@@ -139,8 +139,20 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <input name="temperature" type="number" min="25" max="45" step="0.1" inputmode="decimal" />
           </label>
           <label class="field">
-            <span>SpO₂ <small>(%)</small></span>
+            <span>SpO₂ <small>(%; informe se em ar ambiente)</small></span>
             <input name="spo2" type="number" min="0" max="100" step="1" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span>Condição de medida da SpO₂</span>
+            <select name="spo2Context">
+              <option value="unknown">Não informado</option>
+              <option value="room-air">Em ar ambiente</option>
+              <option value="supplemental-oxygen">Com oxigênio suplementar</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Tempo de enchimento capilar <small>(segundos)</small></span>
+            <input name="capillaryRefillSeconds" type="number" min="0" max="120" step="0.1" inputmode="decimal" />
           </label>
           <label class="field">
             <span>Pressão sistólica <small>(mmHg)</small></span>
@@ -150,13 +162,22 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <span>Pressão diastólica <small>(mmHg)</small></span>
             <input name="diastolicBp" type="number" min="0" max="200" step="1" inputmode="numeric" />
           </label>
+          <label class="field">
+            <span>Avaliação de doença febril</span>
+            <select name="febrileIllness">
+              <option value="unknown">Não informado</option>
+              <option value="yes">Sim</option>
+              <option value="no">Não</option>
+            </select>
+          </label>
         </div>
         <output id="vitals-result" class="result-panel" aria-live="polite">
           Sem valores registrados.
         </output>
         <p class="reference-note">
-          Limites pediátricos por idade e percentis de pressão arterial por idade/sexo/estatura
-          aguardam tabelas e validação de referência; não são usados pontos de corte de adultos.
+          Os critérios numéricos exibidos abaixo são critérios de alerta para doença febril em menores de 5 anos
+          (NICE NG143), não faixas de normalidade nem substitutos de tendência clínica. Não se aplicam a crianças
+          com 5 anos ou mais; não são usados limites adultos. A SpO₂ só é interpretada se medida em ar ambiente.
         </p>
       </section>
 
@@ -207,6 +228,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             </select>
           </label>
         </fieldset>
+        <div id="under-five-sign-fields" aria-label="Sinais clínicos para avaliação de doença febril em menores de cinco anos"></div>
+        <div id="fever-risk-result" class="alerts-list" aria-live="assertive" aria-atomic="true">
+          Selecione se a avaliação é de doença febril para habilitar os critérios etários aplicáveis.
+        </div>
         <div id="alerts-result" class="alerts-list" aria-live="assertive" aria-atomic="true"></div>
         <label class="field">
           <span>Exame físico direcionado / itens avaliados</span>
@@ -226,13 +251,36 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <p>Resultados matemáticos com memória de cálculo; não constituem uma prescrição.</p>
           </div>
         </div>
+        <div class="field-grid">
+          <label class="field">
+            <span>Não é possível usar a via enteral?</span>
+            <select name="unableToReceiveEnteralFluids">
+              <option value="unknown">Não informado</option>
+              <option value="yes">Sim</option>
+              <option value="no">Não</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Há condição que exige manejo hídrico especializado?</span>
+            <select name="specializedFluidContext">
+              <option value="unknown">Não informado</option>
+              <option value="yes">Sim</option>
+              <option value="no">Não</option>
+            </select>
+          </label>
+        </div>
         <output id="fluid-result" class="result-panel" aria-live="polite">
-          Informe o peso para calcular o volume matemático de manutenção por Holliday-Segar.
+          Informe idade, peso, via enteral e contexto clínico para avaliar se a estimativa pode ser exibida.
         </output>
         <div class="reference-note">
-          Holliday-Segar estima manutenção basal. O cálculo não contempla déficit, perdas em curso,
-          reanimação, composição da solução, restrições ou condições clínicas; não iniciar hidratação
-          com base apenas neste resultado.
+          Holliday-Segar é apenas uma estimativa matemática de manutenção intravenosa para crianças de 1 mês a
+          menores de 18 anos quando a via enteral não é possível. Neonatos, doença aguda, distúrbios
+          hidroeletrolíticos, perdas em curso e condições cardíacas, renais ou hepáticas exigem avaliação e
+          protocolos específicos; crianças doentes podem necessitar de menos que a manutenção integral. O
+          resultado não define solução, indicação, déficit, perdas ou prescrição.
+          <a href="https://www.rch.org.au/clinicalguide/guideline_index/Intravenous_fluids/" target="_blank" rel="noreferrer">
+            Referência RCH — fluidos intravenosos
+          </a>
         </div>
         <div class="medication-note" role="note">
           <strong>Posologia automatizada indisponível.</strong>
@@ -270,6 +318,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <a href="https://www.who.int/tools/child-growth-standards/standards" target="_blank" rel="noreferrer">OMS — Child Growth Standards</a>
       <a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-crianca/caderneta" target="_blank" rel="noreferrer">Ministério da Saúde — Caderneta da Criança</a>
       <a href="https://www.gov.br/saude/pt-br/vacinacao/calendario" target="_blank" rel="noreferrer">Ministério da Saúde — Calendário de Vacinação</a>
+      <a href="https://www.nice.org.uk/guidance/ng143/chapter/recommendations" target="_blank" rel="noreferrer">NICE NG143 — doença febril em menores de 5 anos</a>
+      <a href="https://www.rch.org.au/clinicalguide/guideline_index/Dehydration/" target="_blank" rel="noreferrer">RCH — avaliação clínica da desidratação</a>
+      <a href="https://www.rch.org.au/clinicalguide/guideline_index/Intravenous_fluids/" target="_blank" rel="noreferrer">RCH — fluidos intravenosos e limites de aplicação</a>
     </footer>
   </main>
 </StarlightPage>
