@@ -18,6 +18,8 @@ import { getPatientSession } from '../../patient-state';
 export class InMemoryIDGStore {
   private state: IDGState;
   private listeners: Array<(evaluation: IDGEvaluation, state: IDGState) => void> = [];
+  private importedFindingIds = new Set<string>();
+  private manualFindingIds = new Set<string>();
   private hasInteracted = false;
 
   constructor(initialPresentations: ClinicalPresentationId[] = []) {
@@ -123,6 +125,8 @@ export class InMemoryIDGStore {
   }
 
   setFinding(findingId: string, status: FindingStatus): void {
+    this.importedFindingIds.delete(findingId);
+    this.manualFindingIds.add(findingId);
     this.state.findings = {
       ...this.state.findings,
       [findingId]: status,
@@ -133,6 +137,10 @@ export class InMemoryIDGStore {
   }
 
   batchSetFindings(patch: Record<string, FindingStatus>): void {
+    for (const findingId of Object.keys(patch)) {
+      this.importedFindingIds.delete(findingId);
+      this.manualFindingIds.add(findingId);
+    }
     this.state.findings = {
       ...this.state.findings,
       ...patch,
@@ -192,11 +200,15 @@ export class InMemoryIDGStore {
         findingsPatch['hipoxemia_grave'] = 'presente';
       }
 
-      if (Object.keys(findingsPatch).length > 0) {
-        this.state.findings = {
-          ...this.state.findings,
-          ...findingsPatch,
-        };
+      for (const findingId of this.importedFindingIds) {
+        delete this.state.findings[findingId];
+      }
+      this.importedFindingIds.clear();
+
+      for (const [findingId, status] of Object.entries(findingsPatch)) {
+        if (this.manualFindingIds.has(findingId)) continue;
+        this.state.findings[findingId] = status;
+        this.importedFindingIds.add(findingId);
       }
 
       this.notify();
@@ -211,6 +223,8 @@ export class InMemoryIDGStore {
    */
   reset(): void {
     this.hasInteracted = false;
+    this.importedFindingIds.clear();
+    this.manualFindingIds.clear();
     this.state = {
       presentations: [],
       freeTextDescription: '',
