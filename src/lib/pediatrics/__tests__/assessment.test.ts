@@ -4,7 +4,9 @@ import {
   calculateCorrectedAge,
   calculateHollidaySegar,
   calculatePediatricAge,
+  evaluateHollidaySegarApplicability,
   evaluatePediatricRedFlags,
+  evaluateUnderFiveFeverAssessment,
 } from '../assessment';
 
 describe('avaliação pediátrica', () => {
@@ -45,6 +47,8 @@ describe('avaliação pediátrica', () => {
   it('calcula IMC sem aplicar percentil ou classificação pediátrica', () => {
     expect(calculateBmi(15, 100)).toEqual({ status: 'determined', value: 15 });
     expect(calculateBmi(0, 100).status).toBe('error');
+    expect(calculateBmi(15, 19.9).status).toBe('error');
+    expect(calculateBmi(301, 100).status).toBe('error');
   });
 
   it('calcula manutenção Holliday-Segar e detalha as faixas de peso', () => {
@@ -59,6 +63,189 @@ describe('avaliação pediátrica', () => {
       },
     });
     expect(calculateHollidaySegar(Number.NaN).status).toBe('error');
+    expect(calculateHollidaySegar(300)).toMatchObject({
+      status: 'determined',
+      value: { totalMlPerDay: 7100 },
+    });
+    expect(calculateHollidaySegar(300.01).status).toBe('error');
+    expect(calculateHollidaySegar(Number.MAX_VALUE).status).toBe('error');
+  });
+
+  it('limita Holliday-Segar à faixa publicada e exige contexto de aplicação', () => {
+    const applicable = {
+      unableToReceiveEnteralFluids: true,
+      specializedFluidContext: false,
+    };
+    expect(evaluateHollidaySegarApplicability({
+      ageInCompletedMonths: 1,
+      ...applicable,
+    })).toEqual({ status: 'determined', value: true });
+    expect(evaluateHollidaySegarApplicability({
+      ageInCompletedMonths: 215,
+      ...applicable,
+    })).toEqual({ status: 'determined', value: true });
+    expect(evaluateHollidaySegarApplicability({
+      ageInCompletedMonths: 0,
+      ...applicable,
+    }).status).toBe('indeterminate');
+    expect(evaluateHollidaySegarApplicability({
+      ageInCompletedMonths: 216,
+      ...applicable,
+    }).status).toBe('indeterminate');
+    expect(evaluateHollidaySegarApplicability({
+      unableToReceiveEnteralFluids: true,
+      specializedFluidContext: false,
+    }).status).toBe('indeterminate');
+  });
+
+  it('não estima manutenção quando a via enteral é possível ou há contexto hídrico especial', () => {
+    expect(evaluateHollidaySegarApplicability({
+      ageInCompletedMonths: 12,
+      unableToReceiveEnteralFluids: false,
+      specializedFluidContext: false,
+    }).status).toBe('indeterminate');
+    expect(evaluateHollidaySegarApplicability({
+      ageInCompletedMonths: 12,
+      unableToReceiveEnteralFluids: true,
+      specializedFluidContext: true,
+    }).status).toBe('indeterminate');
+  });
+
+  it('aplica critérios NICE de risco febril somente na faixa etária validada e respeita os limites exatos', () => {
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 2,
+      febrileIllness: true,
+      temperatureC: 38,
+    })).toMatchObject({
+      status: 'determined',
+      value: [{ priority: 'critical', title: 'Critério de alto risco' }],
+    });
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 3,
+      febrileIllness: true,
+      temperatureC: 39,
+    })).toMatchObject({
+      status: 'determined',
+      value: [{ priority: 'attention', title: 'Critério de risco intermediário' }],
+    });
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 6,
+      febrileIllness: true,
+      temperatureC: 38.9,
+      respiratoryRate: 50,
+    })).toMatchObject({
+      status: 'determined',
+      value: [{ priority: 'informational', title: 'Avaliação incompleta' }],
+    });
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 6,
+      febrileIllness: true,
+      temperatureC: 38.9,
+      respiratoryRate: 51,
+    })).toMatchObject({
+      status: 'determined',
+      value: [{ priority: 'attention', title: 'Critério de risco intermediário' }],
+    });
+  });
+
+  it('não presume baixo risco quando os dados estão incompletos nem extrapola os limites NICE', () => {
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 60,
+      febrileIllness: true,
+      temperatureC: 39,
+    }).status).toBe('indeterminate');
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 12,
+      febrileIllness: false,
+      temperatureC: 37,
+    }).status).toBe('indeterminate');
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 12,
+      febrileIllness: true,
+    })).toMatchObject({
+      status: 'determined',
+      value: [{ priority: 'informational', title: 'Avaliação incompleta' }],
+    });
+  });
+
+  it('respeita os limites exatos de frequência cardíaca, SpO₂ e enchimento capilar', () => {
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 11,
+      febrileIllness: true,
+      heartRate: 160,
+    })).toMatchObject({
+      status: 'determined',
+      value: [{ priority: 'informational', title: 'Avaliação incompleta' }],
+    });
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 11,
+      febrileIllness: true,
+      heartRate: 161,
+    })).toMatchObject({
+      status: 'determined',
+      value: [{ priority: 'attention', title: 'Critério de risco intermediário' }],
+    });
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 24,
+      febrileIllness: true,
+      spo2PercentInRoomAir: 95,
+    })).toMatchObject({
+      status: 'determined',
+      value: [{ priority: 'attention', title: 'Critério de risco intermediário' }],
+    });
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 24,
+      febrileIllness: true,
+      capillaryRefillSeconds: 2.9,
+    })).toMatchObject({
+      status: 'determined',
+      value: [{ priority: 'informational', title: 'Avaliação incompleta' }],
+    });
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 24,
+      febrileIllness: true,
+      capillaryRefillSeconds: 3,
+    })).toMatchObject({
+      status: 'determined',
+      value: [{ priority: 'attention', title: 'Critério de risco intermediário' }],
+    });
+  });
+
+  it('prioriza alto risco, respeita meses completos e rejeita sinais vitais extremos', () => {
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 18,
+      febrileIllness: true,
+      temperatureC: 48,
+      signs: { 'no-social-response': 'present' },
+    })).toMatchObject({
+      status: 'determined',
+      value: [{ priority: 'critical', title: 'Critério de alto risco' }],
+    });
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 12,
+      ageDaysAfterCompletedMonth: 1,
+      febrileIllness: true,
+      temperatureC: 38,
+      respiratoryRate: 41,
+    })).toMatchObject({
+      status: 'determined',
+      value: [{ priority: 'attention', title: 'Critério de risco intermediário' }],
+    });
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 12,
+      febrileIllness: true,
+      temperatureC: 48,
+    }).status).toBe('error');
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 12,
+      febrileIllness: true,
+      respiratoryRate: -1,
+    }).status).toBe('error');
+    expect(evaluateUnderFiveFeverAssessment({
+      ageInCompletedMonths: 12,
+      ageDaysAfterCompletedMonth: 31,
+      febrileIllness: true,
+    }).status).toBe('error');
   });
 
   it('prioriza sinal de alerta explicitamente presente sem rebaixá-lo por dados faltantes', () => {
