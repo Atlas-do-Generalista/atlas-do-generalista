@@ -124,6 +124,6 @@ Não foi feito merge.
 ## Entrega
 
 - Branch: `agents/agente-4-evoluc-a-o-do-i-ndice`
-- Commit: a registrar após a criação do commit de entrega.
+- Commit de implementação: `67c6711`.
 - PR: a registrar após publicação da branch.
 - Merge e deploy: não realizados.
