@@ -1,1 +1,512 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Criança — avaliação pediátrica',
+    description:
+      'Coleta pediátrica, idade corrigida, cálculos auxiliares e registros explícitos de sinais de alerta.',
+    tableOfContents: false,
+  }}
+>
+  <main class="child-page">
+    <nav class="top-nav" aria-label="Navegação">
+      <a class="back-link" href={`${base}/calculadora/`}>← Voltar ao Motor de Decisão Clínica</a>
+      <button type="reset" form="child-form" class="btn-clear">Limpar formulário</button>
+    </nav>
+
+    <header class="page-header">
+      <div class="eyebrow">MOTOR DE DECISÃO CLÍNICA · PEDIATRIA</div>
+      <h1>Avaliação da criança</h1>
+      <p>
+        Registre idade, medidas, sinais vitais, queixa e sinais de alerta. Os cálculos disponíveis
+        mostram a memória de cálculo; recursos sem tabela clínica validada permanecem explicitamente
+        indisponíveis, sem inferir normalidade.
+      </p>
+      <aside class="safety-notice" role="note">
+        <strong>Apoio à decisão, não prescrição.</strong>
+        Esta página não substitui julgamento clínico, protocolos locais ou avaliação presencial.
+        Valores ausentes ou não avaliados não são interpretados como normais.
+      </aside>
+    </header>
+
+    <form id="child-form" class="clinical-form" autocomplete="off">
+      <section class="form-section" aria-labelledby="age-heading">
+        <div class="section-title">
+          <span class="section-number">01</span>
+          <div>
+            <h2 id="age-heading">Idade e nascimento prematuro</h2>
+            <p>A idade é calculada a partir das datas, sem presumir idade quando faltam dados.</p>
+          </div>
+        </div>
+        <div class="field-grid">
+          <label class="field">
+            <span>Data de nascimento</span>
+            <input name="birthDate" type="date" required />
+          </label>
+          <label class="field">
+            <span>Data da avaliação</span>
+            <input name="referenceDate" type="date" required />
+          </label>
+          <label class="field">
+            <span>Nasceu antes de 37 semanas?</span>
+            <select name="prematurity">
+              <option value="unknown">Não informado</option>
+              <option value="no">Não</option>
+              <option value="yes">Sim</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Idade gestacional ao nascer — semanas</span>
+            <input name="gestationalWeeks" type="number" min="0" max="36" step="1" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span>Idade gestacional ao nascer — dias</span>
+            <input name="gestationalDays" type="number" min="0" max="6" step="1" inputmode="numeric" />
+          </label>
+        </div>
+        <output id="age-result" class="result-panel" aria-live="polite">
+          Informe as datas para calcular a idade cronológica.
+        </output>
+      </section>
+
+      <section class="form-section" aria-labelledby="anthro-heading">
+        <div class="section-title">
+          <span class="section-number">02</span>
+          <div>
+            <h2 id="anthro-heading">Antropometria</h2>
+            <p>As medidas são registradas; percentis e Z-scores não são estimados sem as tabelas OMS validadas.</p>
+          </div>
+        </div>
+        <div class="field-grid">
+          <label class="field">
+            <span>Peso atual <small>(kg)</small></span>
+            <input name="weightKg" type="number" min="0.1" max="300" step="0.01" inputmode="decimal" />
+          </label>
+          <label class="field">
+            <span>Comprimento/estatura <small>(cm)</small></span>
+            <input name="heightCm" type="number" min="20" max="250" step="0.1" inputmode="decimal" />
+          </label>
+          <label class="field">
+            <span>Perímetro cefálico <small>(cm; até 2 anos)</small></span>
+            <input name="headCircumferenceCm" type="number" min="10" max="100" step="0.1" inputmode="decimal" />
+          </label>
+          <label class="field">
+            <span>Sexo para referência de crescimento</span>
+            <select name="growthReferenceSex">
+              <option value="">Não informado</option>
+              <option value="female">Feminino</option>
+              <option value="male">Masculino</option>
+              <option value="unknown">Desconhecido / não registrado</option>
+            </select>
+          </label>
+        </div>
+        <output id="bmi-result" class="result-panel" aria-live="polite">
+          O IMC será calculado quando peso e estatura estiverem informados; sem classificação por idade.
+        </output>
+        <div class="reference-note">
+          <strong>Curvas de crescimento:</strong> Z-score e percentil por peso/idade, estatura/idade,
+          IMC/idade e perímetro cefálico/idade estão bloqueados até a integração e validação das
+          tabelas de referência. Não use IMC adulto para classificar crianças.
+          <a href="https://www.who.int/tools/child-growth-standards/standards" target="_blank" rel="noreferrer">
+            Padrões de crescimento OMS
+          </a>
+        </div>
+      </section>
+
+      <section class="form-section" aria-labelledby="vitals-heading">
+        <div class="section-title">
+          <span class="section-number">03</span>
+          <div>
+            <h2 id="vitals-heading">Sinais vitais</h2>
+            <p>Registre os valores observados. Sem limites etários validados, não haverá classificação automática.</p>
+          </div>
+        </div>
+        <div class="field-grid">
+          <label class="field">
+            <span>Frequência cardíaca <small>(bpm)</small></span>
+            <input name="heartRate" type="number" min="0" max="350" step="1" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span>Frequência respiratória <small>(irpm)</small></span>
+            <input name="respiratoryRate" type="number" min="0" max="150" step="1" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span>Temperatura <small>(°C)</small></span>
+            <input name="temperature" type="number" min="25" max="45" step="0.1" inputmode="decimal" />
+          </label>
+          <label class="field">
+            <span>SpO₂ <small>(%)</small></span>
+            <input name="spo2" type="number" min="0" max="100" step="1" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span>Pressão sistólica <small>(mmHg)</small></span>
+            <input name="systolicBp" type="number" min="0" max="300" step="1" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span>Pressão diastólica <small>(mmHg)</small></span>
+            <input name="diastolicBp" type="number" min="0" max="200" step="1" inputmode="numeric" />
+          </label>
+        </div>
+        <output id="vitals-result" class="result-panel" aria-live="polite">
+          Sem valores registrados.
+        </output>
+        <p class="reference-note">
+          Limites pediátricos por idade e percentis de pressão arterial por idade/sexo/estatura
+          aguardam tabelas e validação de referência; não são usados pontos de corte de adultos.
+        </p>
+      </section>
+
+      <section class="form-section" aria-labelledby="complaint-heading">
+        <div class="section-title">
+          <span class="section-number">04</span>
+          <div>
+            <h2 id="complaint-heading">Queixa, sinais de alerta e exame</h2>
+            <p>Alertas refletem somente sinais explicitamente registrados como presentes.</p>
+          </div>
+        </div>
+        <label class="field">
+          <span>Queixa principal / sintomas</span>
+          <textarea name="chiefComplaint" rows="3" placeholder="Registre a queixa e o tempo de evolução"></textarea>
+        </label>
+        <fieldset class="checklist">
+          <legend>Avaliação dos sinais de alerta</legend>
+          <label class="field">
+            <span>Suspeita clínica de sepse</span>
+            <select name="flag-suspected-sepsis">
+              <option value="not-assessed">Não avaliado</option>
+              <option value="present">Presente</option>
+              <option value="absent">Ausente</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Sinais de desidratação grave</span>
+            <select name="flag-severe-dehydration">
+              <option value="not-assessed">Não avaliado</option>
+              <option value="present">Presente</option>
+              <option value="absent">Ausente</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Desconforto respiratório</span>
+            <select name="flag-respiratory-distress">
+              <option value="not-assessed">Não avaliado</option>
+              <option value="present">Presente</option>
+              <option value="absent">Ausente</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Sinais meníngeos</span>
+            <select name="flag-meningeal-signs">
+              <option value="not-assessed">Não avaliado</option>
+              <option value="present">Presente</option>
+              <option value="absent">Ausente</option>
+            </select>
+          </label>
+        </fieldset>
+        <div id="alerts-result" class="alerts-list" aria-live="assertive" aria-atomic="true"></div>
+        <label class="field">
+          <span>Exame físico direcionado / itens avaliados</span>
+          <textarea name="focusedExam" rows="4" placeholder="Registre achados do exame direcionado à queixa"></textarea>
+        </label>
+        <p class="reference-note">
+          Não há checklist automático por queixa nesta versão: associação sintoma-conduta requer regras
+          clínicas e referências específicas validadas.
+        </p>
+      </section>
+
+      <section class="form-section" aria-labelledby="calc-heading">
+        <div class="section-title">
+          <span class="section-number">05</span>
+          <div>
+            <h2 id="calc-heading">Cálculos auxiliares</h2>
+            <p>Resultados matemáticos com memória de cálculo; não constituem uma prescrição.</p>
+          </div>
+        </div>
+        <output id="fluid-result" class="result-panel" aria-live="polite">
+          Informe o peso para calcular o volume matemático de manutenção por Holliday-Segar.
+        </output>
+        <div class="reference-note">
+          Holliday-Segar estima manutenção basal. O cálculo não contempla déficit, perdas em curso,
+          reanimação, composição da solução, restrições ou condições clínicas; não iniciar hidratação
+          com base apenas neste resultado.
+        </div>
+        <div class="medication-note" role="note">
+          <strong>Posologia automatizada indisponível.</strong>
+          Nenhum fármaco ou dose será sugerido nesta versão: as referências fornecidas indicam fontes,
+          mas não definem dose, intervalo, indicação, duração e limites por medicamento/formulação.
+          Prescrição pediátrica exige validação por indicação e protocolo institucional.
+        </div>
+      </section>
+
+      <section class="form-section" aria-labelledby="preventive-heading">
+        <div class="section-title">
+          <span class="section-number">06</span>
+          <div>
+            <h2 id="preventive-heading">Desenvolvimento e vacinação</h2>
+            <p>Conferência na fonte oficial, sem inferir marcos ou doses a partir de idade incompleta.</p>
+          </div>
+        </div>
+        <div class="resource-grid">
+          <a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-crianca/caderneta" target="_blank" rel="noreferrer">
+            Caderneta da Criança — crescimento, desenvolvimento e registro vacinal
+          </a>
+          <a href="https://www.gov.br/saude/pt-br/vacinacao/calendario" target="_blank" rel="noreferrer">
+            Calendário Nacional de Vacinação — Ministério da Saúde
+          </a>
+        </div>
+        <p class="reference-note">
+          A Caderneta da Criança do Ministério da Saúde orienta o acompanhamento do nascimento aos 9 anos.
+          A situação vacinal deve ser conferida com o histórico individual e o calendário oficial vigente.
+        </p>
+      </section>
+    </form>
+
+    <footer class="source-footer">
+      <strong>Fontes de referência consultadas:</strong>
+      <a href="https://www.who.int/tools/child-growth-standards/standards" target="_blank" rel="noreferrer">OMS — Child Growth Standards</a>
+      <a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-crianca/caderneta" target="_blank" rel="noreferrer">Ministério da Saúde — Caderneta da Criança</a>
+      <a href="https://www.gov.br/saude/pt-br/vacinacao/calendario" target="_blank" rel="noreferrer">Ministério da Saúde — Calendário de Vacinação</a>
+    </footer>
+  </main>
+</StarlightPage>
+
+<script>
+  import {
+    calculateBmi,
+    calculateCorrectedAge,
+    calculateHollidaySegar,
+    calculatePediatricAge,
+    evaluatePediatricRedFlags,
+    type PediatricRedFlag,
+    type RedFlagState,
+  } from '../../lib/pediatrics/assessment';
+
+  const form = document.getElementById('child-form');
+  if (!(form instanceof HTMLFormElement)) throw new Error('Formulário pediátrico não encontrado.');
+
+  const output = (id: string): HTMLOutputElement => {
+    const element = document.getElementById(id);
+    if (!(element instanceof HTMLOutputElement)) throw new Error(`Saída clínica ausente: ${id}`);
+    return element;
+  };
+
+  const ageOutput = output('age-result');
+  const bmiOutput = output('bmi-result');
+  const vitalsOutput = output('vitals-result');
+  const fluidOutput = output('fluid-result');
+  const alertsOutput = document.getElementById('alerts-result');
+  if (!(alertsOutput instanceof HTMLDivElement)) throw new Error('Área de alertas pediátricos não encontrada.');
+
+  const dateInputValue = (date: Date): string => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  const referenceDate = form.elements.namedItem('referenceDate');
+  if (referenceDate instanceof HTMLInputElement && !referenceDate.value) {
+    referenceDate.value = dateInputValue(new Date());
+  }
+
+  const fieldValue = (name: string): string => {
+    const field = form.elements.namedItem(name);
+    return field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement
+      ? field.value.trim()
+      : '';
+  };
+
+  const numberValue = (name: string): number | undefined => {
+    const field = form.elements.namedItem(name);
+    if (!(field instanceof HTMLInputElement) || !field.value.trim() || !field.validity.valid) return undefined;
+    const value = Number(field.value);
+    return Number.isFinite(value) ? value : undefined;
+  };
+
+  const numericFieldInvalid = (name: string): boolean => {
+    const field = form.elements.namedItem(name);
+    return field instanceof HTMLInputElement && field.value.trim() !== '' && !field.validity.valid;
+  };
+
+  const setText = (element: HTMLOutputElement, text: string): void => {
+    element.textContent = text;
+  };
+
+  function render(): void {
+    const age = calculatePediatricAge(fieldValue('birthDate'), fieldValue('referenceDate'));
+
+    if (age.status === 'determined') {
+      let ageText = `Idade cronológica: ${age.value.display} (${age.value.totalDays} dias).`;
+      const prematurity = fieldValue('prematurity');
+      if (prematurity === 'yes') {
+        const weeks = numberValue('gestationalWeeks');
+        const days = numberValue('gestationalDays');
+        if (weeks === undefined || days === undefined) {
+          ageText += numericFieldInvalid('gestationalWeeks') || numericFieldInvalid('gestationalDays')
+            ? ' Idade corrigida indisponível: revise os campos de idade gestacional.'
+            : ' Idade corrigida indeterminada: informe a idade gestacional ao nascer.';
+        } else {
+          const corrected = calculateCorrectedAge(age.value.totalDays, weeks, days);
+          if (corrected.status === 'determined') {
+            const correctedDays = corrected.value.correctedAgeDays;
+            const correctionText = correctedDays < 0
+              ? `${Math.abs(correctedDays)} dias antes da data equivalente a 40 semanas`
+              : `${correctedDays} dias`;
+            ageText += ` Idade corrigida: ${correctionText}. Memória: ${age.value.totalDays} − (280 − ${corrected.value.gestationalAgeAtBirthDays}) dias.`;
+          } else {
+            ageText += ` Idade corrigida indisponível: ${corrected.reason}`;
+          }
+        }
+      } else if (prematurity === 'unknown') {
+        ageText += ' Idade corrigida não calculada: prematuridade não informada.';
+      }
+      setText(ageOutput, ageText);
+    } else {
+      setText(ageOutput, `${age.status === 'error' ? 'Data inválida' : 'Idade indeterminada'}: ${age.reason}`);
+    }
+
+    const weight = numberValue('weightKg');
+    const height = numberValue('heightCm');
+    if (numericFieldInvalid('weightKg') || numericFieldInvalid('heightCm')) {
+      setText(bmiOutput, 'IMC indisponível: revise peso e estatura, incluindo os limites e a precisão aceitos.');
+    } else if (weight !== undefined && height !== undefined) {
+      const bmi = calculateBmi(weight, height);
+      setText(
+        bmiOutput,
+        bmi.status === 'determined'
+          ? `IMC = ${weight} kg ÷ (${height} cm ÷ 100)² = ${bmi.value} kg/m². Sem percentil ou classificação pediátrica.`
+          : `IMC indisponível: ${bmi.reason}`,
+      );
+    } else {
+      setText(bmiOutput, 'Informe peso e comprimento/estatura para calcular IMC; sem classificação por idade.');
+    }
+
+    const vitalFields = [
+      ['FC', 'heartRate', 'bpm'],
+      ['FR', 'respiratoryRate', 'irpm'],
+      ['Temperatura', 'temperature', '°C'],
+      ['SpO₂', 'spo2', '%'],
+      ['PA sistólica', 'systolicBp', 'mmHg'],
+      ['PA diastólica', 'diastolicBp', 'mmHg'],
+    ] as const;
+    const recordedVitals = vitalFields
+      .map(([label, name, unit]) => {
+        const value = numberValue(name);
+        return value === undefined ? undefined : `${label}: ${value} ${unit}`;
+      })
+      .filter((value): value is string => value !== undefined);
+    const invalidVitals = vitalFields
+      .filter(([, name]) => numericFieldInvalid(name))
+      .map(([label]) => label);
+    setText(
+      vitalsOutput,
+      recordedVitals.length
+        ? `Valores registrados: ${recordedVitals.join(' · ')}. Interpretação etária e percentis de PA indisponíveis.${invalidVitals.length ? ` Revise campos fora do limite: ${invalidVitals.join(', ')}.` : ''}`
+        : invalidVitals.length
+          ? `Valores fora do limite aceito: ${invalidVitals.join(', ')}. Revise antes de interpretar.`
+          : 'Sem valores registrados. Não há classificação automática.',
+    );
+
+    if (numericFieldInvalid('weightKg')) {
+      setText(fluidOutput, 'Cálculo indisponível: revise o peso, incluindo os limites e a precisão aceitos.');
+    } else if (weight !== undefined) {
+      const fluid = calculateHollidaySegar(weight);
+      if (fluid.status === 'determined') {
+        const result = fluid.value;
+        const memory = [
+          `Até 10 kg: ${result.first10KgMlPerDay} mL/dia`,
+          `Próximos 10 kg: ${result.next10KgMlPerDay} mL/dia`,
+          `Acima de 20 kg: ${result.remainingKgMlPerDay} mL/dia`,
+        ].join(' + ');
+        setText(
+          fluidOutput,
+          `Estimativa matemática de manutenção: ${result.totalMlPerDay} mL/24 h (${result.hourlyMl} mL/h). Memória: ${weight} kg → ${memory}. Não é prescrição.`,
+        );
+      } else {
+        setText(fluidOutput, `Cálculo indisponível: ${fluid.reason}`);
+      }
+    } else {
+      setText(fluidOutput, 'Informe o peso para calcular o volume matemático de manutenção por Holliday-Segar.');
+    }
+
+    const flagNames: PediatricRedFlag[] = [
+      'suspected-sepsis',
+      'severe-dehydration',
+      'respiratory-distress',
+      'meningeal-signs',
+    ];
+    const flags: Partial<Record<PediatricRedFlag, RedFlagState>> = {};
+    for (const name of flagNames) {
+      const value = fieldValue(`flag-${name}`);
+      if (value === 'present' || value === 'absent' || value === 'not-assessed') {
+        flags[name] = value;
+      }
+    }
+
+    const alerts = evaluatePediatricRedFlags(flags);
+    alertsOutput.replaceChildren();
+    for (const alert of alerts) {
+      const card = document.createElement('article');
+      card.className = `alert-card alert-${alert.priority}`;
+      const title = document.createElement('strong');
+      title.textContent = `${alert.priority === 'critical' ? 'CRÍTICO' : 'INFORMATIVO'} · ${alert.title}`;
+      const detail = document.createElement('p');
+      detail.textContent = alert.detail;
+      card.append(title, detail);
+      alertsOutput.append(card);
+    }
+  }
+
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  form.addEventListener('reset', () => window.setTimeout(render, 0));
+  render();
+</script>
+
+<style>
+  .child-page { width: 100%; padding: 8px 0 36px; }
+  .top-nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 30px; }
+  .back-link { color: var(--sl-color-gray-2); text-decoration: none; font-size: 0.9rem; }
+  .back-link:hover { color: var(--sl-color-white); }
+  .btn-clear { border: 1px solid var(--sl-color-gray-5); border-radius: 9px; background: var(--sl-color-bg-nav); color: var(--sl-color-text); padding: 9px 13px; cursor: pointer; }
+  .page-header { max-width: 860px; margin: 0 0 34px; }
+  .eyebrow { color: var(--sl-color-accent-high); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; }
+  .page-header h1 { margin: 8px 0 12px; font-size: clamp(2.2rem, 5vw, 3.5rem); line-height: 1.08; }
+  .page-header > p { color: var(--sl-color-gray-2); line-height: 1.65; }
+  .safety-notice, .reference-note, .medication-note { border: 1px solid var(--sl-color-gray-5); border-radius: 10px; padding: 14px 16px; line-height: 1.6; }
+  .safety-notice { margin-top: 20px; border-left: 4px solid #d59b27; background: var(--sl-color-bg-nav); }
+  .safety-notice strong, .medication-note strong { display: block; margin-bottom: 3px; }
+  .clinical-form { display: grid; gap: 20px; }
+  .form-section { border: 1px solid var(--sl-color-gray-5); border-radius: 15px; padding: clamp(18px, 3vw, 28px); background: var(--sl-color-bg-nav); }
+  .section-title { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 22px; }
+  .section-number { display: grid; place-items: center; min-width: 34px; height: 34px; border-radius: 50%; background: var(--sl-color-accent-low); color: var(--sl-color-accent-high); font-weight: 800; }
+  .section-title h2 { margin: 0; font-size: 1.35rem; }
+  .section-title p { margin: 5px 0 0; color: var(--sl-color-gray-2); line-height: 1.5; }
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+  .field { display: grid; gap: 6px; margin-bottom: 16px; }
+  .field > span, .checklist legend { font-weight: 650; }
+  .field small { color: var(--sl-color-gray-2); font-weight: 400; }
+  .field input, .field select, .field textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--sl-color-gray-5); border-radius: 8px; padding: 10px 11px; background: var(--sl-color-bg); color: var(--sl-color-text); font: inherit; }
+  .field textarea { resize: vertical; }
+  .result-panel { display: block; margin-top: 14px; border: 1px solid var(--sl-color-gray-5); border-radius: 9px; padding: 14px; background: var(--sl-color-bg); line-height: 1.6; }
+  .reference-note { margin: 14px 0 0; color: var(--sl-color-gray-2); font-size: 0.93rem; }
+  .reference-note a { display: inline-block; margin-left: 5px; }
+  .checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px 18px; margin: 0 0 18px; padding: 16px; border: 1px solid var(--sl-color-gray-5); border-radius: 10px; }
+  .checklist legend { padding: 0 6px; }
+  .checklist .field { margin: 0; }
+  .alerts-list { display: grid; gap: 10px; margin: 14px 0 18px; }
+  .alert-card { border: 1px solid var(--sl-color-gray-5); border-left: 5px solid #2877b8; border-radius: 8px; padding: 12px 14px; background: var(--sl-color-bg); }
+  .alert-card p { margin: 5px 0 0; line-height: 1.5; }
+  .alert-critical { border-left-color: #c62828; }
+  .alert-attention { border-left-color: #d59b27; }
+  .medication-note { margin-top: 16px; border-left: 4px solid #c62828; }
+  .resource-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+  .resource-grid a { padding: 14px; border: 1px solid var(--sl-color-gray-5); border-radius: 9px; text-decoration: none; font-weight: 650; }
+  .resource-grid a:hover { border-color: var(--sl-color-accent); }
+  .source-footer { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--sl-color-gray-5); font-size: 0.88rem; }
+  @media (max-width: 600px) { .top-nav { align-items: flex-start; flex-direction: column; } }
+</style>
