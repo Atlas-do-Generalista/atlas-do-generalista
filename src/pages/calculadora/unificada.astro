@@ -59,6 +59,59 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
       <h2>Não Aplicáveis / Elegibilidade Indeterminada</h2>
       <div id="uni-indisponiveis" class="uni-grid"></div>
     </section>
+
+    <section class="clinical-timeline" aria-labelledby="timeline-heading">
+      <div>
+        <h2 id="timeline-heading">Linha do tempo clínica</h2>
+        <p>Eventos e snapshots desta sessão. A timeline usa o sessionStorage da aba: não há persistência segura entre sessões ou dispositivos, nem substitui prontuário.</p>
+      </div>
+      <div class="timeline-actions">
+        <button id="timeline-record-assessment" type="button">Registrar avaliação atual</button>
+        <button id="timeline-compare" type="button">Comparar as duas avaliações mais recentes</button>
+      </div>
+      <div id="timeline-comparison" class="timeline-comparison" aria-live="polite"></div>
+
+      <form id="timeline-entry-form" class="timeline-form">
+        <h3>Registrar evento clínico</h3>
+        <p>Registre uma intervenção como realizada somente depois de executá-la. Sugestões do sistema permanecem identificadas como recomendações.</p>
+        <div class="timeline-form-grid">
+          <label>
+            Tipo de registro
+            <select id="timeline-category" required>
+              <option value="clinical_finding">Sintoma ou achado clínico</option>
+              <option value="laboratory">Exame laboratorial</option>
+              <option value="imaging">Exame de imagem</option>
+              <option value="score">Escore ou calculadora</option>
+              <option value="hypothesis">Hipótese diagnóstica</option>
+              <option value="intervention">Intervenção realizada</option>
+              <option value="intervention_response">Resposta à intervenção</option>
+              <option value="recommendation">Recomendação sugerida</option>
+              <option value="soap">Evolução ou registro SOAP</option>
+            </select>
+          </label>
+          <label>
+            Data e horário clínicos (se disponíveis)
+            <input id="timeline-clinical-time" type="datetime-local" />
+          </label>
+          <label>
+            Origem do dado
+            <input id="timeline-source" type="text" value="Registro manual" required />
+          </label>
+          <label>
+            Título
+            <input id="timeline-title" type="text" required />
+          </label>
+        </div>
+        <label>
+          Detalhes
+          <textarea id="timeline-detail" rows="3" required></textarea>
+        </label>
+        <button type="submit">Adicionar à linha do tempo</button>
+        <p id="timeline-form-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <ol id="timeline-list" class="timeline-list" aria-live="polite"></ol>
+    </section>
   </div>
 </StarlightPage>
 
@@ -69,6 +122,12 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
     updateGeneralData,
     removeGeneralFields,
     clearPatientSession,
+    addClinicalTimelineRecord,
+    compareClinicalSnapshots,
+    getClinicalTimeline,
+    isClinicalTimelineRecordStale,
+    recordCurrentClinicalAssessment,
+    removeClinicalTimelineRecord,
   } from '../../lib/patient-state';
   import { avaliarContextoClinico } from '../../lib/context-engine';
 
@@ -83,8 +142,23 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
   const detEl = document.getElementById('uni-determinadas');
   const pendEl = document.getElementById('uni-pendentes');
   const indispEl = document.getElementById('uni-indisponiveis');
+  const timelineListEl = document.getElementById('timeline-list');
+  const timelineComparisonEl = document.getElementById('timeline-comparison');
+  const timelineForm = document.getElementById('timeline-entry-form') as HTMLFormElement | null;
+  const timelineFormStatus = document.getElementById('timeline-form-status');
+  const timelineCategoryEl = document.getElementById('timeline-category') as HTMLSelectElement | null;
+  const timelineClinicalTimeEl = document.getElementById('timeline-clinical-time') as HTMLInputElement | null;
+  const timelineSourceEl = document.getElementById('timeline-source') as HTMLInputElement | null;
+  const timelineTitleEl = document.getElementById('timeline-title') as HTMLInputElement | null;
+  const timelineDetailEl = document.getElementById('timeline-detail') as HTMLTextAreaElement | null;
 
   let isHydrating = false;
+
+  function showTimelineError(error: unknown) {
+    const message = error instanceof Error ? error.message : 'Falha ao salvar o registro clínico.';
+    if (timelineFormStatus) timelineFormStatus.textContent = message;
+    console.error('[Linha do tempo clínica]', error);
+  }
 
   function hydrate() {
     isHydrating = true;
@@ -131,20 +205,236 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
         .map((f) => `<article class="uni-card uni-na"><strong>${f.nome}</strong><small>${f.elegibilidade.motivo}</small></article>`)
         .join('');
     }
+
+    renderClinicalTimeline();
   }
+
+  function formatTimestamp(value: string) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString('pt-BR');
+  }
+
+  function timelineNatureLabel(nature: string) {
+    const labels: Record<string, string> = {
+      observed: 'Dado observado',
+      calculated: 'Dado calculado',
+      performed: 'Intervenção realizada',
+      suggested: 'Recomendação sugerida',
+      narrative: 'Registro narrativo',
+    };
+    return labels[nature] ?? nature;
+  }
+
+  function timelineCategoryLabel(category: string) {
+    const labels: Record<string, string> = {
+      vital_sign: 'Sinais vitais',
+      clinical_finding: 'Sintomas e achados',
+      laboratory: 'Laboratório',
+      imaging: 'Imagem',
+      score: 'Escore / calculadora',
+      hypothesis: 'Hipótese diagnóstica',
+      intervention: 'Intervenção',
+      intervention_response: 'Resposta à intervenção',
+      soap: 'Evolução SOAP',
+      recommendation: 'Recomendação',
+      assessment: 'Avaliação',
+      data_removed: 'Remoção explícita',
+    };
+    return labels[category] ?? category;
+  }
+
+  function renderClinicalTimeline() {
+    if (!timelineListEl) return;
+    const records = getClinicalTimeline();
+    timelineListEl.replaceChildren();
+
+    if (records.length === 0) {
+      const empty = document.createElement('li');
+      empty.textContent = 'Ainda não há registros na linha do tempo. Dados adicionados ao Patient State e avaliações explicitamente registradas aparecerão aqui.';
+      timelineListEl.append(empty);
+    }
+
+    for (const record of [...records].reverse()) {
+      const item = document.createElement('li');
+      item.className = 'timeline-item';
+
+      const header = document.createElement('div');
+      header.className = 'timeline-item-header';
+      const title = document.createElement('strong');
+      title.textContent = record.title;
+      const nature = document.createElement('span');
+      nature.className = 'timeline-nature';
+      nature.textContent = timelineNatureLabel(record.nature);
+      const category = document.createElement('span');
+      category.className = 'timeline-category';
+      category.textContent = timelineCategoryLabel(record.category);
+      header.append(title, category, nature);
+
+      const timestamp = document.createElement('p');
+      timestamp.textContent = record.clinicalAt
+        ? `Horário clínico: ${formatTimestamp(record.clinicalAt)} · Registrado: ${formatTimestamp(record.recordedAt)}`
+        : `Horário clínico não informado · Registrado: ${formatTimestamp(record.recordedAt)}`;
+
+      const provenance = document.createElement('p');
+      provenance.textContent = `Origem: ${record.source}${record.provenance ? ` · Proveniência: ${record.provenance}` : ''}`;
+
+      const status = document.createElement('p');
+      if (record.status === 'revised') status.textContent = 'Versão anterior preservada; há uma revisão posterior.';
+      else if (isClinicalTimelineRecordStale(record, records)) status.textContent = 'Dado desatualizado: existe um registro posterior diferente para este campo.';
+      else if (Object.values(record.metadata ?? {}).some((metadata) =>
+        metadata.origem === 'legado' || metadata.estado === 'desconhecido',
+      )) status.textContent = 'Dado legado com proveniência ou estado de avaliação desconhecido; confira antes de interpretar.';
+
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = 'Ver conteúdo';
+      const pre = document.createElement('pre');
+      pre.textContent = JSON.stringify({
+        dados: record.data,
+        metadados: record.metadata,
+      }, null, 2);
+      details.append(summary, pre);
+
+      item.append(header, timestamp, provenance);
+      if (status.textContent) item.append(status);
+      item.append(details);
+
+      if (record.status === 'active') {
+        const removeButton = document.createElement('button');
+        removeButton.type = 'button';
+        removeButton.textContent = 'Remover registro';
+        removeButton.addEventListener('click', () => {
+          if (!window.confirm('Remover este registro da visualização da linha do tempo? A remoção será registrada.')) return;
+          try {
+            removeClinicalTimelineRecord(record.id, new Date().toISOString(), 'Removido pela interface unificada');
+            renderClinicalTimeline();
+          } catch (error) {
+            showTimelineError(error);
+          }
+        });
+        item.append(removeButton);
+      }
+
+      timelineListEl.append(item);
+    }
+  }
+
+  document.getElementById('timeline-record-assessment')?.addEventListener('click', () => {
+    try {
+      const record = recordCurrentClinicalAssessment();
+      if (!record) {
+        if (timelineFormStatus) timelineFormStatus.textContent = 'Não há dados gerais registrados para criar um snapshot.';
+        return;
+      }
+      if (timelineFormStatus) timelineFormStatus.textContent = 'Avaliação atual registrada sem preencher campos ausentes.';
+      renderClinicalTimeline();
+    } catch (error) {
+      showTimelineError(error);
+    }
+  });
+
+  document.getElementById('timeline-compare')?.addEventListener('click', () => {
+    if (!timelineComparisonEl) return;
+    const assessments = getClinicalTimeline().filter((record) =>
+      record.category === 'assessment' && record.nature === 'observed',
+    );
+    if (assessments.length === 0) {
+      timelineComparisonEl.textContent = 'Registre ao menos duas avaliações para compará-las.';
+      return;
+    }
+    const latest = assessments[assessments.length - 1];
+    const sameSource = assessments.filter((record) => record.source === latest.source);
+    if (sameSource.length < 2) {
+      timelineComparisonEl.textContent = `Registre outra avaliação de ${latest.source} para compará-la.`;
+      return;
+    }
+    const previous = sameSource[sameSource.length - 2];
+    const current = sameSource[sameSource.length - 1];
+    const changes = compareClinicalSnapshots(previous.data, current.data).filter((change) => change.status !== 'unchanged');
+    timelineComparisonEl.replaceChildren();
+    const heading = document.createElement('h3');
+    heading.textContent = `Comparação: ${formatTimestamp(previous.recordedAt)} → ${formatTimestamp(current.recordedAt)}`;
+    timelineComparisonEl.append(heading);
+    if (changes.length === 0) {
+      const unchanged = document.createElement('p');
+      unchanged.textContent = 'Nenhuma mudança nos campos informados; campos ausentes continuam sem registro.';
+      timelineComparisonEl.append(unchanged);
+      return;
+    }
+    const list = document.createElement('ul');
+    for (const change of changes) {
+      const row = document.createElement('li');
+      const oldValue = change.status === 'added' ? undefined : JSON.stringify(change.previous);
+      const newValue = change.status === 'not_recorded' ? 'sem registro na avaliação mais recente' : JSON.stringify(change.current);
+      const stateLabel = change.status === 'changed' ? 'alterado' : change.status === 'added' ? 'novo registro' : 'não registrado';
+      row.textContent = `${change.field}: ${stateLabel}${oldValue === undefined ? '' : ` · anterior: ${oldValue}`} · atual: ${newValue}`;
+      list.append(row);
+    }
+    timelineComparisonEl.append(list);
+  });
+
+  timelineForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!timelineCategoryEl || !timelineSourceEl || !timelineTitleEl || !timelineDetailEl) return;
+    const category = timelineCategoryEl.value as
+      | 'clinical_finding' | 'laboratory' | 'imaging' | 'score' | 'hypothesis'
+      | 'intervention' | 'intervention_response' | 'recommendation' | 'soap';
+    const natureByCategory = {
+      clinical_finding: 'observed',
+      laboratory: 'observed',
+      imaging: 'observed',
+      score: 'calculated',
+      hypothesis: 'narrative',
+      intervention: 'performed',
+      intervention_response: 'observed',
+      recommendation: 'suggested',
+      soap: 'narrative',
+    } as const;
+    let clinicalAt: string | undefined;
+    if (timelineClinicalTimeEl?.value) {
+      const date = new Date(timelineClinicalTimeEl.value);
+      if (Number.isNaN(date.getTime())) {
+        if (timelineFormStatus) timelineFormStatus.textContent = 'Data e horário clínicos inválidos.';
+        return;
+      }
+      clinicalAt = date.toISOString();
+    }
+
+    try {
+      addClinicalTimelineRecord({
+        category,
+        nature: natureByCategory[category],
+        title: timelineTitleEl.value.trim(),
+        source: timelineSourceEl.value.trim(),
+        provenance: 'manual',
+        clinicalAt,
+        data: { description: timelineDetailEl.value.trim() },
+      });
+      timelineForm.reset();
+      if (timelineSourceEl) timelineSourceEl.value = 'Registro manual';
+      if (timelineFormStatus) timelineFormStatus.textContent = 'Evento adicionado à linha do tempo.';
+      renderClinicalTimeline();
+    } catch (error) {
+      showTimelineError(error);
+    }
+  });
 
   function syncNumeric(el: HTMLInputElement | null, key: string) {
     if (!el) return;
     el.addEventListener('change', () => {
       if (isHydrating) return;
-      const raw = el.value.trim();
-      if (raw === '') {
-        removeGeneralFields([key]);
-      } else {
-        const num = Number(raw);
-        if (Number.isFinite(num)) updateGeneralData({ [key]: num }, { origem: 'manual' });
+      try {
+        const raw = el.value.trim();
+        if (raw === '') {
+          removeGeneralFields([key]);
+        } else {
+          const num = Number(raw);
+          if (Number.isFinite(num)) updateGeneralData({ [key]: num }, { origem: 'manual' });
+        }
+        render();
+      } catch (error) {
+        showTimelineError(error);
       }
-      render();
     });
   }
 
@@ -155,18 +445,26 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 
   sexoEl?.addEventListener('change', () => {
     if (isHydrating) return;
-    if (sexoEl.value === '') removeGeneralFields(['sexo']);
-    else updateGeneralData({ sexo: sexoEl.value }, { origem: 'manual' });
-    render();
+    try {
+      if (sexoEl.value === '') removeGeneralFields(['sexo']);
+      else updateGeneralData({ sexo: sexoEl.value }, { origem: 'manual' });
+      render();
+    } catch (error) {
+      showTimelineError(error);
+    }
   });
 
   gestanteEl?.addEventListener('change', () => render());
 
   clearBtn?.addEventListener('click', () => {
-    clearPatientSession();
-    if (gestanteEl) gestanteEl.value = '';
-    hydrate();
-    render();
+    try {
+      clearPatientSession();
+      if (gestanteEl) gestanteEl.value = '';
+      hydrate();
+      render();
+    } catch (error) {
+      showTimelineError(error);
+    }
   });
 
   hydrate();
@@ -179,6 +477,18 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
   .unified-inputs label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.875rem; }
   .uni-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
   .uni-card { border: 1px solid var(--sl-color-gray-5); border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.25rem; }
+  .clinical-timeline { display: grid; gap: 1rem; border-top: 1px solid var(--sl-color-gray-5); padding-top: 1.5rem; }
+  .timeline-actions, .timeline-item-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  .timeline-form { display: grid; gap: 0.75rem; border: 1px solid var(--sl-color-gray-5); border-radius: 8px; padding: 1rem; }
+  .timeline-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
+  .timeline-form label { display: grid; gap: 0.25rem; }
+  .timeline-list { display: grid; gap: 0.75rem; padding-left: 1.5rem; }
+  .timeline-item { border: 1px solid var(--sl-color-gray-5); border-radius: 8px; padding: 0.75rem; }
+  .timeline-item p { margin: 0.4rem 0; }
+  .timeline-item pre { overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .timeline-nature { border-radius: 999px; padding: 0.15rem 0.5rem; font-size: 0.8rem; background: var(--sl-color-gray-6); }
+  .timeline-category { border-radius: 999px; padding: 0.15rem 0.5rem; font-size: 0.8rem; background: var(--sl-color-gray-5); }
+  .timeline-comparison { border-left: 3px solid var(--sl-color-accent); padding-left: 0.75rem; }
 </style>
 
       

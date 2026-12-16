@@ -117,7 +117,9 @@ ContextoPaciente
 
 Os principais arquivos ficam em src/lib/calc-engine/: calculadoras individuais em calculadoras/, registro central em registry.ts, execução em engine.ts e contratos em types.ts.
 
-A camada src/lib/patient-state/ mantém dados gerais, obstétricos, pediátricos e avaliações específicas em sessionStorage durante a sessão da aba. A IDG utiliza um store em memória separado. A integração entre páginas existe para alguns fluxos, mas ainda não é um contexto universal com metadados por campo, proveniência, unidade e horário de coleta.
+A camada src/lib/patient-state/ mantém dados gerais, obstétricos, pediátricos, avaliações específicas e a linha do tempo clínica em sessionStorage durante a sessão da aba. A linha do tempo preserva origem, horário clínico quando informado e horário de registro; correções mantêm a versão anterior e remoções explícitas ficam marcadas. A IDG continua editável em memória e só envia snapshots para a linha do tempo quando a pessoa registra uma avaliação/reavaliação. Hipóteses calculadas e recomendações sugeridas são eventos distintos; o sistema não presume que uma conduta sugerida foi realizada.
+
+Essa linha do tempo não oferece persistência segura entre sessões ou dispositivos, backend, sincronização ou recursos de prontuário eletrônico. Fechar a sessão da aba pode descartar esses dados; não a utilize como registro clínico oficial.
 
 
 ## Conteúdo médico
@@ -273,7 +275,7 @@ O deploy é automático. Um `push` para a branch `main` dispara o workflow `.git
 
 ## Segurança e manutenção
 
-O estado clínico é mantido no navegador, não em um backend do Atlas. A Condição atual e parte das avaliações usam sessionStorage durante a sessão da aba; a IDG mantém seu próprio estado em memória. A exportação JSON da página psiquiátrica é texto aberto, sem criptografia. Não utilizar essas funções com dados identificáveis de pacientes em ambientes não autorizados.
+O estado clínico é mantido no navegador, não em um backend do Atlas. A Condição atual, a linha do tempo e parte das avaliações usam sessionStorage durante a sessão da aba; a investigação ativa da IDG permanece em memória. Não há persistência segura entre sessões ou dispositivos. A exportação JSON da página psiquiátrica é texto aberto, sem criptografia. Não utilizar essas funções com dados identificáveis de pacientes em ambientes não autorizados.
 
 O site estático funciona sem dependências externas de autenticação (Netlify Identity foi removido).
 
