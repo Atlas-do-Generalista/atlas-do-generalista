@@ -32,7 +32,6 @@ set +e
 QWEN_STATUS=$?
 set -e
 if [[ "$QWEN_STATUS" -ne 0 ]]; then KEEP_TMP=true; echo "Qwen falhou ($QWEN_STATUS); clone/logs preservados." >&2; exit "$QWEN_STATUS"; fi
-# Exporta somente o diff textual; o commit será feito em um clone limpo, fora do sandbox.
 git -C "$AGENT_WS" add -N --all
 git -C "$AGENT_WS" diff HEAD --binary > "$TMP_ROOT/agent.patch"
 if [[ ! -s "$TMP_ROOT/agent.patch" ]]; then echo "Nenhuma alteração; sem PR."; exit 0; fi
