@@ -12,13 +12,13 @@ tasks:
     details: "Comparar PRs #26, #34, #35, #36 com main; mapear commits, arquivos, sobreposição e dependências. Não mesclar, fechar, rebasear, atualizar ou excluir nada."
     acceptance: ["Relatório individual dos quatro PRs.", "Identificar branch agents/agente-3-interface-clinica-unificada.", "Nenhuma mutação GitHub."]
   - id: AA-002
-    title: Validar execução local em sandbox e autenticação Qwen
+    title: Gerar relatório inicial de saúde do repositório e do backlog
     status: ready
     priority: high
     risk: low
     category: developer_experience
-    allowed_paths: [".atlas-autonomous/**", "scripts/atlas-autonomous-local.sh"]
-    acceptance: ["Plan não altera arquivos ou branches.", "Execute exige Docker, credencial, gh auth e árvore limpa.", "Agente não recebe token GitHub.", "Falhas preservam clone e logs."]
+    allowed_paths: [".atlas-autonomous/reports/**"]
+    acceptance: ["Relatório documenta estrutura, workflows e lacunas sem alterar código.", "Não altera PRs, branches ou conteúdo clínico.", "Registra limitações e itens que exigem aprovação."]
   - id: AA-003
     title: Auditar acessibilidade de componentes genéricos
     status: discovery_candidate
