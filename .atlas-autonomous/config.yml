@@ -1,0 +1,38 @@
+version: 1
+project: atlas-do-generalista
+repository: Atlas-do-Generalista/atlas-do-generalista
+default_branch: main
+autonomy: ambitious
+execution: hybrid
+delivery: pull_request
+activation:
+  cloud_discovery_variable: ATLAS_AUTONOMOUS_ENABLED
+  cloud_discovery_default: false
+  local_execution_flag: --execute
+  docker_sandbox_required: true
+  clean_originating_worktree_required: true
+schedule:
+  timezone: America/Sao_Paulo
+  cloud_discovery_cron_utc: "0 5 * * *"
+  local_execution: on_demand
+limits:
+  max_monthly_spend_usd: 3
+  automatic_top_up: false
+  max_cloud_discovery_minutes: 20
+  max_local_execution_minutes: 30
+  max_tool_calls_per_local_run: 80
+  max_tasks_per_run: 1
+  max_repair_attempts: 2
+  max_open_autonomous_prs: 2
+git:
+  branch_prefix: autonomous/
+  base_branch: main
+  create_pull_request: true
+  auto_merge: false
+  push_to_main: false
+  delete_branches: false
+  deploy: false
+clinical_safety:
+  clinical_logic_autonomous_changes: false
+  clinical_content_autonomous_publication: false
+  human_review_required_for: [diagnosis_criteria, scores_and_calculators, medication_doses, treatment_recommendations, safety_alerts, patient_state_contracts, clinical_persistence, evidence_registry]

@@ -1,0 +1,7 @@
+currency: USD
+monthly_hard_cap: 3
+automatic_top_up: false
+provider_spend_limit_must_be_configured: true
+tracking: {record_provider: true, record_model: true, record_input_tokens: true, record_output_tokens: true, record_estimated_cost_usd: true, stop_before_request_if_projected_cap_exceeded: true, stop_on_unknown_pricing: true}
+allocation: {cloud_discovery_usd: 0.50, local_execution_usd: 2.00, reserve_usd: 0.50}
+notes: ["Tetos de planejamento, não garantia de preço/cota.", "GitHub Actions não fornece inferência gratuita.", "Configurar limite de gastos no provedor.", "Sem recarga automática."]

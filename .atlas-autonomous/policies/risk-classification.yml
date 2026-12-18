@@ -1,0 +1,5 @@
+levels:
+  low: {examples: [generic_css, nonclinical_accessibility, engineering_documentation, isolated_nonclinical_tests], autonomy: allowed_with_allowlist_and_tests}
+  medium: {examples: [build_configuration, dependencies, shared_ui_state, authentication], autonomy: proposal_only, human_approval: required}
+  high: {examples: [patient_state, clinical_provenance, clinical_content, security_permissions, ci_cd_workflows], autonomy: read_only_audit, human_approval: required}
+  critical: {examples: [diagnosis_criteria, clinical_scores, medication_doses, treatment_recommendations, emergency_alerts, eligibility_rules], autonomy: forbidden, human_approval: required}
