@@ -11,9 +11,10 @@ permissions:
 concurrency:
   group: atlas-autonomous-discovery
   cancel-in-progress: false
+
 jobs:
   discover:
-    if: vars.ATLAS_AUTONOMOUS_ENABLED == 'true'
+    if: ${{ vars.ATLAS_AUTONOMOUS_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
