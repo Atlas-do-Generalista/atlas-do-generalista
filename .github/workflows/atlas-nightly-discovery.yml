@@ -23,12 +23,15 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
       - name: Install Qwen Code
         run: npm install --global @qwen-code/qwen-code@latest
+
       - name: Verify API secret
         env:
           OPENAI_API_KEY: ${{ secrets.QWEN_API_KEY }}
@@ -37,6 +40,7 @@ jobs:
             echo "::error::Configure the QWEN_API_KEY Actions secret before enabling discovery."
             exit 1
           fi
+
       - name: Inspect prompt size
         run: |
           echo "Prompt characters:"
@@ -45,6 +49,7 @@ jobs:
           wc -c QWEN.md
           echo "Project context characters:"
           wc -c .atlas-autonomous/PROJECT_CONTEXT.md
+
       - name: Configure Qwen output limit
         run: |
           mkdir -p "$HOME/.qwen"
@@ -61,30 +66,21 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.QWEN_API_KEY }}
           OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
-          QWEN_CODE_MAX_OUTPUT_TOKENS: "4096"
         run: |
           set -euo pipefail
-
-          export OPENAI_BASE_URL="${OPENAI_BASE_URL:-https://api.groq.com/openai/v1}"
-          export OPENAI_MODEL="${OPENAI_MODEL:-qwen/qwen3.8-27b}"
-
-          echo "Selected model: $OPENAI_MODEL"
-          echo "Maximum output tokens: $QWEN_CODE_MAX_OUTPUT_TOKENS"
-          echo "Qwen version:"
-          qwen --version
 
           qwen \
             --model "$OPENAI_MODEL" \
             --approval-mode plan \
             --exclude-tools shell,write,edit,agent \
-            --append-system-prompt "Auditoria estritamente somente leitura. Nunca edite arquivos, execute comandos, escreva no GitHub, altere PRs ou branches. Não proponha mudanças clínicas, doses, diagnósticos, escores ou recomendações médicas." \
+            --append-system-prompt "Auditoria estritamente somente leitura. Nunca edite arquivos, execute comandos ou altere o GitHub. Não proponha mudanças clínicas." \
             --prompt "$(cat .atlas-autonomous/prompts/nightly-discovery.md)" \
             --output-format json \
             --max-session-turns 4 \
             --max-wall-time 8m \
             --max-tool-calls 8 \
             > atlas-discovery-report.json
-          
+
       - name: Upload discovery report
         uses: actions/upload-artifact@v4
         with:
