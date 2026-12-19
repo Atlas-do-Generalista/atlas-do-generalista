@@ -52,7 +52,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     schema_file = root / 'src/content.config.ts'
     schema_file.parent.mkdir(parents=True, exist_ok=True)
-    schema_file.write_text('date: z.coerce.date().optional()\\n')
+    schema_file.write_text('date: z.coerce.date().optional()\n')
 
     discovery = root / '.atlas-autonomous/discovery-allowlist.json'
     discovery.write_text(json.dumps({
