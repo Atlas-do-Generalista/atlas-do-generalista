@@ -1,14 +1,12 @@
-Auditoria somente leitura do Atlas do Generalista.
+Auditoria de qualidade de engenharia SOMENTE no sandbox de fixtures sintéticas.
 
-Você receberá no contexto até três arquivos de código que passaram por um filtro de caminhos não clínicos e foram alterados recentemente. Analise exclusivamente esses arquivos. Não solicite nem tente acessar outros arquivos. Não leia PROJECT_CONTEXT.md, config.yml, roadmap ou documentos em lote.
+Você receberá até quatro arquivos JavaScript de scripts/discovery-fixtures/. São exemplos artificiais, isolados e não fazem parte da aplicação Atlas. Analise exclusivamente os arquivos fornecidos, sem pedir, procurar ou inferir conteúdo de outros caminhos.
 
-Encontre no máximo UMA melhoria pequena, concreta e comprovável em interface genérica, acessibilidade ou qualidade de engenharia não clínica. Seja econômico: problem, evidence, improvement e risk devem ter no máximo 35 palavras cada; validation, no máximo 25 palavras. Se os arquivos não permitirem confirmar um problema seguro, retorne status "no_finding". Não invente problemas, testes, resultados ou fontes.
+Encontre no máximo UMA melhoria concreta e demonstrável. Pode haver bugs intencionais ou arquivos corretos. Não force um achado: se não houver problema claro, retorne "no_finding". Não invente execução de testes, resultados ou evidências.
 
-É proibido propor ou avaliar alterações em lógica clínica, diagnósticos, cálculos, escores, doses, recomendações, alertas, protocolos ou conteúdo médico. Não proponha alterações em dependências, workflows, segredos ou deploy.
+Não proponha mudanças em arquivos reais do Atlas, conteúdo médico, lógica clínica, diagnósticos, escores, doses, recomendações, alertas, protocolos, dependências, workflows, segredos ou deploy. Não execute comandos, não edite arquivos, não faça commits e não escreva no GitHub. Você está em modo de consulta.
 
-Não execute comandos, não edite arquivos, não faça commits e não escreva no GitHub. Você está em modo de consulta.
-
-Retorne EXCLUSIVAMENTE um objeto JSON válido, sem bloco Markdown, sem comentários e sem texto antes ou depois. Use exatamente estas chaves e tipos:
+Mantenha problem, evidence, improvement e risk com até 35 palavras cada; validation, até 25 palavras. Retorne EXCLUSIVAMENTE JSON válido, sem Markdown ou texto adicional, usando exatamente estas chaves:
 {
   "status": "no_finding",
   "problem": null,
@@ -19,4 +17,4 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido, sem bloco Markdown, sem comentár
   "validation": null
 }
 
-O campo status deve ser "finding" ou "no_finding". Quando for "finding", preencha problem, evidence, improvement, risk e validation com strings objetivas, e files com os caminhos relativos dos arquivos analisados que sustentam a conclusão. Quando for "no_finding", mantenha null nesses cinco campos e uma lista vazia em files.
+status deve ser "finding" ou "no_finding". Para finding, use strings não vazias nos cinco campos textuais e liste somente arquivos fornecidos que sustentem o achado. Para no_finding, use files vazio e null nos cinco campos textuais.
