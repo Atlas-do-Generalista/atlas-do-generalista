@@ -1,0 +1,3 @@
+- name: groq/qwen/qwen3.8-27b
+  extra_params:
+    max_tokens: 700
