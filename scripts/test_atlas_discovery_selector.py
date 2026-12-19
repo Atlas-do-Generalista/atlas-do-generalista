@@ -49,6 +49,7 @@ class DiscoveryAllowlistTests(unittest.TestCase):
     def test_path_traversal_absolute_and_windows_paths_are_rejected(self):
         for path in (
             "../src/components/CustomTitle.astro",
+            ".",
             "/src/components/CustomTitle.astro",
             r"src\components\CustomTitle.astro",
             "src/../content/secret.md",
