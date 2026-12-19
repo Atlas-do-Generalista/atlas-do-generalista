@@ -36,10 +36,12 @@ jobs:
       - name: Run read-only discovery
         env:
           OPENAI_API_KEY: ${{ secrets.QWEN_API_KEY }}
-          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL || 'https://dashscope.aliyuncs.com/compatible-mode/v1' }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'qwen-coder-plus-latest' }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
         run: |
           set -euo pipefail
+          export OPENAI_BASE_URL="${OPENAI_BASE_URL:-https://dashscope.aliyuncs.com/compatible-mode/v1}"
+          export OPENAI_MODEL="${OPENAI_MODEL:-qwen-coder-plus-latest}"
           qwen --approval-mode plan \
             --prompt "$(cat .atlas-autonomous/prompts/nightly-discovery.md)" \
             --output-format json \
