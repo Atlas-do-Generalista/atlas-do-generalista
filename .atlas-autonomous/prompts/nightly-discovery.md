@@ -1,20 +1,7 @@
-Auditoria somente leitura do Atlas.
+Auditoria somente leitura. Encontre no máximo UMA melhoria pequena, concreta e não clínica em interface genérica, acessibilidade, documentação de engenharia ou testes não clínicos.
 
-Leia PROJECT_CONTEXT.md e config.yml. Não carregue documentos em lote.
-Identifique até 3 tarefas pequenas, concretas e não clínicas.
-Investigue somente os arquivos indispensáveis.
+Investigue um único candidato. Leia somente os arquivos diretamente necessários para confirmar a evidência. Não leia PROJECT_CONTEXT.md, config.yml, roadmap ou documentos em lote. Evite buscas amplas.
 
-Para cada tarefa, informe:
-- título e justificativa;
-- arquivos envolvidos;
-- esforço e risco;
-- critério verificável.
+Informe: problema comprovado, arquivo(s), evidência, melhoria, risco e validação verificável. Se não encontrar um problema confirmado e seguro, diga isso.
 
-Não proponha alterações clínicas, doses, escores, diagnósticos,
-recomendações, dependências, workflows, segredos ou deploy.
-Não execute comandos, não edite arquivos e não escreva no GitHub.
-Não invente testes ou resultados. Elimine tarefas duplicadas
-ou já cobertas por PRs abertos.
-
-Se não houver tarefa segura, informe isso.
-Relatório conciso.
+Não proponha mudanças clínicas, diagnósticos, cálculos, escores, doses, recomendações, alertas, dependências, workflows, segredos ou deploy. Não execute comandos, não edite arquivos e não escreva no GitHub. Não invente testes, resultados ou fontes. Relatório conciso.
