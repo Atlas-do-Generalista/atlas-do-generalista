@@ -128,7 +128,9 @@ jobs:
           mapfile -t CANDIDATES < aider-candidate-files.txt
           args=(
             --model "groq/$GROQ_MODEL"
+            --model-settings-file .atlas-autonomous/aider.model.settings.yml
             --chat-mode ask
+            --no-show-release-notes
             --message-file .atlas-autonomous/prompts/nightly-discovery.md
             --map-tokens 0
             --no-git
@@ -148,7 +150,14 @@ jobs:
             args+=(--read "$file")
           done
 
+          set +e
           aider "${args[@]}" > aider-discovery-output.txt 2>&1
+          aider_exit_code=$?
+          set -e
+          echo "$aider_exit_code" > aider-exit-code.txt
+          if [ "$aider_exit_code" -ne 0 ]; then
+            echo "::warning::Aider exited with code $aider_exit_code; the JSON validator will decide whether a usable report was produced."
+          fi
 
       - name: Validate and normalize discovery JSON
         if: steps.select.outputs.has_candidates == 'true'
@@ -181,6 +190,14 @@ jobs:
               raise SystemExit("Invalid report status.")
           if not isinstance(report["files"], list):
               raise SystemExit("Report field 'files' must be a list.")
+
+          exit_code_path = Path("aider-exit-code.txt")
+          if exit_code_path.exists():
+              exit_code = exit_code_path.read_text(encoding="utf-8").strip()
+              if exit_code and exit_code != "0":
+                  note = f"Aider process exited with code {exit_code}, but returned a valid JSON report."
+                  existing = report.get("validation")
+                  report["validation"] = f"{existing} {note}".strip() if existing else note
 
           Path("atlas-discovery-report.json").write_text(
               json.dumps(report, ensure_ascii=False, indent=2) + "\n",
