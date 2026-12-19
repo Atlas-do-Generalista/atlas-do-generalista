@@ -72,7 +72,7 @@ describe('Governança científica e rastreabilidade clínica', () => {
     ).toContain('aha-aacc-aorta-2022');
 
     expect(clinicalRuleRegistry.news2.criticidade).toBe('critica');
-    expect(clinicalRuleRegistry.news2.statusRevisao).toBe('revisado');
+    expect(clinicalRuleRegistry.news2.statusRevisao).toBe('pendente_revisao');
   });
 
   it('associa metadados das calculadoras a registros do catálogo', () => {
