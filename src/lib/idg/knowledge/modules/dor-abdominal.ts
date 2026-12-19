@@ -795,6 +795,8 @@ export const SAFETY_ALERTS_DOR_ABDOMINAL: ClinicalSafetyAlert[] = [
     immediateActionRequired:
       'Solicitar AngioTC de abdome e pelve trifásica em caráter emergencial. Hidratação volêmica imediata, anticoagulação plena com heparina (se não houver sangramento ativo) e avaliação da Cirurgia Vascular/Geral.',
     ruleReference: 'WSES Mesenteric Ischemia Guidelines 2022 / Princípio de Segurança Diagnóstica IDG.',
+    evidenciaIds: ['wses-mesenteric-2022'],
+    statusRevisao: 'pendente_revisao',
   },
   {
     id: 'alerta_perfuracao_viscera',

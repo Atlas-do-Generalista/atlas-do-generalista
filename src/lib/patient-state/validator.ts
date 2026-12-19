@@ -2,6 +2,10 @@ import {
   CURRENT_SCHEMA_VERSION,
   PATIENT_SESSION_BACKUP_KEY_PREFIX,
   type PatientSessionState,
+  type ClinicalTimelineRecord,
+  type ClinicalTimelineCategory,
+  type ClinicalTimelineNature,
+  type ClinicalTimelineStatus,
   type ClinicalDataConflict,
 } from './types';
 import {
@@ -36,6 +40,7 @@ export function createEmptyPatientSession(): PatientSessionState {
     specificAssessments: {},
     mentalState: {},
     clinicalConflicts: [],
+    clinicalTimeline: [],
   };
 }
 
@@ -44,7 +49,9 @@ export function createEmptyPatientSession(): PatientSessionState {
  * Preserva os valores e registra proveniência desconhecida quando o esquema
  * anterior não permite determinar se a origem era manual, importada ou derivada.
  */
-export function migrateSessionV1ToV2(v1: Record<string, unknown>): PatientSessionState {
+export function migrateSessionV1ToV2(
+  v1: Record<string, unknown>,
+): Omit<PatientSessionState, 'clinicalTimeline'> {
   const agora = new Date().toISOString();
   saveBackupIfBrowser('v1_pre_migration', v1);
 
@@ -112,6 +119,70 @@ export function migrateSessionV1ToV2(v1: Record<string, unknown>): PatientSessio
   };
 }
 
+function sanitizeClinicalTimeline(raw: unknown, fallbackTimestamp: string): ClinicalTimelineRecord[] {
+  if (!Array.isArray(raw)) return [];
+
+  const categories = new Set<ClinicalTimelineCategory>([
+    'vital_sign', 'clinical_finding', 'laboratory', 'imaging', 'score', 'hypothesis',
+    'intervention', 'intervention_response', 'soap', 'recommendation', 'assessment', 'data_removed',
+  ]);
+  const natures = new Set<ClinicalTimelineNature>([
+    'observed', 'calculated', 'performed', 'suggested', 'narrative',
+  ]);
+  const statuses = new Set<ClinicalTimelineStatus>(['active', 'revised', 'removed']);
+
+  return raw.flatMap((item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return [];
+    const record = item as Record<string, unknown>;
+    if (
+      typeof record.id !== 'string' ||
+      typeof record.title !== 'string' ||
+      typeof record.source !== 'string' ||
+      !categories.has(record.category as ClinicalTimelineCategory) ||
+      !natures.has(record.nature as ClinicalTimelineNature) ||
+      !record.data || typeof record.data !== 'object' || Array.isArray(record.data)
+    ) return [];
+
+    return [{
+      id: record.id,
+      category: record.category as ClinicalTimelineCategory,
+      nature: record.nature as ClinicalTimelineNature,
+      title: record.title,
+      source: record.source,
+      provenance: record.provenance === 'manual' || record.provenance === 'importado' ||
+        record.provenance === 'derivado' || record.provenance === 'legado'
+        ? record.provenance
+        : undefined,
+      clinicalAt: typeof record.clinicalAt === 'string' ? record.clinicalAt : undefined,
+      recordedAt: typeof record.recordedAt === 'string' && !Number.isNaN(Date.parse(record.recordedAt))
+        ? record.recordedAt
+        : fallbackTimestamp,
+      metadata: record.metadata && typeof record.metadata === 'object' && !Array.isArray(record.metadata)
+        ? record.metadata as ClinicalTimelineRecord['metadata']
+        : undefined,
+      data: record.data as Record<string, unknown>,
+      status: statuses.has(record.status as ClinicalTimelineStatus)
+        ? record.status as ClinicalTimelineStatus
+        : 'active',
+      supersedesId: typeof record.supersedesId === 'string' ? record.supersedesId : undefined,
+      removedAt: typeof record.removedAt === 'string' ? record.removedAt : undefined,
+      removalReason: typeof record.removalReason === 'string' ? record.removalReason : undefined,
+    }];
+  });
+}
+
+export function migrateSessionV2ToV3(v2: Record<string, unknown>): PatientSessionState {
+  const fallback = typeof v2.updatedAt === 'string' && !Number.isNaN(Date.parse(v2.updatedAt))
+    ? v2.updatedAt
+    : new Date().toISOString();
+  const migrated = {
+    ...v2,
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    clinicalTimeline: sanitizeClinicalTimeline(v2.clinicalTimeline, fallback),
+  };
+  return validateAndSanitizeSessionState(migrated);
+}
+
 export function validateAndSanitizeSessionState(raw: unknown): PatientSessionState {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return createEmptyPatientSession();
@@ -119,9 +190,12 @@ export function validateAndSanitizeSessionState(raw: unknown): PatientSessionSta
 
   const obj = raw as Record<string, unknown>;
 
-  // Se for schema v1, aplica a migração explícita para v2 preservando dados
+  // As versões anteriores não possuíam o histórico cronológico.
   if (obj.schemaVersion === 1) {
-    return migrateSessionV1ToV2(obj);
+    return migrateSessionV2ToV3(migrateSessionV1ToV2(obj));
+  }
+  if (obj.schemaVersion === 2) {
+    return migrateSessionV2ToV3(obj);
   }
 
   // Se a versão for incompatível (versão futura desconhecida ou corrompida),
@@ -210,6 +284,7 @@ export function validateAndSanitizeSessionState(raw: unknown): PatientSessionSta
           !!conflict.metadadoRecebido && typeof conflict.metadadoRecebido === 'object';
       })
     : [];
+  const clinicalTimeline = sanitizeClinicalTimeline(obj.clinicalTimeline, updatedAt);
 
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
@@ -222,5 +297,6 @@ export function validateAndSanitizeSessionState(raw: unknown): PatientSessionSta
     specificAssessments,
     mentalState,
     clinicalConflicts,
+    clinicalTimeline,
   };
 }

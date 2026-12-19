@@ -22,8 +22,9 @@ export type {
   RegistroMetadadosClinicos,
 };
 
-export const CURRENT_SCHEMA_VERSION = 2;
-export const PATIENT_SESSION_STORAGE_KEY = 'atlas_generalista_patient_session_v2';
+export const CURRENT_SCHEMA_VERSION = 3;
+export const PATIENT_SESSION_STORAGE_KEY = 'atlas_generalista_patient_session_v3';
+export const PATIENT_SESSION_STORAGE_KEY_LEGACY_V2 = 'atlas_generalista_patient_session_v2';
 export const PATIENT_SESSION_STORAGE_KEY_LEGACY_V1 = 'atlas_generalista_patient_session_v1';
 export const PATIENT_SESSION_BACKUP_KEY_PREFIX = 'atlas_generalista_patient_session_backup_';
 export const PATIENT_STATE_CHANGE_EVENT = 'atlas:patient-state-change';
@@ -35,6 +36,7 @@ export interface UpdateGeneralOptions {
   derivacao?: DerivacaoDadoClinico;
   derivacoes?: Record<string, DerivacaoDadoClinico>;
   timestamp?: string;
+  source?: string;
   force?: boolean;
 }
 
@@ -110,6 +112,53 @@ export interface ClinicalDataConflict {
   resolvidoEm?: string;
 }
 
+export type ClinicalTimelineCategory =
+  | 'vital_sign'
+  | 'clinical_finding'
+  | 'laboratory'
+  | 'imaging'
+  | 'score'
+  | 'hypothesis'
+  | 'intervention'
+  | 'intervention_response'
+  | 'soap'
+  | 'recommendation'
+  | 'assessment'
+  | 'data_removed';
+
+export type ClinicalTimelineNature =
+  | 'observed'
+  | 'calculated'
+  | 'performed'
+  | 'suggested'
+  | 'narrative';
+
+export type ClinicalTimelineStatus = 'active' | 'revised' | 'removed';
+
+export interface ClinicalTimelineRecord {
+  id: string;
+  category: ClinicalTimelineCategory;
+  nature: ClinicalTimelineNature;
+  title: string;
+  source: string;
+  provenance?: OrigemDadoClinico;
+  metadata?: Record<string, MetadadoCampoClinico>;
+  /** Horário clínico da observação, quando informado. */
+  clinicalAt?: string;
+  /** Horário em que este navegador registrou o evento. */
+  recordedAt: string;
+  data: Record<string, unknown>;
+  status: ClinicalTimelineStatus;
+  supersedesId?: string;
+  removedAt?: string;
+  removalReason?: string;
+}
+
+export type NewClinicalTimelineRecord = Omit<
+  ClinicalTimelineRecord,
+  'id' | 'status' | 'supersedesId' | 'removedAt' | 'removalReason'
+> & { recordedAt?: string };
+
 export interface PatientSessionState {
   schemaVersion: number;
   sessionId: string;
@@ -127,4 +176,6 @@ export interface PatientSessionState {
   mentalState: EstadoMentalState;
   /** Histórico auditável de conflitos entre fontes de dados clínicos. */
   clinicalConflicts?: ClinicalDataConflict[];
+  /** Registros cronológicos da sessão atual, mantidos no sessionStorage da aba. */
+  clinicalTimeline: ClinicalTimelineRecord[];
 }

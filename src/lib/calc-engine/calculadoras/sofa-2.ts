@@ -185,6 +185,9 @@ export const sofa2: Calculadora = {
   categoria: 'disfuncao organica',
   tipoMetrica: 'escore',
   dominioClinico: 'gravidade',
+  evidenciaIds: ['sofa-2-consenso'],
+  statusRevisao: 'pendente_revisao',
+  criticidadeRegra: 'critica',
   entradas: ['pas', 'pad', 'creatinina', 'bilirrubina', 'plaquetas', 'peso', 'gcs', 'delirium_tratamento'],
   obterEntradasFaltantes: (d) => {
     const faltando: string[] = [];
