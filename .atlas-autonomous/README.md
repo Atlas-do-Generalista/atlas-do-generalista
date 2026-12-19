@@ -41,9 +41,15 @@ O modo execute exige árvore original limpa, Docker funcional, `gh auth` e chave
 
 O job que executa Aider possui apenas permissões de leitura. O job de publicação não recebe a chave Groq. Nenhum agente recebe token GitHub, shell ou operações Git. Qualquer dúvida ou falha deixa a PR sem merge.
 
-## Bloqueios atuais da validação do site
+## Validação de dependências e cálculos
 
-A validação usa deliberadamente `npm ci` estrito, sem `--legacy-peer-deps` ou `--force`. No estado atual, o lockfile combina `astro-mermaid@2.1.0` com `mermaid@13`, embora o plugin declare peer compatibility com Mermaid 10/11. Um teste diagnóstico com `--legacy-peer-deps` conseguiu instalar os pacotes, mas revelou também uma falha na suíte pediátrica Holliday-Segar (um teste falhou, 246 passaram). Nenhum desses bloqueios deve ser contornado pelo agente autônomo: até a instalação, todos os testes e o build passarem sem enfraquecer os gates, futuras remediações permanecem sem merge automático.
+A instalação continua usando `npm ci` estrito, sem `--legacy-peer-deps` ou `--force`. A integração foi alinhada com versões compatíveis: `astro-mermaid@2.2.2` aceita Mermaid 12, e o projeto fixa a faixa `mermaid@^12.4.1`. O lockfile mantém as dependências transitivas isoladas quando necessário, inclusive a versão de KaTeX exigida pelo Mermaid, sem alterar a dependência KaTeX usada diretamente pelo Atlas.
+
+O teste de Holliday-Segar agora verifica o teto de manutenção já implementado de 2.400 mL/dia, em vez de esperar 7.100 mL/dia para um peso fora da faixa pediátrica habitual. A lógica de cálculo não foi modificada nesta correção. Referência: [Royal Children's Hospital, Intravenous fluids](https://www.rch.org.au/clinicalguide/guideline_index/Intravenous_fluids/).
+
+A configuração isolada do Aider usa um mapeamento YAML válido. O Explorer também recebe o schema de conteúdo como contexto de leitura ao investigar o componente de metadados, para considerar a coerção de datas antes de classificar problemas de parsing. A correção do orquestrador é coberta pela simulação de integração sem chamadas externas.
+
+Os checks desta PR continuam sendo a validação definitiva: até que `npm ci`, a suíte completa, o build e os testes da fundação terminem com sucesso, o merge automático permanece bloqueado.
 
 ## Limites clínicos e de segurança
 
