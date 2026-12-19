@@ -157,7 +157,6 @@ jobs:
       SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
       SOURCE_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
       TARGET_PATH: ${{ needs.prepare.outputs.changed_path }}
-      ARTIFACT_DIR: ${{ runner.temp }}/atlas-agent-remediation-artifact
     steps:
       - name: Checkout exact source revision (no persistent credentials)
         uses: actions/checkout@v4
@@ -179,6 +178,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          ARTIFACT_DIR="$RUNNER_TEMP/atlas-agent-remediation-artifact"
           case "$TARGET_PATH" in
             src/components/CustomTitle.astro) ;;
             *) echo "::error::Unexpected target outside host-side exact auto-fix allowlist."; exit 1 ;;
