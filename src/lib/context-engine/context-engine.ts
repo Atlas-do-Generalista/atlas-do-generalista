@@ -104,7 +104,7 @@ export function avaliarContextoClinico(
     return {
       ferramentaId: calc.id,
       nome: calc.nome,
-      dominio: calc.dominio ?? 'geral',
+      dominio: calc.dominioClinico ?? 'geral',
       categoria,
       prioridade,
       elegibilidade,

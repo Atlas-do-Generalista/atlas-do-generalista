@@ -277,7 +277,7 @@ const fieldGroups = [
         ))
       }
 
-      <p id="form-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+      <p id="form-feedback" class="form-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
     </form>
 
     <section id="calculator-results" class="clinical-section" aria-live="polite">
@@ -1072,11 +1072,20 @@ const fieldGroups = [
 
   function updatePatientForm(): void {
     if (formSync.isHydrating() || !form) return;
-    const invalid = Array.from(form.querySelectorAll<HTMLInputElement>('input[type="number"]'))
-      .find((input) => input.value !== '' && !input.checkValidity());
+    const inputsNumericos = Array.from(form.querySelectorAll<HTMLInputElement>('input[type="number"]'));
+    for (const input of inputsNumericos) {
+      input.removeAttribute('aria-invalid');
+      if (input.getAttribute('aria-describedby') === 'form-feedback') {
+        input.removeAttribute('aria-describedby');
+      }
+    }
+    const invalid = inputsNumericos.find((input) => input.value !== '' && !input.checkValidity());
     if (invalid) {
       const label = invalid.dataset.fieldLabel ?? invalid.id;
-      if (formFeedback) formFeedback.textContent = `Revise ${label}: ${invalid.validationMessage}`;
+      invalid.setAttribute('aria-invalid', 'true');
+      invalid.setAttribute('aria-describedby', 'form-feedback');
+      const faixa = invalid.min && invalid.max ? ` Faixa permitida: ${invalid.min} a ${invalid.max}.` : '';
+      if (formFeedback) formFeedback.textContent = `Revise ${label}: ${invalid.validationMessage}${faixa} Corrija o valor para continuar.`;
       invalid.focus();
       return;
     }

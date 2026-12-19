@@ -1,6 +1,7 @@
 import type { IDGState, ScoreAdapterResult, EvaluatedHypothesis } from '../types';
 import type { ContextoPaciente, Calculadora } from '../../calc-engine/types';
 import { registry } from '../../calc-engine/registry';
+import { calcularDisponiveis } from '../../calc-engine/engine';
 
 export function evaluateIntegratedScores(
   state: IDGState,
@@ -62,67 +63,58 @@ export function evaluateIntegratedScores(
   return results;
 }
 
+function formatarReferencia(calc: Calculadora): string {
+  const referencia = calc.referencias[0];
+  if (!referencia) return 'Atlas do Generalista.';
+  return referencia.url ? `${referencia.titulo} ${referencia.url}` : referencia.titulo;
+}
+
 function runCalculatorAdapter(
   calc: Calculadora,
   dados: ContextoPaciente,
 ): ScoreAdapterResult {
-  const faltando = calc.obterEntradasFaltantes
-    ? [...calc.obterEntradasFaltantes(dados)]
-    : calc.entradas.filter((campo) => dados[campo] === null || dados[campo] === undefined || dados[campo] === '');
+  const identidade = {
+    scoreId: calc.id,
+    scoreName: calc.nome,
+    targetHypotheses: [calc.id],
+  };
 
-  if (faltando.length > 0) {
+  // Reutiliza exatamente o mesmo contrato do Motor de Decisão Clínica:
+  // ausência/invalidade, validação específica e proteção contra resultado não finito.
+  const resultado = calcularDisponiveis(dados, [calc])[0];
+
+  if (resultado.status === 'incompleto') {
     return {
-      scoreId: calc.id,
-      scoreName: calc.nome,
-      targetHypotheses: [calc.dominio],
+      ...identidade,
       status: 'incompleto',
-      missingFields: faltando,
-      clinicalInterpretation: `Aguardando preenchimento dos parâmetros: ${faltando.join(', ')}.`,
-      limitations: calc.notasClinicas?.join(' ') ?? 'Ferramenta de estratificação auxiliar.',
-      validationPopulation: calc.referencias?.[0]?.titulo ?? 'População de emergência/terapia intensiva.',
-      reference: calc.referencias?.[0]?.citacao ?? 'Diretrizes Clínicas do Atlas.',
+      missingFields: resultado.faltando,
+      clinicalInterpretation: `Aguardando preenchimento dos parâmetros: ${resultado.faltando.join(', ')}.`,
+      limitations: calc.limitacoes?.join(' ') ?? 'Ferramenta de estratificação auxiliar.',
+      validationPopulation: calc.populacaoAlvo,
+      reference: formatarReferencia(calc),
     };
   }
 
-  const problemas = calc.validar?.(dados) ?? [];
-  if (problemas.length > 0) {
+  if (resultado.status === 'erro') {
     return {
-      scoreId: calc.id,
-      scoreName: calc.nome,
-      targetHypotheses: [calc.dominio],
+      ...identidade,
       status: 'erro',
-      clinicalInterpretation: `Erro de validação clínica: ${problemas.join('; ')}`,
-      limitations: 'Valores fornecidos fora da faixa biológica válida.',
-      validationPopulation: 'Não aplicável.',
-      reference: 'Atlas do Generalista.',
+      clinicalInterpretation: `Erro de validação clínica: ${resultado.erro}`,
+      limitations: calc.limitacoes?.join(' ') ?? 'Valores fornecidos fora da faixa biológica válida.',
+      validationPopulation: calc.populacaoAlvo,
+      reference: formatarReferencia(calc),
     };
   }
 
-  try {
-    const output = calc.calcular(dados);
-    return {
-      scoreId: calc.id,
-      scoreName: calc.nome,
-      targetHypotheses: [calc.dominio],
-      status: 'ok',
-      value: output.valor,
-      summary: output.resumo,
-      clinicalInterpretation: `${output.interpretacao} ${output.recomendacao ?? ''}`,
-      limitations: calc.notasClinicas?.join(' ') ?? 'Escores não substituem o julgamento clínico individualizado.',
-      validationPopulation: calc.referencias?.[0]?.titulo ?? 'População clínica validada.',
-      reference: calc.referencias?.[0]?.citacao ?? 'Atlas do Generalista.',
-    };
-  } catch (error) {
-    const msg = error instanceof Error ? error.message : 'Erro no cálculo.';
-    return {
-      scoreId: calc.id,
-      scoreName: calc.nome,
-      targetHypotheses: [calc.dominio],
-      status: 'erro',
-      clinicalInterpretation: msg,
-      limitations: 'Falha durante o processamento numérico.',
-      validationPopulation: 'Não aplicável.',
-      reference: 'Atlas do Generalista.',
-    };
-  }
+  const output = resultado.resultado;
+  return {
+    ...identidade,
+    status: 'ok',
+    value: output.valor,
+    summary: output.resumo,
+    clinicalInterpretation: calc.interpretar?.(output) ?? output.resumo ?? 'Resultado calculado.',
+    limitations: calc.limitacoes?.join(' ') ?? 'Escores não substituem o julgamento clínico individualizado.',
+    validationPopulation: calc.populacaoAlvo,
+    reference: formatarReferencia(calc),
+  };
 }
