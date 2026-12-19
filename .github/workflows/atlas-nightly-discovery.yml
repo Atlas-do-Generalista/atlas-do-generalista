@@ -80,7 +80,7 @@ jobs:
             --model "$OPENAI_MODEL" \
             --approval-mode plan \
             --exclude-tools shell,write,edit,agent \
-            --append-system-prompt "Auditoria estritamente somente leitura. Nunca edite arquivos, execute comandos ou altere o GitHub. Não proponha mudanças clínicas." \
+            --system-prompt "Auditor somente leitura do Atlas. Analise o projeto e relate problemas; não edite, execute comandos, altere GitHub nem proponha mudanças clínicas." \
             --prompt "$(cat .atlas-autonomous/prompts/nightly-discovery.md)" \
             --output-format json \
             --max-session-turns 3 \
