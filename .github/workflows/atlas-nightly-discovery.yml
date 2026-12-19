@@ -23,109 +23,166 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+          fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
-          node-version: "22"
+          python-version: "3.12"
 
-      - name: Install Qwen Code
-        run: npm install --global @qwen-code/qwen-code@latest
-
-      - name: Verify API secret
-        env:
-          OPENAI_API_KEY: ${{ secrets.QWEN_API_KEY }}
+      - name: Install Aider
         run: |
-          if [ -z "$OPENAI_API_KEY" ]; then
+          python -m pip install --user pipx
+          export PATH="$HOME/.local/bin:$PATH"
+          python -m pipx install aider-chat
+          aider --version
+
+      - name: Verify Groq API secret
+        env:
+          GROQ_API_KEY: ${{ secrets.QWEN_API_KEY }}
+        run: |
+          if [ -z "$GROQ_API_KEY" ]; then
             echo "::error::Configure the QWEN_API_KEY Actions secret before enabling discovery."
             exit 1
           fi
 
-      - name: Inspect prompt size
+      - name: Select a small set of recently changed non-clinical files
+        id: select
         run: |
-          echo "Prompt characters:"
-          wc -c .atlas-autonomous/prompts/nightly-discovery.md
-          echo "QWEN.md characters:"
-          wc -c QWEN.md
-          echo "Project context characters:"
-          wc -c .atlas-autonomous/PROJECT_CONTEXT.md
+          python - <<'PY'
+          import os
+          import subprocess
+          from pathlib import Path
 
-      - name: Configure Qwen context and output limits
+          result = subprocess.run(
+              ["git", "log", "--since=7 days ago", "-n", "20", "--name-only", "--pretty=format:"],
+              check=True, capture_output=True, text=True,
+          )
+          seen = set()
+          selected = []
+          allowed = {".astro", ".ts", ".tsx", ".js", ".jsx", ".css"}
+          excluded_parts = {
+              "idg", "clinical", "clinica", "medicina", "pediatria",
+              "pediatric", "gestacao", "gravidez", "protocolo",
+              "protocolos", "score", "scores", "dose", "doses",
+              "calculadora", "calculadoras",
+          }
+
+          for raw in result.stdout.splitlines():
+              path = raw.strip()
+              if not path or path in seen:
+                  continue
+              seen.add(path)
+              p = Path(path)
+              parts = {part.lower() for part in p.parts}
+              if p.suffix.lower() not in allowed:
+                  continue
+              if parts & excluded_parts:
+                  continue
+              if path.startswith((".github/", ".atlas-autonomous/")):
+                  continue
+              if p.name.lower() in {"package-lock.json", "pnpm-lock.yaml", "yarn.lock"}:
+                  continue
+              selected.append(path)
+              if len(selected) == 3:
+                  break
+
+          Path("aider-candidate-files.txt").write_text(
+              "".join(f"{item}\n" for item in selected), encoding="utf-8"
+          )
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"has_candidates={'true' if selected else 'false'}\n")
+
+          print("Selected files:")
+          print("\n".join(selected) if selected else "No eligible files changed in the last 7 days.")
+          PY
+
+      - name: Create empty report when there are no eligible changes
+        if: steps.select.outputs.has_candidates != 'true'
         run: |
-          mkdir -p "$HOME/.qwen"
-          cat > "$HOME/.qwen/settings.json" <<'EOF'
+          cat > atlas-discovery-report.json <<'EOF'
           {
-            "model": {
-              "generationConfig": {
-                "samplingParams": {
-                  "max_tokens": 2048
-                }
-              }
-            },
-            "tools": {
-              "eager": [
-                "read_file",
-                "grep_search",
-                "glob"
-              ],
-              "toolSearch": {
-                "enabled": false
-              }
-            },
-            "permissions": {
-              "deny": [
-                "run_shell_command",
-                "write_file",
-                "edit",
-                "notebook_edit",
-                "task",
-                "agent",
-                "list_agents",
-                "cron_create",
-                "cron_delete",
-                "cron_list",
-                "enter_worktree",
-                "exit_worktree",
-                "get_goal",
-                "loop_wakeup",
-                "manage_memory",
-                "prune_tool_result",
-                "read_mcp_resource",
-                "record_artifact",
-                "report_findings",
-                "search_memory",
-                "send_message",
-                "update_goal",
-                "enter_plan_mode",
-                "exit_plan_mode",
-                "ask_user_question",
-                "web_fetch",
-                "web_search",
-                "skill"
-              ]
-            },
-            "maxSessionTurns": 4
+            "status": "no_finding",
+            "problem": null,
+            "files": [],
+            "evidence": null,
+            "improvement": null,
+            "risk": null,
+            "validation": "No model request was made."
           }
           EOF
 
-      - name: Run read-only discovery
+      - name: Run Aider in read-only ask mode
+        if: steps.select.outputs.has_candidates == 'true'
         env:
-          OPENAI_API_KEY: ${{ secrets.QWEN_API_KEY }}
-          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          GROQ_API_KEY: ${{ secrets.QWEN_API_KEY }}
+          GROQ_MODEL: ${{ vars.OPENAI_MODEL }}
         run: |
           set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
 
-          qwen \
-            --model "$OPENAI_MODEL" \
-            --approval-mode plan \
-            --system-prompt "Auditor somente leitura do Atlas. Analise o projeto e relate problemas; não edite, execute comandos, altere GitHub nem proponha mudanças clínicas." \
-            --prompt "$(cat .atlas-autonomous/prompts/nightly-discovery.md)" \
-            --output-format json \
-            --max-session-turns 4 \
-            --max-wall-time 8m \
-            --max-tool-calls 4 \
-            > atlas-discovery-report.json
+          mapfile -t CANDIDATES < aider-candidate-files.txt
+          args=(
+            --model "groq/$GROQ_MODEL"
+            --chat-mode ask
+            --message-file .atlas-autonomous/prompts/nightly-discovery.md
+            --map-tokens 0
+            --no-git
+            --no-auto-commits
+            --no-dirty-commits
+            --no-git-commit-verify
+            --no-stream
+            --no-pretty
+            --no-analytics
+            --no-check-update
+            --no-show-model-warnings
+            --no-check-model-accepts-settings
+            --no-suggest-shell-commands
+          )
+
+          for file in "${CANDIDATES[@]}"; do
+            args+=(--read "$file")
+          done
+
+          aider "${args[@]}" > aider-discovery-output.txt 2>&1
+
+      - name: Validate and normalize discovery JSON
+        if: steps.select.outputs.has_candidates == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          raw = Path("aider-discovery-output.txt").read_text(encoding="utf-8", errors="replace")
+          decoder = json.JSONDecoder()
+          required = {"status", "problem", "files", "evidence", "improvement", "risk", "validation"}
+          report = None
+
+          for index, char in enumerate(raw):
+              if char != "{":
+                  continue
+              try:
+                  candidate, _ = decoder.raw_decode(raw[index:])
+              except json.JSONDecodeError:
+                  continue
+              if isinstance(candidate, dict) and required.issubset(candidate):
+                  report = candidate
+
+          if report is None:
+              print("Aider did not return the required JSON object. Output tail:")
+              print(raw[-5000:])
+              raise SystemExit("Invalid discovery report.")
+
+          if report["status"] not in {"finding", "no_finding"}:
+              raise SystemExit("Invalid report status.")
+          if not isinstance(report["files"], list):
+              raise SystemExit("Report field 'files' must be a list.")
+
+          Path("atlas-discovery-report.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          PY
 
       - name: Upload discovery report
         uses: actions/upload-artifact@v4
