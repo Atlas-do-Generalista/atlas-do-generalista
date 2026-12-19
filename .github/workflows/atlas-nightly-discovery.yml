@@ -167,6 +167,32 @@ jobs:
           from pathlib import Path
 
           raw = Path("aider-discovery-output.txt").read_text(encoding="utf-8", errors="replace")
+
+          # Some model responses contain literal line breaks inside JSON strings.
+          # Those are invalid JSON; normalize only such line breaks, preserving
+          # structural newlines and escaped characters before parsing.
+          def normalize_string_newlines(value):
+              output = []
+              in_string = False
+              escaped = False
+              for char in value:
+                  if in_string and char in {"\n", "\r"}:
+                      output.append(" ")
+                      escaped = False
+                      continue
+                  output.append(char)
+                  if in_string:
+                      if escaped:
+                          escaped = False
+                      elif char == "\\":
+                          escaped = True
+                      elif char == '"':
+                          in_string = False
+                  elif char == '"':
+                      in_string = True
+              return "".join(output)
+
+          raw = normalize_string_newlines(raw)
           decoder = json.JSONDecoder()
           required = {"status", "problem", "files", "evidence", "improvement", "risk", "validation"}
           report = None
