@@ -50,9 +50,7 @@ jobs:
           echo "Project context characters:"
           wc -c .atlas-autonomous/PROJECT_CONTEXT.md
 
-      - name: Configure Qwen output limit
-        env:
-          QWEN_CODE_MAX_OUTPUT_TOKENS: "4096"
+      - name: Configure Qwen context and output limits
         run: |
           mkdir -p "$HOME/.qwen"
           cat > "$HOME/.qwen/settings.json" <<'EOF'
@@ -63,6 +61,9 @@ jobs:
                   "max_tokens": 4096
                 }
               }
+            },
+            "tools": {
+              "eager": []
             }
           }
           EOF
@@ -82,9 +83,9 @@ jobs:
             --append-system-prompt "Auditoria estritamente somente leitura. Nunca edite arquivos, execute comandos ou altere o GitHub. Não proponha mudanças clínicas." \
             --prompt "$(cat .atlas-autonomous/prompts/nightly-discovery.md)" \
             --output-format json \
-            --max-session-turns 4 \
+            --max-session-turns 3 \
             --max-wall-time 8m \
-            --max-tool-calls 8 \
+            --max-tool-calls 4 \
             > atlas-discovery-report.json
 
       - name: Upload discovery report
