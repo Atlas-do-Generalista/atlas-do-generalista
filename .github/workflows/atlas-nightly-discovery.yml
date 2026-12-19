@@ -2,7 +2,7 @@ name: Atlas autonomous nightly discovery
 on:
   schedule:
     - cron: "0 5 * * *" # 02:00 America/Sao_Paulo
-  workflow_dispatch:
+  workflow_dispatch
 permissions:
   contents: read
 concurrency:
@@ -43,9 +43,9 @@ jobs:
           qwen --approval-mode plan \
             --prompt "$(cat .atlas-autonomous/prompts/nightly-discovery.md)" \
             --output-format json \
-            --max-session-turns 12 \
-            --max-wall-time 10m \
-            --max-tool-calls 30 > atlas-discovery-report.json
+            --max-session-turns 6 \
+            --max-wall-time 8m \
+            --max-tool-calls 12 > atlas-discovery-report.json
       - name: Upload discovery report
         uses: actions/upload-artifact@v4
         with:
