@@ -52,7 +52,13 @@ jobs:
           "$RUNNER_TEMP/actionlint" --version
 
       - name: Lint autonomous and site workflows
-        run: "$RUNNER_TEMP/actionlint" -color .github/workflows/atlas-agent-remediation.yml .github/workflows/atlas-nightly-discovery.yml .github/workflows/atlas-autonomous-quality.yml .github/workflows/validate.yml .github/workflows/deploy.yml
+        run: |
+          "$RUNNER_TEMP/actionlint" -color \
+            .github/workflows/atlas-agent-remediation.yml \
+            .github/workflows/atlas-nightly-discovery.yml \
+            .github/workflows/atlas-autonomous-quality.yml \
+            .github/workflows/validate.yml \
+            .github/workflows/deploy.yml
 
       - name: Validate local runner shell syntax
         run: bash -n scripts/atlas-autonomous-local.sh
