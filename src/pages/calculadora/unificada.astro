@@ -351,7 +351,7 @@ const fieldGroups = [
         <div>
           <p class="eyebrow">HISTÓRICO DA SESSÃO</p>
           <h2>Linha do tempo clínica</h2>
-          <p>Registros, snapshots e reavaliações explicitamente salvas nesta aba. O histórico usa sessionStorage, não sincroniza dispositivos e não substitui prontuário eletrônico.</p>
+          <p>Alterações do Patient State entram no histórico quando o campo é confirmado. Snapshots completos e reavaliações da IDG exigem ação explícita. O histórico usa sessionStorage, não sincroniza dispositivos e não substitui prontuário eletrônico.</p>
         </div>
         <span class="source-badge">Patient State · sessão atual</span>
       </div>
@@ -1098,7 +1098,6 @@ const fieldGroups = [
     renderClinicalTimeline();
   }
 
-  form?.addEventListener('input', updatePatientForm);
   form?.addEventListener('change', updatePatientForm);
 
   presentationContainer?.addEventListener('click', (event: MouseEvent) => {
