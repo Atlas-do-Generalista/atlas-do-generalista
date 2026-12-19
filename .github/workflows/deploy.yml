@@ -1,6 +1,12 @@
 name: Deploy to GitHub Pages
 
 on:
+  workflow_call:
+    inputs:
+      checkout_ref:
+        description: Exact commit SHA to deploy in a reusable workflow call.
+        required: true
+        type: string
   push:
     branches: [ main ]
   workflow_dispatch:
@@ -14,11 +20,26 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.checkout_ref || github.sha }}
+          persist-credentials: false
+
+      - name: Refuse to deploy a stale revision
+        env:
+          EXPECTED_SHA: ${{ inputs.checkout_ref || github.sha }}
+        run: |
+          set -euo pipefail
+          CHECKED_OUT_SHA="$(git rev-parse HEAD)"
+          LATEST_MAIN_SHA="$(git ls-remote "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" refs/heads/main | awk '{print $1}')"
+          if [ "$CHECKED_OUT_SHA" != "$EXPECTED_SHA" ] || [ "$LATEST_MAIN_SHA" != "$EXPECTED_SHA" ]; then
+            echo "::error::Refusing to deploy a stale or unexpected revision."
+            exit 1
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: "22"
 
       - name: Install dependencies
         run: npm ci

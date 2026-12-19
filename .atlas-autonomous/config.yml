@@ -32,6 +32,39 @@ git:
   push_to_main: false
   delete_branches: false
   deploy: false
+cloud_remediation:
+  enabled: true
+  runner: aider
+  model_source: GROQ_MODEL_from_OPENAI_MODEL
+  agent_cards: .qwen/agents
+  coordinator_cards: .atlas-autonomous/agents
+  trigger: workflow_run_after_successful_nightly_discovery
+  max_risk: low
+  max_changed_files: 1
+  max_changed_lines: 80
+  max_open_remediation_prs: 1
+  exact_allowlist: .atlas-autonomous/auto-fix-allowlist.json
+  agent_execution_mode: ask_for_all_roles
+  developer_output: unified_diff_data_only
+  host_applies_patch_after_validation: true
+  agents_receive_github_token: false
+  auto_merge_after_all_gates: true
+  required_agents: [atlas-explorer, atlas-developer, atlas-tester, atlas-reviewer, atlas-security-auditor, atlas-medical-auditor, atlas-documenter]
+  required_workflows: [validate.yml, atlas-autonomous-quality.yml]
+  merge_conditions:
+    - finding_confirmed_by_explorer
+    - risk_low_and_exactly_allowlisted
+    - developer_patch_validated_and_applied_by_host
+    - developer_changed_only_the_authorized_file
+    - tester_approved_validation_plan
+    - reviewer_approved_without_blockers
+    - security_auditor_passed_without_findings
+    - medical_auditor_confirmed_no_clinical_impact
+    - documenter_confirmed_no_documentation_change_required
+    - both_reusable_workflows_succeeded_on_the_exact_head_sha
+    - main_and_pull_request_head_shas_unchanged
+    - github_reported_pull_request_mergeable
+  on_any_failure: leave_pull_request_open_without_merge
 clinical_safety:
   clinical_logic_autonomous_changes: false
   clinical_content_autonomous_publication: false
