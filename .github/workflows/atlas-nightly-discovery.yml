@@ -81,7 +81,6 @@ jobs:
           GROQ_MODEL: ${{ vars.OPENAI_MODEL }}
         run: |
           set -euo pipefail
-          export PATH="$HOME/.local/bin:$PATH"
           mapfile -t CANDIDATES < aider-candidate-files.txt
           args=(
             --model "groq/$GROQ_MODEL"
@@ -116,88 +115,7 @@ jobs:
             git diff --stat
             exit 1
           fi
-          unexpected="$(git ls-files --others --exclude-standard | grep -Ev '^(aider-candidate-files.txt|aider-discovery-output.txt|aider-exit-code.txt|atlas-discovery-report.json)
-
-      - name: Validate and normalize discovery JSON
-        if: steps.select.outputs.has_candidates == 'true'
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-
-          raw = Path("aider-discovery-output.txt").read_text(encoding="utf-8", errors="replace")
-          def normalize_string_newlines(value):
-              output, in_string, escaped = [], False, False
-              for char in value:
-                  if in_string and char in {"\n", "\r"}:
-                      output.append(" ")
-                      escaped = False
-                      continue
-                  output.append(char)
-                  if in_string:
-                      if escaped:
-                          escaped = False
-                      elif char == "\\":
-                          escaped = True
-                      elif char == '"':
-                          in_string = False
-                  elif char == '"':
-                      in_string = True
-              return "".join(output)
-
-          raw = normalize_string_newlines(raw)
-          decoder = json.JSONDecoder()
-          required = {"status", "problem", "files", "evidence", "improvement", "risk", "validation"}
-          report = None
-          for index, char in enumerate(raw):
-              if char != "{":
-                  continue
-              try:
-                  candidate, _ = decoder.raw_decode(raw[index:])
-              except json.JSONDecodeError:
-                  continue
-              if isinstance(candidate, dict) and set(candidate) == required:
-                  report = candidate
-                  break
-          if report is None:
-              print(raw[-5000:])
-              raise SystemExit("Invalid discovery report: exact JSON schema not found.")
-
-          if report["status"] not in {"finding", "no_finding"}:
-              raise SystemExit("Invalid report status.")
-          if not isinstance(report["files"], list) or not all(isinstance(p, str) for p in report["files"]):
-              raise SystemExit("Report files must be a list of strings.")
-          candidates = {p.strip() for p in Path("aider-candidate-files.txt").read_text().splitlines() if p.strip()}
-          if not set(report["files"]).issubset(candidates):
-              raise SystemExit("Report references a file not supplied to Aider.")
-
-          fields = ("problem", "evidence", "improvement", "risk", "validation")
-          if report["status"] == "finding":
-              if not report["files"] or not all(isinstance(report[k], str) and report[k].strip() for k in fields):
-                  raise SystemExit("Finding requires candidate files and non-empty text fields.")
-          elif report["files"] or any(report[k] is not None for k in fields):
-              raise SystemExit("no_finding requires empty files and null finding fields.")
-
-          exit_path = Path("aider-exit-code.txt")
-          if exit_path.exists():
-              code = exit_path.read_text().strip()
-              if code and code != "0":
-                  report["validation"] = f"{report['validation'] or ''} Aider exited with code {code}, but returned valid JSON.".strip()
-          Path("atlas-discovery-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
-          PY
-
-      - name: Upload discovery report and audit inputs
-        uses: actions/upload-artifact@v4
-        with:
-          name: atlas-discovery-${{ github.run_number }}
-          path: |
-            atlas-discovery-report.json
-            aider-candidate-files.txt
-            aider-discovery-output.txt
-            aider-exit-code.txt
-          if-no-files-found: error
-          retention-days: 14
- || true)"
+          unexpected="$(git ls-files --others --exclude-standard | grep -Ev '^(aider-candidate-files.txt|aider-discovery-output.txt|aider-exit-code.txt|atlas-discovery-report.json)$' || true)"
           if [ -n "$unexpected" ]; then
             echo "::error::Aider created unexpected repository files; refusing to publish."
             echo "$unexpected"
