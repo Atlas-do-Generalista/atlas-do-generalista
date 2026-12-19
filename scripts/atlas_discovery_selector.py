@@ -3,7 +3,7 @@
 import argparse
 import os
 import subprocess
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 ALLOWED_FILES = frozenset({
     "scripts/discovery-fixtures/elapsed-duration.js",
@@ -42,7 +42,15 @@ def main():
         ["git", "log", "--since=7 days ago", "-n", "20", "--name-only", "--pretty=format:"],
         check=True, capture_output=True, text=True,
     )
-    selected = select_candidates(result.stdout.splitlines())
+    root = Path.cwd().resolve()
+    selected = []
+    for path in select_candidates(result.stdout.splitlines()):
+        candidate = root / path
+        if candidate.is_symlink() or not candidate.is_file():
+            continue
+        if candidate.resolve() != candidate.absolute():
+            continue
+        selected.append(path)
     with open(args.output, "w", encoding="utf-8") as output:
         output.writelines(f"{path}\n" for path in selected)
     if args.github_output:
