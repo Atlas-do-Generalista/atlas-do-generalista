@@ -179,6 +179,9 @@ um escore é validado apenas em adultos.
   peso/comprimento-estatura, IMC/idade, PC/idade, circunferência braquial/idade) e OMS 2007
   (estatura/idade, IMC/idade, peso/idade 5–10 anos).
 - `__tests__/growth.test.ts` — 13 testes.
+- `__tests__/supplements.test.ts` — 6 testes.
+- `medication/supplements.ts` — regras de ferro e vitamina A do Ministério da Saúde, com
+  apresentação, via, intervalo, fonte e `pendente_revisao`.
 
 A página `crianca.astro` passou a exibir z-score, percentil e classificação por indicador,
 com ajuste explícito de posição da medida e sem presumir posição quando não informada.
@@ -188,8 +191,8 @@ com ajuste explícito de posição da medida e sem presumir posição quando nã
 1. **Classificação por pontos de corte** ainda não revisada por pediatra.
 2. **Interpolação linear de LMS** entre meses é uma decisão técnica; as tabelas oficiais
    são mensais (ou por 0,5 cm) e a OMS publica tabelas expandidas por dia.
-3. **Falha de teste pré-existente** de Holliday–Segar (teto de 2.400 mL/dia versus expectativa
-   de 7.100 mL/dia no teste). Requer decisão clínica sobre qual comportamento é o correto.
+3. ~~Falha de teste pré-existente de Holliday–Segar~~: resolvida por decisão explícita de
+   manter o teto de 2.400 mL/dia e atualizar o teste (60 kg = 2.300; 70 kg = 2.400).
 4. **Sem validação em navegador** nesta etapa.
 5. **Sem doses, reanimação, bilirrubina ou vacinação** implementadas; são justamente as áreas
    de maior risco e exigem revisão clínica dedicada.

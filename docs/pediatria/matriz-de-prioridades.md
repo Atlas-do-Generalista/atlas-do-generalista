@@ -64,7 +64,7 @@ Prioridade resultante:
 | M-CHAT-R/F | 4 | 4 | 3 | 4 | 3 | 5 | **bloqueado (licença/uso digital)** |
 | ASQ-3 / Denver II | 4 | 3 | 3 | 4 | 4 | 5 | **bloqueado (proprietário)** |
 | Vacinação PNI/SBP | 5 | 5 | 5 | 4 | 5 | 5 | **P1 (base oficial volátil)** |
-| Suplementação de ferro/vitamina A | 5 | 5 | 5 | 3 | 2 | 5 | **P1** |
+| Suplementação de ferro/vitamina A | 5 | 5 | 5 | 3 | 2 | 5 | **P1 (implementado · pendente_revisao)** |
 | Puericultura estruturada | 5 | 5 | 2 | 3 | 5 | 3 | **P1** |
 | Fenton 2025 | 4 | 2 | 4 | 4 | 4 | 5 | **P1 (curva + licença)** |
 | INTERGROWTH-21st | 4 | 2 | 4 | 4 | 5 | 5 | **P2** |

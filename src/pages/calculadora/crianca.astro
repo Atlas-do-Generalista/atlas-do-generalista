@@ -317,10 +317,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           </a>
         </div>
         <div class="medication-note" role="note">
-          <strong>Posologia automatizada indisponível.</strong>
-          Nenhum fármaco ou dose será sugerido nesta versão: as referências fornecidas indicam fontes,
-          mas não definem dose, intervalo, indicação, duração e limites por medicamento/formulação.
-          Prescrição pediátrica exige validação por indicação e protocolo institucional.
+          <strong>Posologia de emergência indisponível.</strong>
+          Nenhum fármaco de emergência ou dose por peso será sugerido nesta versão: as referências
+          fornecidas indicam fontes, mas não definem dose, intervalo, indicação, duração e limites por
+          medicamento/formulação. A suplementação de ferro e vitamina A do Ministério da Saúde é
+          apresentada separadamente na seção 06. Prescrição pediátrica exige validação por indicação e
+          protocolo institucional.
         </div>
       </section>
 
@@ -343,6 +345,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <p class="reference-note">
           A Caderneta da Criança do Ministério da Saúde orienta o acompanhamento do nascimento aos 9 anos.
           A situação vacinal deve ser conferida com o histórico individual e o calendário oficial vigente.
+        </p>
+        <h3>Suplementação (Ministério da Saúde)</h3>
+        <output id="supplement-result" class="result-panel" aria-live="polite">
+          Informe a idade para conferir as regras de suplementação cadastradas.
+        </output>
+        <p class="reference-note">
+          Regras de suplementação de ferro e vitamina A do Ministério da Saúde, exibidas como
+          <strong>pendente_revisao</strong>. Não substituem a Caderneta, o calendário vigente nem a
+          prescrição individual.
         </p>
       </section>
     </form>
@@ -374,6 +385,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   } from '../../lib/pediatrics/assessment';
   import { evaluateGrowth } from '../../lib/pediatrics/growth/evaluate';
   import { formatPercentile, formatZScore } from '../../lib/pediatrics/growth/lms';
+  import {
+    SUPPLEMENT_PRESENTATIONS,
+    SUPPLEMENT_RULES,
+    calculateSupplement,
+  } from '../../lib/pediatrics/medication/supplements';
 
   const form = document.getElementById('child-form');
   if (!(form instanceof HTMLFormElement)) throw new Error('Formulário pediátrico não encontrado.');
@@ -387,6 +403,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const ageOutput = output('age-result');
   const bmiOutput = output('bmi-result');
   const growthOutput = output('growth-result');
+  const supplementOutput = output('supplement-result');
   const vitalsOutput = output('vitals-result');
   const fluidOutput = output('fluid-result');
   const feverRiskOutput = document.getElementById('fever-risk-result');
@@ -742,6 +759,33 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       }
     } else {
       setText(fluidOutput, 'Informe peso válido para calcular o volume matemático de manutenção por Holliday-Segar.');
+    }
+
+    if (age.status !== 'determined') {
+      setText(supplementOutput, 'Suplementação não avaliada: informe datas válidas para calcular a idade.');
+    } else {
+      const ageInMonths = age.value.years * 12 + age.value.months;
+      const entries: string[] = [];
+      for (const rule of SUPPLEMENT_RULES) {
+        const result = calculateSupplement(rule, ageInMonths);
+        if (result.status !== 'determined') continue;
+        let text = `${result.value.medication}: ${result.value.doseText} (${result.value.volumeText}), ${result.value.route}, ${result.value.interval}`;
+        if (result.value.duration) text += `, ${result.value.duration}`;
+        text += '.';
+        if (rule.id === 'ferro-pnsf-6-23-meses') {
+          const alternative = calculateSupplement(rule, ageInMonths, SUPPLEMENT_PRESENTATIONS.ferrousSulfate25mgMl.id);
+          if (alternative.status === 'determined') text += ` Na solução de 25 mg/mL: ${alternative.value.volumeText}.`;
+        }
+        text += ` Fonte: ${result.value.source.institution} — ${result.value.source.title} (${result.value.source.edition}).`;
+        if (result.value.reviewStatus === 'pendente_revisao') text += ' PENDENTE_REVISAO: não substitui prescrição nem avaliação clínica.';
+        entries.push(text);
+      }
+      setText(
+        supplementOutput,
+        entries.length
+          ? entries.join(' | ')
+          : 'Nenhuma regra de suplementação cadastrada para esta idade. Consulte a Caderneta da Criança; a ausência de regra não significa ausência de indicação.',
+      );
     }
 
     const flagNames: PediatricRedFlag[] = [

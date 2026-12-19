@@ -20,6 +20,7 @@
 |---|---|---|---|
 | Tabelas LMS OMS 2006/2007 | dados estatísticos oficiais | incorporadas em `src/lib/pediatrics/growth/data/` | termos da OMS a verificar; atribuição obrigatória; sem uso comercial presumido |
 | Caderneta da Criança | publicação do Ministério da Saúde | referência e links | termos do gov.br a verificar |
+| Caderno de Programas Nacionais de Suplementação | publicação do Ministério da Saúde | regras de ferro e vitamina A implementadas | termos do gov.br a verificar |
 | Fenton 2025 | gráfico e parâmetros publicados | catalogado, não incorporado | copyright dos autores/editora; permissão a verificar |
 | INTERGROWTH-21st | curvas e tabelas | catalogado, não incorporado | termos de uso a verificar |
 | PediTools | plataforma | benchmark | termos do site a verificar |

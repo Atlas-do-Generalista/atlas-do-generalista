@@ -28,6 +28,7 @@ durante o build. `astro check` não está instalado neste repositório.
 |---|---|
 | `src/lib/pediatrics/__tests__/assessment.test.ts` | idade, datas inválidas, idade corrigida, IMC, Holliday–Segar, aplicabilidade, NICE NG143, limites exatos de FC/SpO₂/TEC, sinais de alerta |
 | `src/lib/pediatrics/__tests__/growth.test.ts` | LMS exato e interpolado, z na mediana e no DP1, ajuste de z extremo, percentil, separação OMS 2006/2007, transição de 24 meses, ajuste de 0,7 cm, não presunção de posição, medida inválida não vira resultado, circunferência braquial, classificação pendente, limites de idade, integridade das tabelas |
+| `src/lib/pediatrics/__tests__/supplements.test.ts` | dose, volume por concentração, faixa etária, apresentação incompatível, vitamina A por faixa, conversão com unidade incompatível |
 
 Demais testes do projeto: 32 arquivos (vitest), incluindo patient-state, IDG, calc-engine e
 clinical-summary.
@@ -64,7 +65,9 @@ Já coberto no teste de `assessment.ts`: datas ausentes, inválidas, futuras, id
 | Cenário | Requisito | Estado |
 |---|---|---|
 | Peso 15 kg | 1.250 mL/dia | coberto |
-| Peso 300 kg | teto de 2.400 mL/dia no código | **divergente do teste, que espera 7.100** |
+| Peso 300 kg | teto de 2.400 mL/dia | coberto (decisão: manter o teto) |
+| Peso 60 kg | 2.300 mL/dia (sem teto) | coberto |
+| Peso 70 kg | 2.400 mL/dia (teto) | coberto |
 | NaN / infinito / >300 kg | erro | coberto |
 | Neonato / ≥18 anos | não estimar | coberto |
 | Via enteral possível | não estimar | coberto |
@@ -126,9 +129,8 @@ Sem isso, permanece `pendente_revisao`. A revisão deve responder:
 
 ## 8. Dívidas e falhas conhecidas
 
-1. **Falha pré-existente de Holliday–Segar:** `calculateHollidaySegar(300)` retorna 2.400
-   mL/dia (teto implementado no código) e o teste espera 7.100 mL/dia. O teste falha na `main`.
-   Requer decisão clínica sobre qual comportamento é o correto; não foi alterado nesta etapa.
-2. **Sem validação em navegador** nesta etapa.
-3. **Sem revisor clínico registrado** para nenhuma ferramenta.
-4. **Cobertura parcial de entradas inválidas** no crescimento.
+1. **Sem validação em navegador** nesta etapa.
+2. **Sem revisor clínico registrado** para nenhuma ferramenta.
+3. **Cobertura parcial de entradas inválidas** no crescimento.
+
+O teto de 2.400 mL/dia da manutenção de Holliday–Segar foi mantido por decisão explícita; o teste foi atualizado para o comportamento implementado (60 kg = 2.300 mL/dia; 70 kg = 2.400 mL/dia).

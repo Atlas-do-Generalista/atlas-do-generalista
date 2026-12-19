@@ -49,7 +49,9 @@ ferramentas, a matriz de prioridades, as restrições de licença e o plano de t
 - Auditoria do módulo pediátrico existente concluída.
 - Núcleo de crescimento OMS 2006/2007 implementado com tabelas LMS oficiais,
   z-score, percentil, faixas etárias separadas e testes de referência.
-- Classificações por ponto de corte permanecem `pendente_revisao`.
+- Regras de suplementação de ferro e vitamina A do Ministério da Saúde
+  implementadas com apresentação, via, intervalo e fonte.
+- Classificações e regras de suplementação permanecem `pendente_revisao`.
 - Ferramentas de dose, reanimação, bilirrubina, desenvolvimento e vacinação estão
   catalogadas e dependem de revisão clínica, licença ou base de dados oficial.
 - Nenhum dado de paciente real foi usado em testes.

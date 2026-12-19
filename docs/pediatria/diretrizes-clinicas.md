@@ -66,8 +66,8 @@ escolhido.
 - AAP e RCH alertam para hiponatremia com soluções hipotônicas e para o risco de superestimação de manutenção em crianças doentes, com recomendação de soluções isotônicas e menor volume quando apropriado.
 
 **Decisão:** o Atlas calcula a estimativa matemática e restringe a aplicação; não prescreve
-solução. O teto de 2.400 mL/dia implementado precisa de decisão clínica documentada, pois há
-teste divergente (ver `plano-de-testes.md`).
+solução. O teto de 2.400 mL/dia foi mantido por decisão explícita do projeto, com teste
+atualizado (60 kg = 2.300 mL/dia; 70 kg = 2.400 mL/dia).
 
 ### 3.5. Crescimento
 

@@ -96,9 +96,12 @@ Medicamento {
 Ferramentas: dose por peso, conversão mg→mL, diluição, infusão contínua, superfície corporal,
 dose máxima adulta, verificação por faixa etária e peso.
 
-**Nenhuma dose foi cadastrada nesta etapa.** O contrato deve recusar exibir dose sem unidade,
-concentração, via e intervalo, e deve exigir `statusRevisao = revisado` para exibir prescrição.
-Peso real, ideal e de dosagem serão campos distintos, com a regra da referência explícita.
+**Nenhuma dose de medicamento de emergência foi cadastrada nesta etapa.** A suplementação de
+ferro e vitamina A do Ministério da Saúde foi implementada separadamente (seção 7), com
+apresentação, via, intervalo, fonte e `pendente_revisao`. O contrato deve recusar exibir dose
+sem unidade, concentração, via e intervalo, e deve exigir `statusRevisao = revisado` para
+prescrição de emergência. Peso real, ideal e de dosagem serão campos distintos, com a regra da
+referência explícita.
 
 ## 6. Desenvolvimento neuropsicomotor
 
@@ -123,8 +126,8 @@ distintos. Um rastreio positivo **não é diagnóstico**.
 | `vaccine.delayed-doses` | Doses atrasadas | esquema de recuperação | PNI/SBP | planejado |
 | `vaccine.special-schemes` | Vacinas especiais | esquema | PNI/SBP | planejado |
 | `vaccine.contraindications` | Contraindicações/precauções | alertas | PNI/SBP | planejado |
-| `supplement.iron` | Ferro | dose e indicação | Ministério da Saúde | bloqueado (dose) |
-| `supplement.vitamin-a` | Vitamina A | dose e indicação | Ministério da Saúde | bloqueado (dose) |
+| `supplement.iron` | Ferro | dose e volume por apresentação | Ministério da Saúde (PNSF) | implementado · pendente_revisao |
+| `supplement.vitamin-a` | Vitamina A | dose e intervalo por faixa | Ministério da Saúde (PNSVA) | implementado · pendente_revisao |
 
 PNI e SBP devem ser exibidos separadamente quando divergirem, com disponibilidade no SUS e na
 rede privada.
