@@ -22,6 +22,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <p>Avaliação inicial estruturada ABCDE e interpretação aproximada de FC, FR e pressão sistólica por idade.</p>
       <aside class="notice"><strong>Ferramenta em revisão clínica.</strong> Não substitui avaliação presencial, protocolos institucionais ou acionamento imediato de ajuda. Não contém doses nem condutas farmacológicas. Se houver instabilidade, acione ajuda e inicie a avaliação sem aguardar o preenchimento.</aside>
     </header>
+
     <section class="panel">
       <h2>1. Identificação e sinais vitais</h2>
       <div class="grid">
@@ -29,14 +30,44 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <label>Frequência cardíaca (bpm)<input id="hr" type="number" min="1" max="350" /></label>
         <label>Frequência respiratória (irpm)<input id="rr" type="number" min="1" max="150" /></label>
         <label>Pressão sistólica (mmHg)<input id="sbp" type="number" min="1" max="300" /></label>
+        <label>SpO₂ (%)<input id="spo2" type="number" min="0" max="100" /></label>
+        <label>Contexto da SpO₂
+          <select id="oxygen-context">
+            <option value="unknown">Não informado</option>
+            <option value="room-air">Ar ambiente</option>
+            <option value="supplemental">Com oxigênio suplementar</option>
+          </select>
+        </label>
+        <label>Temperatura (°C)<input id="temperature" type="number" min="25" max="45" step="0.1" /></label>
+        <label>Peso (kg)<input id="weight" type="number" min="0.1" max="300" step="0.01" /></label>
+        <label>Nível de consciência (AVPU)
+          <select id="avpu">
+            <option value="not-assessed">Não avaliado</option>
+            <option value="alert">Alerta</option>
+            <option value="voice">Responde à voz</option>
+            <option value="pain">Responde à dor</option>
+            <option value="unresponsive">Não responde</option>
+          </select>
+        </label>
+        <label>Dor
+          <select id="pain">
+            <option value="not-assessed">Não avaliada</option>
+            <option value="none">Sem dor</option>
+            <option value="mild">Leve</option>
+            <option value="moderate">Moderada</option>
+            <option value="severe">Intensa</option>
+          </select>
+        </label>
       </div>
-      <p class="hint">A tabela de referência não cobre menores de 1 mês. Em neonatos, use avaliação específica. Registre também SpO₂, temperatura, dor, glicemia e tendência clínica no atendimento.</p>
+      <p class="hint">A tabela de referência não cobre menores de 1 mês. Em neonatos, use avaliação específica. SpO₂, temperatura e peso são registrados sem classificação automática: a interpretação depende de contexto, método, altitude e protocolo. Pressão arterial exige manguito adequado e técnica correta.</p>
     </section>
+
     <section class="panel">
-      <h2>2. ABCDE: achados de ameaça imediata</h2>
-      <p>Para cada item, selecione presente, ausente ou não avaliado. Não avaliado não significa ausente.</p>
+      <h2>2. ABCDE: achados por domínio</h2>
+      <p>Para cada item, selecione presente, ausente, não avaliado ou não aplicável. Não avaliado não significa ausente.</p>
       <div id="findings" class="findings"></div>
     </section>
+
     <section class="panel">
       <h2>3. Resultado de apoio</h2>
       <div id="result" aria-live="polite">Informe a idade para iniciar a avaliação.</div>
@@ -54,80 +85,167 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   label{display:grid;gap:.35rem;font-weight:600}
   input,select{padding:.55rem;border:1px solid var(--sl-color-gray-4);border-radius:.35rem;background:var(--sl-color-bg);color:var(--sl-color-text)}
   .hint{font-size:.9rem;color:var(--sl-color-gray-3)}
+  .domain{border:1px solid var(--sl-color-hairline);border-radius:.5rem;margin:.8rem 0;padding:.8rem}
+  .domain h3{margin:0 0 .2rem;font-size:1rem}
+  .domain p{margin:0 0 .6rem;font-size:.9rem;color:var(--sl-color-gray-3)}
   .finding{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,240px);gap:1rem;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--sl-color-hairline)}
+  .finding:last-child{border-bottom:0}
   .alert{padding:.8rem;border-radius:.4rem;margin:.6rem 0;border-left:4px solid var(--sl-color-gray-3);background:var(--sl-color-bg-inline)}
-  .critical{border-left-color:#c0392b}.attention{border-left-color:#b7791f}
+  .critical{border-left-color:#c0392b}.attention{border-left-color:#b7791f}.informational{border-left-color:#2877b8}
+  .status{font-weight:700}
+  .status-critical{color:#c0392b}.status-attention{color:#b7791f}
+  .domain-list{list-style:none;padding:0;margin:.5rem 0}
+  .domain-list li{padding:.25rem 0}
   @media(max-width:600px){.finding{grid-template-columns:1fr}}
 </style>
 
 <script>
-  import { evaluatePediatricEmergency, type PediatricEmergencyFinding } from '../../lib/pediatrics/emergency';
+  import {
+    ABCDE_DOMAINS,
+    PEDIATRIC_EMERGENCY_FINDINGS,
+    evaluatePediatricEmergency,
+    type AbcdeDomain,
+    type Avpu,
+    type OxygenContext,
+    type PainSeverity,
+    type PediatricEmergencyAlert,
+    type PediatricEmergencyFinding,
+    type PediatricFindingState,
+  } from '../../lib/pediatrics/emergency';
 
-  const findingLabels: Record<PediatricEmergencyFinding, string> = {
-    'airway-obstruction':'A: Obstrução de via aérea',
-    'apnoea-or-gasping':'B: Apneia ou gasping',
-    'stridor-at-rest':'A: Estridor em repouso',
-    'severe-work-of-breathing':'B: Esforço respiratório grave',
-    'silent-chest':'B: Tórax silencioso',
-    'central-cyanosis':'B: Cianose central',
-    'weak-central-pulse':'C: Pulso central fraco ou ausente',
-    'poor-perfusion':'C: Perfusão gravemente comprometida',
-    'active-major-bleeding':'C: Hemorragia importante ativa',
-    'altered-consciousness':'D: Alteração importante da consciência',
-    seizure:'D: Convulsão em curso',
-    'suspected-hypoglycaemia':'D: Suspeita de hipoglicemia',
-    hypothermia:'E: Hipotermia',
-    'major-trauma':'E: Trauma maior'
-  };
   const findingsRoot = document.querySelector('#findings') as HTMLElement;
   const resultRoot = document.querySelector('#result') as HTMLElement;
-  const keys = Object.keys(findingLabels) as PediatricEmergencyFinding[];
-  keys.forEach((key) => {
-    const row = document.createElement('label');
-    row.className = 'finding';
-    const title = document.createElement('span');
-    title.textContent = findingLabels[key];
-    const select = document.createElement('select');
-    select.dataset.finding = key;
-    [['not-assessed','Não avaliado'],['absent','Ausente'],['present','Presente']].forEach(([value,label]) => {
-      const option = document.createElement('option');
-      option.value = value; option.textContent = label; select.append(option);
-    });
-    row.append(title,select); findingsRoot.append(row);
-  });
+
+  const stateOptions: [PediatricFindingState, string][] = [
+    ['not-assessed', 'Não avaliado'],
+    ['absent', 'Ausente'],
+    ['present', 'Presente'],
+    ['not-applicable', 'Não aplicável'],
+  ];
+
+  for (const domain of Object.keys(ABCDE_DOMAINS) as AbcdeDomain[]) {
+    const block = document.createElement('section');
+    block.className = 'domain';
+    const heading = document.createElement('h3');
+    heading.textContent = ABCDE_DOMAINS[domain].label;
+    const description = document.createElement('p');
+    description.textContent = ABCDE_DOMAINS[domain].description;
+    block.append(heading, description);
+    for (const finding of PEDIATRIC_EMERGENCY_FINDINGS.filter((item) => item.domain === domain)) {
+      const row = document.createElement('label');
+      row.className = 'finding';
+      const title = document.createElement('span');
+      title.textContent = finding.label;
+      const select = document.createElement('select');
+      select.dataset.finding = finding.id;
+      for (const [value, label] of stateOptions) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = label;
+        select.append(option);
+      }
+      row.append(title, select);
+      block.append(row);
+    }
+    findingsRoot.append(block);
+  }
+
   const optionalNumber = (id: string): number | undefined => {
-    const raw = (document.querySelector('#'+id) as HTMLInputElement).value;
+    const raw = (document.querySelector('#' + id) as HTMLInputElement).value;
     return raw === '' ? undefined : Number(raw);
   };
-  const render = () => {
-    const findings: Partial<Record<PediatricEmergencyFinding, 'present' | 'absent' | 'not-assessed'>> = {};
+
+  const fieldValue = (id: string): string => (document.querySelector('#' + id) as HTMLInputElement | HTMLSelectElement).value;
+
+  const priorityOrder: Record<PediatricEmergencyAlert['priority'], number> = { critical: 0, attention: 1, informational: 2 };
+
+  const render = (): void => {
+    const findings: Partial<Record<PediatricEmergencyFinding, PediatricFindingState>> = {};
     document.querySelectorAll<HTMLSelectElement>('[data-finding]').forEach((node) => {
-      findings[node.dataset.finding as PediatricEmergencyFinding] = node.value as 'present' | 'absent' | 'not-assessed';
+      findings[node.dataset.finding as PediatricEmergencyFinding] = node.value as PediatricFindingState;
     });
     const outcome = evaluatePediatricEmergency({
       ageInCompletedMonths: optionalNumber('age') ?? -1,
       heartRateBpm: optionalNumber('hr'),
       respiratoryRatePerMin: optionalNumber('rr'),
       systolicBpMmHg: optionalNumber('sbp'),
-      findings
+      spo2Percent: optionalNumber('spo2'),
+      oxygenContext: fieldValue('oxygen-context') as OxygenContext,
+      temperatureC: optionalNumber('temperature'),
+      weightKg: optionalNumber('weight'),
+      avpu: fieldValue('avpu') as Avpu,
+      painSeverity: fieldValue('pain') as PainSeverity,
+      findings,
     });
     if (outcome.status !== 'determined') {
       resultRoot.textContent = outcome.reason;
       return;
     }
     resultRoot.replaceChildren();
+
+    const overall = document.createElement('p');
+    overall.className = 'status status-' + (outcome.value.overall === 'critical' ? 'critical' : outcome.value.overall === 'attention' ? 'attention' : '');
+    overall.textContent = outcome.value.overall === 'critical'
+      ? 'Resultado: há achado crítico registrado. Priorize a estabilização e a ajuda imediata.'
+      : outcome.value.overall === 'attention'
+        ? 'Resultado: há achado que exige atenção. Reavalie e correlacione clinicamente.'
+        : outcome.value.overall === 'incomplete'
+          ? 'Resultado: avaliação incompleta. Dados faltantes não podem ser interpretados como normais.'
+          : 'Resultado: nenhum achado crítico registrado nos itens preenchidos. Isso não exclui gravidade.';
+    resultRoot.append(overall);
+
     const reference = document.createElement('p');
-    reference.textContent = 'Referência aproximada: FC '+outcome.value.ageReference.heartRateMin+'–'+outcome.value.ageReference.heartRateMax+' bpm; FR '+outcome.value.ageReference.respiratoryRateMin+'–'+outcome.value.ageReference.respiratoryRateMax+' irpm; PAS P5 '+outcome.value.ageReference.systolicBpP5+' mmHg.';
+    reference.textContent = 'Referência aproximada: FC ' + outcome.value.ageReference.heartRateMin + '–' + outcome.value.ageReference.heartRateMax + ' bpm; FR ' + outcome.value.ageReference.respiratoryRateMin + '–' + outcome.value.ageReference.respiratoryRateMax + ' irpm; PAS P5 ' + outcome.value.ageReference.systolicBpP5 + ' mmHg.';
     resultRoot.append(reference);
-    outcome.value.alerts.forEach((alert) => {
+
+    const domainList = document.createElement('ul');
+    domainList.className = 'domain-list';
+    for (const domain of outcome.value.domains) {
+      const item = document.createElement('li');
+      const label = document.createElement('strong');
+      label.textContent = domain.domain + ': ';
+      const statusText = domain.status === 'critical'
+        ? 'CRÍTICO'
+        : domain.status === 'attention'
+          ? 'ATENÇÃO'
+          : domain.status === 'incomplete'
+            ? 'INCOMPLETO'
+            : 'Sem achado registrado';
+      item.append(label, document.createTextNode(statusText));
+      if (domain.notAssessed.length) item.append(document.createTextNode(' · não avaliados: ' + domain.notAssessed.length));
+      domainList.append(item);
+    }
+    resultRoot.append(domainList);
+
+    const sortedAlerts = [...outcome.value.alerts].sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+    for (const alert of sortedAlerts) {
       const card = document.createElement('div');
-      card.className = 'alert '+alert.priority;
-      const heading = document.createElement('strong'); heading.textContent = alert.title;
-      const detail = document.createElement('p'); detail.textContent = alert.detail;
-      card.append(heading,detail); resultRoot.append(card);
-    });
-    const disclaimer = document.createElement('p'); disclaimer.className = 'hint'; disclaimer.textContent = outcome.value.disclaimer; resultRoot.append(disclaimer);
+      card.className = 'alert ' + alert.priority;
+      const heading = document.createElement('strong');
+      const priority = alert.priority === 'critical' ? 'CRÍTICO' : alert.priority === 'attention' ? 'ATENÇÃO' : 'INFORMATIVO';
+      heading.textContent = priority + ' · ' + alert.title;
+      const detail = document.createElement('p');
+      detail.textContent = alert.detail;
+      card.append(heading, detail);
+      resultRoot.append(card);
+    }
+
+    if (outcome.value.notes.length) {
+      const notes = document.createElement('ul');
+      for (const note of outcome.value.notes) {
+        const item = document.createElement('li');
+        item.textContent = note;
+        notes.append(item);
+      }
+      resultRoot.append(notes);
+    }
+
+    const disclaimer = document.createElement('p');
+    disclaimer.className = 'hint';
+    disclaimer.textContent = outcome.value.disclaimer;
+    resultRoot.append(disclaimer);
   };
-  document.querySelectorAll('input,select').forEach((node) => node.addEventListener('input',render));
+
+  document.querySelectorAll('input,select').forEach((node) => node.addEventListener('input', render));
   render();
 </script>
