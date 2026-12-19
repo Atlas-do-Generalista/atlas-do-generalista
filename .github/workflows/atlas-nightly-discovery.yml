@@ -179,7 +179,7 @@ jobs:
           if exit_path.exists():
               code = exit_path.read_text().strip()
               if code and code != "0":
-                  report["validation"] += f" Aider exited with code {code}, but returned valid JSON."
+                  report["validation"] = f"{report['validation'] or ''} Aider exited with code {code}, but returned valid JSON.".strip()
           Path("atlas-discovery-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
           PY
 
