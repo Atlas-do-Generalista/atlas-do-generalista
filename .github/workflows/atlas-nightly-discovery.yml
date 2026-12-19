@@ -30,6 +30,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Test discovery candidate allowlist
+        run: python -m unittest discover -s scripts -p 'test_atlas_discovery_selector.py' -v
+
       - name: Install Aider
         env:
           PIPX_HOME: ${{ runner.temp }}/pipx
@@ -50,56 +53,9 @@ jobs:
             exit 1
           fi
 
-      - name: Select a small set of recently changed non-clinical files
+      - name: Select explicitly approved synthetic fixtures
         id: select
-        run: |
-          python - <<'PY'
-          import os
-          import subprocess
-          from pathlib import Path
-
-          result = subprocess.run(
-              ["git", "log", "--since=7 days ago", "-n", "20", "--name-only", "--pretty=format:"],
-              check=True, capture_output=True, text=True,
-          )
-          seen = set()
-          selected = []
-          allowed = {".astro", ".ts", ".tsx", ".js", ".jsx", ".css"}
-          excluded_parts = {
-              "idg", "clinical", "clinica", "medicina", "pediatria",
-              "pediatric", "gestacao", "gravidez", "protocolo",
-              "protocolos", "score", "scores", "dose", "doses",
-              "calculadora", "calculadoras",
-          }
-
-          for raw in result.stdout.splitlines():
-              path = raw.strip()
-              if not path or path in seen:
-                  continue
-              seen.add(path)
-              p = Path(path)
-              parts = {part.lower() for part in p.parts}
-              if p.suffix.lower() not in allowed:
-                  continue
-              if parts & excluded_parts:
-                  continue
-              if path.startswith((".github/", ".atlas-autonomous/")):
-                  continue
-              if p.name.lower() in {"package-lock.json", "pnpm-lock.yaml", "yarn.lock"}:
-                  continue
-              selected.append(path)
-              if len(selected) == 3:
-                  break
-
-          Path("aider-candidate-files.txt").write_text(
-              "".join(f"{item}\n" for item in selected), encoding="utf-8"
-          )
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"has_candidates={'true' if selected else 'false'}\n")
-
-          print("Selected files:")
-          print("\n".join(selected) if selected else "No eligible files changed in the last 7 days.")
-          PY
+        run: python scripts/atlas_discovery_selector.py --output aider-candidate-files.txt --github-output "$GITHUB_OUTPUT"
 
       - name: Create empty report when there are no eligible changes
         if: steps.select.outputs.has_candidates != 'true'
@@ -124,7 +80,6 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$HOME/.local/bin:$PATH"
-
           mapfile -t CANDIDATES < aider-candidate-files.txt
           args=(
             --model "groq/$GROQ_MODEL"
@@ -145,18 +100,19 @@ jobs:
             --no-check-model-accepts-settings
             --no-suggest-shell-commands
           )
-
-          for file in "${CANDIDATES[@]}"; do
-            args+=(--read "$file")
-          done
-
+          for file in "${CANDIDATES[@]}"; do args+=(--read "$file"); done
           set +e
           aider "${args[@]}" > aider-discovery-output.txt 2>&1
           aider_exit_code=$?
           set -e
           echo "$aider_exit_code" > aider-exit-code.txt
           if [ "$aider_exit_code" -ne 0 ]; then
-            echo "::warning::Aider exited with code $aider_exit_code; the JSON validator will decide whether a usable report was produced."
+            echo "::warning::Aider exited with code $aider_exit_code; validator will decide whether a usable report exists."
+          fi
+          if ! git diff --quiet || ! git diff --cached --quiet; then
+            echo "::error::Aider changed tracked repository files; refusing to publish."
+            git diff --stat
+            exit 1
           fi
 
       - name: Validate and normalize discovery JSON
@@ -167,16 +123,10 @@ jobs:
           from pathlib import Path
 
           raw = Path("aider-discovery-output.txt").read_text(encoding="utf-8", errors="replace")
-
-          # Some model responses contain literal line breaks inside JSON strings.
-          # Those are invalid JSON; normalize only such line breaks, preserving
-          # structural newlines and escaped characters before parsing.
           def normalize_string_newlines(value):
-              output = []
-              in_string = False
-              escaped = False
+              output, in_string, escaped = [], False, False
               for char in value:
-                  if in_string and char in {"\n", "\r"}:
+                  if in_string and char in {"\\n", "\\r"}:
                       output.append(" ")
                       escaped = False
                       continue
@@ -184,7 +134,7 @@ jobs:
                   if in_string:
                       if escaped:
                           escaped = False
-                      elif char == "\\":
+                      elif char == "\\\\":
                           escaped = True
                       elif char == '"':
                           in_string = False
@@ -196,7 +146,6 @@ jobs:
           decoder = json.JSONDecoder()
           required = {"status", "problem", "files", "evidence", "improvement", "risk", "validation"}
           report = None
-
           for index, char in enumerate(raw):
               if char != "{":
                   continue
@@ -204,36 +153,44 @@ jobs:
                   candidate, _ = decoder.raw_decode(raw[index:])
               except json.JSONDecodeError:
                   continue
-              if isinstance(candidate, dict) and required.issubset(candidate):
+              if isinstance(candidate, dict) and set(candidate) == required:
                   report = candidate
-
+                  break
           if report is None:
-              print("Aider did not return the required JSON object. Output tail:")
               print(raw[-5000:])
-              raise SystemExit("Invalid discovery report.")
+              raise SystemExit("Invalid discovery report: exact JSON schema not found.")
 
           if report["status"] not in {"finding", "no_finding"}:
               raise SystemExit("Invalid report status.")
-          if not isinstance(report["files"], list):
-              raise SystemExit("Report field 'files' must be a list.")
+          if not isinstance(report["files"], list) or not all(isinstance(p, str) for p in report["files"]):
+              raise SystemExit("Report files must be a list of strings.")
+          candidates = {p.strip() for p in Path("aider-candidate-files.txt").read_text().splitlines() if p.strip()}
+          if not set(report["files"]).issubset(candidates):
+              raise SystemExit("Report references a file not supplied to Aider.")
 
-          exit_code_path = Path("aider-exit-code.txt")
-          if exit_code_path.exists():
-              exit_code = exit_code_path.read_text(encoding="utf-8").strip()
-              if exit_code and exit_code != "0":
-                  note = f"Aider process exited with code {exit_code}, but returned a valid JSON report."
-                  existing = report.get("validation")
-                  report["validation"] = f"{existing} {note}".strip() if existing else note
+          fields = ("problem", "evidence", "improvement", "risk", "validation")
+          if report["status"] == "finding":
+              if not report["files"] or not all(isinstance(report[k], str) and report[k].strip() for k in fields):
+                  raise SystemExit("Finding requires candidate files and non-empty text fields.")
+          elif report["files"] or any(report[k] is not None for k in fields):
+              raise SystemExit("no_finding requires empty files and null finding fields.")
 
-          Path("atlas-discovery-report.json").write_text(
-              json.dumps(report, ensure_ascii=False, indent=2) + "\n",
-              encoding="utf-8",
-          )
+          exit_path = Path("aider-exit-code.txt")
+          if exit_path.exists():
+              code = exit_path.read_text().strip()
+              if code and code != "0":
+                  report["validation"] += f" Aider exited with code {code}, but returned valid JSON."
+          Path("atlas-discovery-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n")
           PY
 
-      - name: Upload discovery report
+      - name: Upload discovery report and audit inputs
         uses: actions/upload-artifact@v4
         with:
           name: atlas-discovery-${{ github.run_number }}
-          path: atlas-discovery-report.json
+          path: |
+            atlas-discovery-report.json
+            aider-candidate-files.txt
+            aider-discovery-output.txt
+            aider-exit-code.txt
+          if-no-files-found: error
           retention-days: 14
