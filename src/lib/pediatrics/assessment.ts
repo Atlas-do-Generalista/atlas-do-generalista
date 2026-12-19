@@ -221,7 +221,7 @@ export function calculateHollidaySegar(weightKg: number): ClinicalResult<Hollida
   let remainingKgMlPerDay = Math.max(weightKg - 20, 0) * 20;
   let totalMlPerDay = first10KgMlPerDay + next10KgMlPerDay + remainingKgMlPerDay;
 
-  // Aplica o teto de manutenção de 2.400 mL/dia para pesos acima de 60 kg (ou quando o cálculo exceder o teto)
+  // Aplica o teto de manutenção de 2.400 mL/dia quando o cálculo o excede.
   if (totalMlPerDay > 2400) {
     totalMlPerDay = 2400;
     remainingKgMlPerDay = 2400 - first10KgMlPerDay - next10KgMlPerDay;
