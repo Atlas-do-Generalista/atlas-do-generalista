@@ -200,7 +200,7 @@ jobs:
  || true)"
           if [ -n "$unexpected" ]; then
             echo "::error::Aider created unexpected repository files; refusing to publish."
-            printf '%s\\n' "$unexpected"
+            echo "$unexpected"
             exit 1
           fi
 
