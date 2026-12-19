@@ -1,40 +1,58 @@
 ---
-title: Emergência pediátrica
-description: Avaliação inicial ABCDE e sinais vitais por idade.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
-import PageLayout from '../../layouts/PageLayout.astro';
-import { evaluatePediatricEmergency, type PediatricEmergencyFinding } from '../../lib/pediatrics/emergency';
-
-<PageLayout title="Emergência pediátrica" description="Avaliação inicial estruturada ABCDE">
-  <div class="notice"><strong>Ferramenta em revisão clínica.</strong> Não substitui avaliação presencial, protocolos institucionais ou acionamento imediato de ajuda. Não contém doses nem condutas farmacológicas.</div>
-  <section class="panel">
-    <h2>1. Identificação e sinais vitais</h2>
-    <div class="grid">
-      <label>Idade em meses completos<input id="age" type="number" min="0" max="216" step="1" /></label>
-      <label>Frequência cardíaca (bpm)<input id="hr" type="number" min="1" max="350" /></label>
-      <label>Frequência respiratória (irpm)<input id="rr" type="number" min="1" max="150" /></label>
-      <label>Pressão sistólica (mmHg)<input id="sbp" type="number" min="1" max="300" /></label>
-    </div>
-    <p class="hint">A tabela de referência não cobre menores de 1 mês. Em neonatos, use avaliação específica.</p>
-  </section>
-  <section class="panel">
-    <h2>2. ABCDE: achados de ameaça imediata</h2>
-    <p>Para cada item, selecione presente, ausente ou não avaliado. Não avaliado não significa ausente.</p>
-    <div id="findings" class="findings"></div>
-  </section>
-  <section class="panel">
-    <h2>3. Resultado de apoio</h2>
-    <div id="result" aria-live="polite">Preencha os dados para visualizar alertas. Se houver instabilidade, não aguarde o formulário.</div>
-  </section>
-</PageLayout>
+<StarlightPage
+  frontmatter={{
+    title: 'Emergência pediátrica',
+    description: 'Avaliação inicial ABCDE e sinais vitais por idade.',
+    tableOfContents: false,
+  }}
+>
+  <main class="emergency-page">
+    <nav class="top-nav" aria-label="Navegação">
+      <a href={base + '/calculadora/'}>← Voltar ao Motor de Decisão Clínica</a>
+      <a href={base + '/calculadora/crianca/'}>Avaliação pediátrica geral</a>
+    </nav>
+    <header>
+      <div class="eyebrow">MOTOR DE DECISÃO CLÍNICA · PEDIATRIA</div>
+      <h1>Emergência pediátrica</h1>
+      <p>Avaliação inicial estruturada ABCDE e interpretação aproximada de FC, FR e pressão sistólica por idade.</p>
+      <aside class="notice"><strong>Ferramenta em revisão clínica.</strong> Não substitui avaliação presencial, protocolos institucionais ou acionamento imediato de ajuda. Não contém doses nem condutas farmacológicas. Se houver instabilidade, acione ajuda e inicie a avaliação sem aguardar o preenchimento.</aside>
+    </header>
+    <section class="panel">
+      <h2>1. Identificação e sinais vitais</h2>
+      <div class="grid">
+        <label>Idade em meses completos<input id="age" type="number" min="0" max="216" step="1" /></label>
+        <label>Frequência cardíaca (bpm)<input id="hr" type="number" min="1" max="350" /></label>
+        <label>Frequência respiratória (irpm)<input id="rr" type="number" min="1" max="150" /></label>
+        <label>Pressão sistólica (mmHg)<input id="sbp" type="number" min="1" max="300" /></label>
+      </div>
+      <p class="hint">A tabela de referência não cobre menores de 1 mês. Em neonatos, use avaliação específica. Registre também SpO₂, temperatura, dor, glicemia e tendência clínica no atendimento.</p>
+    </section>
+    <section class="panel">
+      <h2>2. ABCDE: achados de ameaça imediata</h2>
+      <p>Para cada item, selecione presente, ausente ou não avaliado. Não avaliado não significa ausente.</p>
+      <div id="findings" class="findings"></div>
+    </section>
+    <section class="panel">
+      <h2>3. Resultado de apoio</h2>
+      <div id="result" aria-live="polite">Informe a idade para iniciar a avaliação.</div>
+    </section>
+  </main>
+</StarlightPage>
 
 <style>
+  .emergency-page{max-width:1050px;margin:0 auto;padding:1rem}
+  .top-nav{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}
+  .eyebrow{font-size:.75rem;letter-spacing:.08em;color:var(--sl-color-gray-3);font-weight:700}
   .notice{border-left:4px solid #b7791f;background:var(--sl-color-bg-inline);padding:1rem;margin:1rem 0;border-radius:.35rem}
   .panel{border:1px solid var(--sl-color-hairline);border-radius:.6rem;padding:1rem;margin:1rem 0}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem}
   label{display:grid;gap:.35rem;font-weight:600}
-  input,select{padding:.55rem;border:1px solid var(--sl-color-gray-4);border-radius:.35rem;background:var(--sl-color-bg)}
+  input,select{padding:.55rem;border:1px solid var(--sl-color-gray-4);border-radius:.35rem;background:var(--sl-color-bg);color:var(--sl-color-text)}
   .hint{font-size:.9rem;color:var(--sl-color-gray-3)}
   .finding{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,240px);gap:1rem;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--sl-color-hairline)}
   .alert{padding:.8rem;border-radius:.4rem;margin:.6rem 0;border-left:4px solid var(--sl-color-gray-3);background:var(--sl-color-bg-inline)}
@@ -43,6 +61,8 @@ import { evaluatePediatricEmergency, type PediatricEmergencyFinding } from '../.
 </style>
 
 <script>
+  import { evaluatePediatricEmergency, type PediatricEmergencyFinding } from '../../lib/pediatrics/emergency';
+
   const findingLabels: Record<PediatricEmergencyFinding, string> = {
     'airway-obstruction':'A: Obstrução de via aérea',
     'apnoea-or-gasping':'B: Apneia ou gasping',
@@ -59,9 +79,9 @@ import { evaluatePediatricEmergency, type PediatricEmergencyFinding } from '../.
     hypothermia:'E: Hipotermia',
     'major-trauma':'E: Trauma maior'
   };
-  const findingsRoot = document.querySelector('#findings');
-  const resultRoot = document.querySelector('#result');
-  const keys = Object.keys(findingLabels);
+  const findingsRoot = document.querySelector('#findings') as HTMLElement;
+  const resultRoot = document.querySelector('#result') as HTMLElement;
+  const keys = Object.keys(findingLabels) as PediatricEmergencyFinding[];
   keys.forEach((key) => {
     const row = document.createElement('label');
     row.className = 'finding';
@@ -75,15 +95,17 @@ import { evaluatePediatricEmergency, type PediatricEmergencyFinding } from '../.
     });
     row.append(title,select); findingsRoot.append(row);
   });
-  const optionalNumber = (id) => {
-    const raw = document.querySelector('#'+id).value;
+  const optionalNumber = (id: string): number | undefined => {
+    const raw = (document.querySelector('#'+id) as HTMLInputElement).value;
     return raw === '' ? undefined : Number(raw);
   };
   const render = () => {
-    const findings = {};
-    document.querySelectorAll('[data-finding]').forEach((node) => { findings[node.dataset.finding] = node.value; });
+    const findings: Partial<Record<PediatricEmergencyFinding, 'present' | 'absent' | 'not-assessed'>> = {};
+    document.querySelectorAll<HTMLSelectElement>('[data-finding]').forEach((node) => {
+      findings[node.dataset.finding as PediatricEmergencyFinding] = node.value as 'present' | 'absent' | 'not-assessed';
+    });
     const outcome = evaluatePediatricEmergency({
-      ageInCompletedMonths: optionalNumber('age'),
+      ageInCompletedMonths: optionalNumber('age') ?? -1,
       heartRateBpm: optionalNumber('hr'),
       respiratoryRatePerMin: optionalNumber('rr'),
       systolicBpMmHg: optionalNumber('sbp'),
