@@ -363,7 +363,12 @@ def main() -> int:
             raise RuntimeError("Credenciais/modelo Groq ou configurações Aider ausentes.")
 
         discovery_path = Path(args.report).resolve()
-        explorer_context = [discovery_path]\n        if target == "src/components/CustomTitle.astro":\n            content_schema = root / "src/content.config.ts"\n            if content_schema.is_file():\n                explorer_context.append(content_schema)\n        explorer_output = run_aider(root, output_dir, settings_file, model, api_key, "explorer", target, explorer_context, "ask", args.timeout_per_agent)
+        explorer_context = [discovery_path]
+        if target == "src/components/CustomTitle.astro":
+            content_schema = root / "src/content.config.ts"
+            if content_schema.is_file():
+                explorer_context.append(content_schema)
+        explorer_output = run_aider(root, output_dir, settings_file, model, api_key, "explorer", target, explorer_context, "ask", args.timeout_per_agent)
         explorer = extract_json(explorer_output, AGENTS["explorer"]["schema"])
         agents_out["atlas-explorer"] = explorer
         (output_dir / "explorer.json").write_text(json.dumps(explorer, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
