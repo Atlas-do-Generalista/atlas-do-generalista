@@ -241,3 +241,8 @@ A primeira versão do Atlas utiliza a ERC 2025 como fonte das âncoras de sinais
 intermediários são interpolados por decisão técnica e precisam de validação local. NICE NG143
 continua restrito à avaliação de doença febril em menores de cinco anos e não deve ser
 generalizado para toda a população pediátrica.
+
+A ampliação ABCDE registra SpO₂ (com contexto de oxigênio), temperatura, peso, AVPU e dor. SpO₂
+e temperatura não recebem limite universal automático: a interpretação depende de altitude,
+método, contexto e protocolo. A referência ERC não cobre menores de 1 mês e não é um critério
+diagnóstico de hipertensão.

@@ -112,3 +112,14 @@ O núcleo usa âncoras aproximadas da ERC 2025 para FC, FR e PAS (P5/P10/P50), c
 linear entre idades publicadas. A implementação não cobre menores de 1 mês, não contém
 algoritmos PALS nem doses, e permanece `pendente_revisao` até revisão por pediatra/emergencista.
 A interpolação, os pontos de corte de alerta e o conteúdo da interface exigem validação clínica.
+
+### Ampliação ABCDE (branch de continuação, PR #58 já integrada)
+
+- 33 achados explícitos em cinco domínios, com estados presente/ausente/não avaliado/não aplicável.
+- Agregação por domínio e alertas críticos independentes por domínio.
+- Registro de SpO₂ (com contexto), temperatura, peso, AVPU e dor; SpO₂ e temperatura sem limite
+  universal automático.
+- Incompletude inclui achados não avaliados e sinais vitais essenciais ausentes (FC, FR, PAS,
+  AVPU).
+- `pendente_revisao` mantido. A lista de achados e a agregação ainda não foram validadas por
+  pediatra/emergencista.
