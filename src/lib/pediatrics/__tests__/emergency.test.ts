@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluatePediatricEmergency, getPediatricAgeVitalReference } from '../emergency.js';
+import { evaluatePediatricEmergency, getPediatricAgeVitalReference } from '../emergency';
 
 const completeFindings = {
   'airway-obstruction': 'absent',
