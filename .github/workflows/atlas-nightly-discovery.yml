@@ -25,14 +25,14 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Test discovery candidate allowlist
+      - name: Test discovery allowlist selector
         run: python -m unittest discover -s scripts -p 'test_atlas_discovery_selector.py' -v
 
       - name: Install Aider
@@ -55,11 +55,15 @@ jobs:
             exit 1
           fi
 
-      - name: Select explicitly approved synthetic fixtures
+      - name: Select explicitly approved real source files
         id: select
-        run: python scripts/atlas_discovery_selector.py --output aider-candidate-files.txt --github-output "$GITHUB_OUTPUT"
+        run: |
+          python scripts/atlas_discovery_selector.py \
+            --allowlist .atlas-autonomous/discovery-allowlist.json \
+            --output aider-candidate-files.txt \
+            --github-output "$GITHUB_OUTPUT"
 
-      - name: Create empty report when there are no eligible changes
+      - name: Create empty report when there are no eligible files
         if: steps.select.outputs.has_candidates != 'true'
         run: |
           cat > atlas-discovery-report.json <<'EOF'
@@ -70,7 +74,7 @@ jobs:
             "evidence": null,
             "improvement": null,
             "risk": null,
-            "validation": "No model request was made."
+            "validation": "No approved source files were selected."
           }
           EOF
           : > aider-discovery-output.txt
@@ -84,6 +88,10 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t CANDIDATES < aider-candidate-files.txt
+          if [ "${#CANDIDATES[@]}" -eq 0 ]; then
+            echo "::error::Selector reported candidates but returned an empty list."
+            exit 1
+          fi
           args=(
             --model "groq/$GROQ_MODEL"
             --model-settings-file .atlas-autonomous/aider.model.settings.yml
@@ -177,6 +185,8 @@ jobs:
           candidates = {p.strip() for p in Path("aider-candidate-files.txt").read_text().splitlines() if p.strip()}
           if not set(report["files"]).issubset(candidates):
               raise SystemExit("Report references a file not supplied to Aider.")
+          if len(report["files"]) != len(set(report["files"])):
+              raise SystemExit("Report contains duplicate file paths.")
 
           fields = ("problem", "evidence", "improvement", "risk", "validation")
           if report["status"] == "finding":
@@ -202,5 +212,6 @@ jobs:
             aider-candidate-files.txt
             aider-discovery-output.txt
             aider-exit-code.txt
+            .atlas-autonomous/discovery-allowlist.json
           if-no-files-found: error
           retention-days: 14

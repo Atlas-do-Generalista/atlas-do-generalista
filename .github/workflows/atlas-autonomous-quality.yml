@@ -6,6 +6,8 @@ on:
       - ".atlas-autonomous/**"
       - "QWEN.md"
       - "scripts/atlas-autonomous-local.sh"
+      - "scripts/atlas_discovery_selector.py"
+      - "scripts/test_atlas_discovery_selector.py"
       - ".github/workflows/atlas-autonomous-*.yml"
   workflow_dispatch:
 permissions:
@@ -19,6 +21,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Validate local runner shell syntax
         run: bash -n scripts/atlas-autonomous-local.sh
+      - name: Test discovery allowlist selector
+        run: python -m unittest discover -s scripts -p 'test_atlas_discovery_selector.py' -v
       - name: Check required foundation files
         run: |
           set -euo pipefail
@@ -28,3 +32,5 @@ jobs:
           test -s .atlas-autonomous/policies/permissions.yml
           test -s .atlas-autonomous/prompts/nightly-discovery.md
           test -s .atlas-autonomous/prompts/local-execution.md
+          test -s .atlas-autonomous/discovery-allowlist.json
+          test -s .atlas-autonomous/DISCOVERY_SCOPE.md
