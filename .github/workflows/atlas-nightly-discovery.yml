@@ -58,14 +58,36 @@ jobs:
             "model": {
               "generationConfig": {
                 "samplingParams": {
-                  "max_tokens": 4096
+                  "max_tokens": 2048
                 }
               }
             },
             "tools": {
-              "eager": []
+              "eager": [
+                "read_file",
+                "grep_search",
+                "glob",
+                "list_directory"
+              ],
+              "toolSearch": {
+                "enabled": false
+              },
+              "disabled": [
+                "run_shell_command",
+                "write_file",
+                "edit",
+                "notebook_edit",
+                "task",
+                "list_agents",
+                "enter_plan_mode",
+                "exit_plan_mode",
+                "ask_user_question",
+                "web_fetch",
+                "web_search",
+                "skill"
+              ]
             },
-            "maxSessionTurns": 6
+            "maxSessionTurns": 4
           }
           EOF
 
