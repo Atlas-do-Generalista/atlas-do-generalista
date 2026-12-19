@@ -35,8 +35,8 @@ Prioridade resultante:
 | Plano de hidratação oral | 5 | 5 | 4 | 4 | 2 | 4 | **P1** |
 | Déficit e reposição de perdas | 4 | 4 | 5 | 3 | 3 | 5 | **P1** |
 | Peso estimado em emergência | 5 | 4 | 5 | 3 | 2 | 5 | **P1** |
-| Sinais vitais por idade | 5 | 5 | 4 | 4 | 3 | 5 | **P1** |
-| Avaliação ABCDE estruturada | 5 | 4 | 4 | 4 | 3 | 4 | **P1** |
+| Sinais vitais por idade | 5 | 5 | 4 | 4 | 3 | 5 | **P1 (núcleo inicial implementado · pendente revisão)** |
+| Avaliação ABCDE estruturada | 5 | 4 | 4 | 4 | 3 | 4 | **P1 (núcleo inicial implementado · pendente revisão)** |
 | Hipoglicemia neonatal | 5 | 4 | 5 | 4 | 2 | 5 | **P1** |
 | Classificação PIG/AIG/GIG | 4 | 3 | 4 | 4 | 3 | 5 | **P1** |
 | Bilirrubina neonatal (AAP 2022) | 5 | 4 | 5 | 4 | 5 | 5 | **P1 (bloqueado por tabelas + revisão)** |
@@ -100,3 +100,15 @@ Prioridade resultante:
 | Bilirrubina neonatal | tabelas por hora/IG e revisão neonatal |
 | Doses de emergência | banco revisado e dupla checagem |
 | Calendário vacinal operacional | fonte oficial muda com frequência; precisa de versão e data |
+
+
+## 6. Atualização após o núcleo inicial de emergência (2026-12-19)
+
+Foi criada a primeira implementação técnica de avaliação ABCDE e sinais vitais por idade em
+`src/lib/pediatrics/emergency.ts`, com interface própria em
+`/calculadora/emergencia-pediatrica/`.
+
+O núcleo usa âncoras aproximadas da ERC 2025 para FC, FR e PAS (P5/P10/P50), com interpolação
+linear entre idades publicadas. A implementação não cobre menores de 1 mês, não contém
+algoritmos PALS nem doses, e permanece `pendente_revisao` até revisão por pediatra/emergencista.
+A interpolação, os pontos de corte de alerta e o conteúdo da interface exigem validação clínica.
