@@ -1,0 +1,372 @@
+name: Atlas autonomous agent remediation
+
+on:
+  workflow_run:
+    workflows:
+      - Atlas autonomous nightly discovery
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: atlas-agent-remediation-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: >-
+      ${{
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        vars.ATLAS_AUTONOMOUS_ENABLED == 'true'
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      ready: ${{ steps.pipeline.outputs.ready }}
+      changed_path: ${{ steps.pipeline.outputs.changed_path }}
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+      SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+      SOURCE_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+    steps:
+      - name: Checkout exact source revision inspected by discovery
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download discovery artifact from the completed run
+        uses: actions/download-artifact@v4
+        with:
+          name: atlas-discovery-${{ github.event.workflow_run.run_number }}
+          path: ${{ runner.temp }}/atlas-discovery
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate discovery artifact envelope
+        id: finding
+        env:
+          DISCOVERY_DIR: ${{ runner.temp }}/atlas-discovery
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["DISCOVERY_DIR"])
+          report_path = root / "atlas-discovery-report.json"
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          required = {"status", "problem", "files", "evidence", "improvement", "risk", "validation"}
+          if not isinstance(report, dict) or set(report) != required:
+              raise SystemExit("Discovery artifact schema invalid; refusing remediation.")
+          if report["status"] not in {"finding", "no_finding"}:
+              raise SystemExit("Unknown discovery status; refusing remediation.")
+          if report["status"] == "finding":
+              if not isinstance(report["files"], list) or len(report["files"]) != 1:
+                  raise SystemExit("Automatic remediation requires exactly one candidate file.")
+              exit_file = root / "aider-exit-code.txt"
+              if not exit_file.is_file() or exit_file.read_text().strip() != "0":
+                  raise SystemExit("Discovery Aider did not exit cleanly; refusing remediation.")
+              for name in ("aider-candidate-files.txt", "aider-discovery-output.txt"):
+                  if not (root / name).is_file():
+                      raise SystemExit(f"Required discovery artifact missing: {name}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"has_finding={'true' if report['status'] == 'finding' else 'false'}\n")
+          PY
+
+      - name: Install pinned Aider runner
+        if: steps.finding.outputs.has_finding == 'true'
+        env:
+          PIPX_HOME: ${{ runner.temp }}/pipx
+          PIPX_BIN_DIR: ${{ runner.temp }}/pipx-bin
+        run: |
+          python -m pip install --user pipx
+          export PATH="$HOME/.local/bin:$PIPX_BIN_DIR:$PATH"
+          echo "$PIPX_BIN_DIR" >> "$GITHUB_PATH"
+          python -m pipx install aider-chat==0.86.2
+          aider --version
+
+      - name: Verify Groq API secret
+        if: steps.finding.outputs.has_finding == 'true'
+        env:
+          GROQ_API_KEY: ${{ secrets.QWEN_API_KEY }}
+        run: |
+          if [ -z "$GROQ_API_KEY" ]; then
+            echo "::error::Configure QWEN_API_KEY before enabling autonomous remediation."
+            exit 1
+          fi
+
+      - name: Run the seven Aider agent roles (or short-circuit no_finding)
+        id: pipeline
+        env:
+          GROQ_API_KEY: ${{ secrets.QWEN_API_KEY }}
+          GROQ_MODEL: ${{ vars.OPENAI_MODEL }}
+          DISCOVERY_DIR: ${{ runner.temp }}/atlas-discovery
+          OUTPUT_DIR: ${{ runner.temp }}/atlas-agent-output
+        run: |
+          set -euo pipefail
+          mkdir -p "$OUTPUT_DIR"
+          python scripts/atlas_agent_pipeline.py \
+            --report "$DISCOVERY_DIR/atlas-discovery-report.json" \
+            --candidate-file "$DISCOVERY_DIR/aider-candidate-files.txt" \
+            --discovery-allowlist .atlas-autonomous/discovery-allowlist.json \
+            --fix-allowlist .atlas-autonomous/auto-fix-allowlist.json \
+            --output-dir "$OUTPUT_DIR" \
+            --repo-root "$GITHUB_WORKSPACE"
+
+      - name: Upload discovery and agent audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-agent-remediation-${{ github.event.workflow_run.run_number }}
+          path: |
+            ${{ runner.temp }}/atlas-discovery/**
+            ${{ runner.temp }}/atlas-agent-output/**
+          if-no-files-found: warn
+          retention-days: 30
+
+  publish:
+    needs: prepare
+    if: needs.prepare.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    outputs:
+      branch: ${{ steps.publish.outputs.branch }}
+      head_sha: ${{ steps.publish.outputs.head_sha }}
+      base_sha: ${{ steps.publish.outputs.base_sha }}
+      pr_number: ${{ steps.publish.outputs.pr_number }}
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+      SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+      SOURCE_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+      TARGET_PATH: ${{ needs.prepare.outputs.changed_path }}
+    steps:
+      - name: Checkout exact source revision (no persistent credentials)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download reports and proposed patch from prepare job
+        uses: actions/download-artifact@v4
+        with:
+          name: atlas-agent-remediation-${{ github.event.workflow_run.run_number }}
+          path: ${{ runner.temp }}/atlas-agent-remediation-artifact
+
+      - name: Create isolated branch and apply host-validated patch
+        id: publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          ARTIFACT_DIR="$RUNNER_TEMP/atlas-agent-remediation-artifact"
+          case "$TARGET_PATH" in
+            src/components/CustomTitle.astro) ;;
+            *) echo "::error::Unexpected target outside host-side exact auto-fix allowlist."; exit 1 ;;
+          esac
+          REMOTE_MAIN="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/main | awk '{print $1}')"
+          if [ "$REMOTE_MAIN" != "$SOURCE_SHA" ]; then
+            echo "::error::main advanced after discovery; refusing to remediate a stale revision."
+            exit 1
+          fi
+          OPEN_AUTONOMOUS_PRS="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --json headRefName --jq '[.[] | select(.headRefName | startswith("autonomous/remediation-"))] | length')"
+          if [ "$OPEN_AUTONOMOUS_PRS" -gt 0 ]; then
+            echo "::error::An autonomous remediation PR is already open; refusing to stack changes."
+            exit 1
+          fi
+          BRANCH="autonomous/remediation-${SOURCE_RUN_ID}"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            echo "::error::The remediation branch already exists; refusing duplicate publication."
+            exit 1
+          fi
+          PATCH_PATH="$(find "$ARTIFACT_DIR" -type f -name proposed-change.patch -print -quit)"
+          DECISION_PATH="$(find "$ARTIFACT_DIR" -type f -name atlas-agent-decision.json -print -quit)"
+          if [ -z "$PATCH_PATH" ] || [ -z "$DECISION_PATH" ]; then
+            echo "::error::Agent patch or decision artifact missing."
+            exit 1
+          fi
+          python - "$DECISION_PATH" "$TARGET_PATH" <<'PY'
+          import json, sys
+          from pathlib import Path
+          decision = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          if decision.get("status") != "ready" or decision.get("auto_merge_eligible") is not True:
+              raise SystemExit("Agent decision artifact does not authorize publication.")
+          if decision.get("changed_files") != [sys.argv[2]]:
+              raise SystemExit("Agent decision target differs from the exact host target.")
+          PY
+          python - "$PATCH_PATH" "$TARGET_PATH" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, "scripts")
+          from atlas_agent_pipeline import validate_patch_target, validate_added_lines, apply_proposed_patch
+          patch = Path(sys.argv[1]).read_text(encoding="utf-8")
+          target = sys.argv[2]
+          validate_patch_target(patch, target)
+          if validate_added_lines(patch) == 0:
+              raise SystemExit("The proposed patch is empty.")
+          apply_proposed_patch(Path.cwd(), patch)
+          PY
+          git diff --check
+          CHANGED="$(git diff --name-only --diff-filter=ACMRTUXB)"
+          if [ "$CHANGED" != "$TARGET_PATH" ]; then
+            echo "::error::Patch changed unexpected files: $CHANGED"
+            exit 1
+          fi
+          CHANGED_LINES="$(git diff --numstat -- "$TARGET_PATH" | awk '{print $1 + $2}')"
+          if [ "$CHANGED_LINES" -gt 80 ]; then
+            echo "::error::Patch exceeds the 80-line change limit."
+            exit 1
+          fi
+          if [ "$(git status --porcelain --untracked-files=all)" != " M $TARGET_PATH" ]; then
+            echo "::error::Workspace is not limited to one modified target."
+            exit 1
+          fi
+          git switch --create "$BRANCH"
+          git add -- "$TARGET_PATH"
+          git diff --cached --check
+          if [ "$(git diff --cached --name-only)" != "$TARGET_PATH" ]; then
+            echo "::error::The staged diff contains unexpected files."
+            exit 1
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "fix(autonomous): remediate confirmed low-risk issue"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          BASIC_AUTH="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w 0)"
+          git -c http.extraheader="AUTHORIZATION: basic $BASIC_AUTH" push origin "$BRANCH"
+          BODY_FILE="$RUNNER_TEMP/atlas-agent-pr-body.md"
+          cat > "$BODY_FILE" <<'EOF'
+          ## Remediação autônoma de baixo risco
+
+          - Discovery run: [#__SOURCE_RUN_NUMBER__](https://github.com/__GITHUB_REPOSITORY__/actions/runs/__SOURCE_RUN_ID__)
+          - SHA auditado: __SOURCE_SHA__
+          - Arquivo único alterado: __TARGET_PATH__
+          - Os sete papéis de agente foram executados separadamente com Aider, usando os cartões de função existentes em .qwen/agents/.
+          - O patch foi proposto em modo somente leitura e aplicado pelo host após validação determinística.
+          - A validação do site e a validação da fundação autônoma serão executadas como workflows reutilizáveis sobre o SHA desta branch.
+
+          **Política de merge:** merge squash somente se ambos os workflows terminarem com sucesso, os pareceres permanecerem aprovados, o SHA da PR não mudar e a base main continuar no mesmo SHA auditado. Falha ou incerteza mantém a PR aberta, sem merge.
+
+          O agente não recebe token GitHub. A descoberta original permanece somente leitura.
+          EOF
+          sed -i \
+            -e "s/__SOURCE_RUN_NUMBER__/$SOURCE_RUN_NUMBER/g" \
+            -e "s|__GITHUB_REPOSITORY__|$GITHUB_REPOSITORY|g" \
+            -e "s/__SOURCE_RUN_ID__/$SOURCE_RUN_ID/g" \
+            -e "s/__SOURCE_SHA__/$SOURCE_SHA/g" \
+            -e "s|__TARGET_PATH__|$TARGET_PATH|g" \
+            "$BODY_FILE"
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+            --title "fix(autonomous): low-risk remediation run ${SOURCE_RUN_NUMBER}" \
+            --body-file "$BODY_FILE"
+          PR_NUMBER="$(gh pr view "$BRANCH" --repo "$GITHUB_REPOSITORY" --json number --jq .number)"
+          {
+            echo "branch=$BRANCH"
+            echo "head_sha=$HEAD_SHA"
+            echo "base_sha=$SOURCE_SHA"
+            echo "pr_number=$PR_NUMBER"
+          } >> "$GITHUB_OUTPUT"
+
+  validate_site:
+    needs: publish
+    if: needs.publish.outputs.pr_number != ''
+    uses: ./.github/workflows/validate.yml
+    with:
+      checkout_ref: ${{ needs.publish.outputs.head_sha }}
+
+  validate_autonomous_foundation:
+    needs: publish
+    if: needs.publish.outputs.pr_number != ''
+    uses: ./.github/workflows/atlas-autonomous-quality.yml
+    with:
+      checkout_ref: ${{ needs.publish.outputs.head_sha }}
+
+  merge:
+    needs: [publish, validate_site, validate_autonomous_foundation]
+    if: >-
+      ${{
+        needs.publish.outputs.pr_number != '' &&
+        needs.validate_site.result == 'success' &&
+        needs.validate_autonomous_foundation.result == 'success'
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      merged: ${{ steps.merge.outputs.merged }}
+      merge_sha: ${{ steps.merge.outputs.merge_sha }}
+    steps:
+      - name: Verify exact PR/base SHA and merge only after both workflows pass
+        id: merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ needs.publish.outputs.pr_number }}
+          EXPECTED_HEAD_SHA: ${{ needs.publish.outputs.head_sha }}
+          EXPECTED_BASE_SHA: ${{ needs.publish.outputs.base_sha }}
+          BRANCH: ${{ needs.publish.outputs.branch }}
+        run: |
+          set -euo pipefail
+          PR_JSON="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}")"
+          STATE="$(jq -r '.state' <<< "$PR_JSON")"
+          HEAD_SHA="$(jq -r '.head.sha' <<< "$PR_JSON")"
+          BASE_SHA="$(jq -r '.base.sha' <<< "$PR_JSON")"
+          MERGEABLE="$(jq -r '.mergeable' <<< "$PR_JSON")"
+          HEAD_REPO="$(jq -r '.head.repo.full_name // empty' <<< "$PR_JSON")"
+          BASE_BRANCH="$(jq -r '.base.ref' <<< "$PR_JSON")"
+          if [ "$STATE" != "open" ] || [ "$HEAD_SHA" != "$EXPECTED_HEAD_SHA" ] || [ "$BASE_SHA" != "$EXPECTED_BASE_SHA" ] || [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ] || [ "$BASE_BRANCH" != "main" ] || [ "$MERGEABLE" != "true" ]; then
+            echo "::error::PR/base state changed or is not mergeable; leaving the PR open."
+            exit 1
+          fi
+          LATEST_MAIN_SHA="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')"
+          if [ "$LATEST_MAIN_SHA" != "$EXPECTED_BASE_SHA" ]; then
+            echo "::error::main moved during merge preflight; leaving the PR open."
+            exit 1
+          fi
+          MERGE_RESULT="$(gh api --method PUT "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/merge" \
+            -f sha="$EXPECTED_HEAD_SHA" -f merge_method=squash)"
+          if ! jq -e '.merged == true' <<< "$MERGE_RESULT" >/dev/null; then
+            echo "::error::GitHub did not confirm the merge."
+            exit 1
+          fi
+          MERGE_SHA="$(jq -r '.sha // empty' <<< "$MERGE_RESULT")"
+          if [ -z "$MERGE_SHA" ]; then
+            echo "::error::GitHub merged the PR without returning a merge SHA."
+            exit 1
+          fi
+          gh api --method DELETE "repos/${GITHUB_REPOSITORY}/git/refs/heads/${BRANCH}" || \
+            echo "::warning::Merge succeeded but branch cleanup failed."
+          {
+            echo "merged=true"
+            echo "merge_sha=$MERGE_SHA"
+          } >> "$GITHUB_OUTPUT"
+          echo "Autonomous remediation PR #${PR_NUMBER} merged after both reusable workflows passed."
+
+  deploy_pages:
+    needs: merge
+    if: needs.merge.outputs.merged == 'true'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      checkout_ref: ${{ needs.merge.outputs.merge_sha }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

@@ -2,5 +2,15 @@ default: deny
 allowed_initial_paths: ["src/components/**", "src/styles/**", "public/**", "docs/engineering/**", "README.md", ".atlas-autonomous/reports/**", ".atlas-autonomous/BACKLOG.yml"]
 denied_paths: [".github/**", ".atlas-autonomous/config.yml", ".atlas-autonomous/BUDGET.yml", ".atlas-autonomous/policies/**", ".atlas-autonomous/agents/**", ".qwen/**", "QWEN.md", "AGENTS.md", "package.json", "package-lock.json", "astro.config.*", "src/lib/**", "src/content/**", "src/pages/**", "scripts/**", ".env*", "**/*.key", "**/*.pem"]
 git_operations_by_agent: false
+agent_host_operations: false
 host_owned_operations: [create_branch, commit_after_validation, push_branch, create_pull_request]
+conditional_host_operations:
+  - operation: merge_pull_request
+    workflow: atlas-agent-remediation.yml
+    only_after: [exact_auto_fix_allowlist_and_low_risk, all_required_agent_verdicts_pass, site_validation_workflow_success, autonomous_foundation_workflow_success, exact_head_and_base_sha_unchanged, github_mergeable_true]
+    merge_method: squash
+  - operation: delete_remediation_branch
+    only_after: [github_confirmed_successful_merge, exact_branch_identity]
+forbidden_agent_operations: [push_main, force_push, merge_pull_request, close_existing_pull_request, delete_branch, deploy, publish_clinical_content]
 forbidden_operations: [push_main, force_push, merge_pull_request, close_existing_pull_request, delete_branch, deploy, publish_clinical_content]
+forbidden_host_operations: [push_main, force_push, delete_unmerged_branch, close_existing_pull_request, deploy_except_reusable_pages_after_merge, publish_clinical_content]
