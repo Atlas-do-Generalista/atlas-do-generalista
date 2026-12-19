@@ -1,0 +1,55 @@
+version: 1
+updated_at: "2026-12-18"
+policy: "Não executar human_review_required. Revalidar GitHub antes de agir."
+tasks:
+  - id: AA-001
+    title: Reconciliar os quatro PRs abertos e branches associadas
+    status: human_review_required
+    priority: critical
+    risk: high
+    category: repository_governance
+    source: initial_github_audit
+    details: "Comparar PRs #26, #34, #35, #36 com main; mapear commits, arquivos, sobreposição e dependências. Não mesclar, fechar, rebasear, atualizar ou excluir nada."
+    acceptance: ["Relatório individual dos quatro PRs.", "Identificar branch agents/agente-3-interface-clinica-unificada.", "Nenhuma mutação GitHub."]
+  - id: AA-002
+    title: Gerar relatório inicial de saúde do repositório e do backlog
+    status: ready
+    priority: high
+    risk: low
+    category: developer_experience
+    allowed_paths: [".atlas-autonomous/reports/**"]
+    acceptance: ["Relatório documenta estrutura, workflows e lacunas sem alterar código.", "Não altera PRs, branches ou conteúdo clínico.", "Registra limitações e itens que exigem aprovação."]
+  - id: AA-003
+    title: Auditar acessibilidade de componentes genéricos
+    status: discovery_candidate
+    priority: medium
+    risk: low
+    category: accessibility
+    allowed_paths: ["src/components/**", "src/styles/**"]
+    acceptance: ["Achados reproduzíveis.", "Sem alterar semântica clínica."]
+  - id: AA-004
+    title: Auditar documentação de engenharia
+    status: discovery_candidate
+    priority: medium
+    risk: low
+    category: documentation
+    allowed_paths: ["docs/engineering/**", "README.md"]
+    acceptance: ["Documentação corresponde ao código.", "Não alterar conteúdo médico."]
+  - id: AA-005
+    title: Avaliar lacunas de typecheck no CI
+    status: human_review_required
+    priority: high
+    risk: medium
+    category: ci
+    source: existing_roadmap
+    details: "Roadmap aponta ausência de checagem explícita de tipos. Propor comando e impacto; não alterar workflow."
+    acceptance: ["Comando validado com tsconfig/Astro.", "Impacto documentado."]
+  - id: AA-006
+    title: Auditar integração pediátrica pendente
+    status: human_review_required
+    priority: high
+    risk: critical
+    category: clinical_integration
+    source: existing_roadmap
+    details: "Mapear integração com Patient State/Context Engine. Mudanças em elegibilidade, cálculos, limites ou alertas exigem revisão humana."
+    acceptance: ["Mapa de integração e lacunas.", "Nenhuma regra clínica alterada."]

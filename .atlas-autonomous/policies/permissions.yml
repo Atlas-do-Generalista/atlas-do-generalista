@@ -1,0 +1,6 @@
+default: deny
+allowed_initial_paths: ["src/components/**", "src/styles/**", "public/**", "docs/engineering/**", "README.md", ".atlas-autonomous/reports/**", ".atlas-autonomous/BACKLOG.yml"]
+denied_paths: [".github/**", ".atlas-autonomous/config.yml", ".atlas-autonomous/BUDGET.yml", ".atlas-autonomous/policies/**", ".atlas-autonomous/agents/**", ".qwen/**", "QWEN.md", "AGENTS.md", "package.json", "package-lock.json", "astro.config.*", "src/lib/**", "src/content/**", "src/pages/**", "scripts/**", ".env*", "**/*.key", "**/*.pem"]
+git_operations_by_agent: false
+host_owned_operations: [create_branch, commit_after_validation, push_branch, create_pull_request]
+forbidden_operations: [push_main, force_push, merge_pull_request, close_existing_pull_request, delete_branch, deploy, publish_clinical_content]

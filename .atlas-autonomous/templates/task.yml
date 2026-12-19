@@ -1,0 +1,16 @@
+id: AA-XXX
+title: ""
+status: discovery_candidate
+priority: medium
+risk: low
+category: ""
+source: ""
+problem: ""
+goal: ""
+allowed_paths: []
+forbidden_paths: []
+dependencies: []
+acceptance: [""]
+validation: ["npm test", "npm run build"]
+human_review_required: false
+notes: ""

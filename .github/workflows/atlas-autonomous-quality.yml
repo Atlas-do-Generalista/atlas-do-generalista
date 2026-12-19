@@ -1,0 +1,30 @@
+name: Atlas autonomous foundation quality
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".atlas-autonomous/**"
+      - "QWEN.md"
+      - "scripts/atlas-autonomous-local.sh"
+      - ".github/workflows/atlas-autonomous-*.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate local runner shell syntax
+        run: bash -n scripts/atlas-autonomous-local.sh
+      - name: Check required foundation files
+        run: |
+          set -euo pipefail
+          test -s QWEN.md
+          test -s .atlas-autonomous/config.yml
+          test -s .atlas-autonomous/BACKLOG.yml
+          test -s .atlas-autonomous/policies/permissions.yml
+          test -s .atlas-autonomous/prompts/nightly-discovery.md
+          test -s .atlas-autonomous/prompts/local-execution.md
