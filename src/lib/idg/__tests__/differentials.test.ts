@@ -129,6 +129,8 @@ describe('IDG — Geração e Atualização de Diagnósticos Diferenciais', () =
     const disseccao = store.getEvaluation().axis1Probable.find((h) => h.def.id === 'disseccao_aorta');
 
     expect(disseccao?.bayesianCalculation).toBeUndefined();
+    expect(disseccao?.bayesianCaution).toContain('pré-teste');
+    expect(disseccao?.bayesianCaution).toContain('prevalência da coorte de validação');
     expect(disseccao?.bayesianEvidence).toEqual(expect.arrayContaining([
       expect.objectContaining({
         findingId: 'dor_subita_intensidade_maxima',
@@ -137,6 +139,32 @@ describe('IDG — Geração e Atualização de Diagnósticos Diferenciais', () =
         sourceReference: 'Hagan CA, et al. JAMA. 2000;283(7):897-903.',
       }),
     ]));
+  });
+
+  it('não multiplica RVs de múltiplos achados sem independência demonstrada', () => {
+    const store = new InMemoryIDGStore(['dor_toracica']);
+    store.setFinding('dor_subita_intensidade_maxima', 'presente');
+    store.setFinding('dor_lancinante_rasgando_dorso', 'presente');
+
+    const disseccao = store.getEvaluation().axis1Probable.find((h) => h.def.id === 'disseccao_aorta');
+
+    expect(disseccao?.bayesianEvidence.length).toBeGreaterThanOrEqual(2);
+    expect(disseccao?.bayesianCalculation).toBeUndefined();
+    expect(disseccao?.bayesianCaution).toContain('RV não combinada');
+    expect(disseccao?.bayesianCaution).toContain('independência condicional');
+  });
+
+  it('preserva o alerta de condição perigosa mesmo com evidência contrária e sem pós-teste', () => {
+    const store = new InMemoryIDGStore(['dor_toracica']);
+    store.setFinding('d_dimero_normal_em_baixo_risco', 'presente');
+
+    const evaluation = store.getEvaluation();
+    const tep = evaluation.axis2Critical.find((h) => h.def.id === 'tep');
+
+    expect(tep).toBeDefined();
+    expect(tep?.bayesianCalculation).toBeUndefined();
+    expect(tep?.status).toBe('evidencia_contraria');
+    expect(tep?.exclusionStatus?.excluded).not.toBe(true);
   });
 
   it('usa o texto livre para ativar hipóteses quando contém apresentações reconhecidas', () => {

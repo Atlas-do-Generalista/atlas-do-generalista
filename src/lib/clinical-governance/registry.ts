@@ -104,6 +104,62 @@ export const evidenceRegistry: Readonly<Record<string, RegistroEvidencia>> = {
     dataCadastro: '2026-12-16',
     versao: 'SSC 2021',
   },
+  'ciwa-ar-sullivan-1989': {
+    id: 'ciwa-ar-sullivan-1989',
+    nome: 'CIWA-Ar',
+    referenciaBibliografica:
+      'Sullivan JT, Sykora K, Schneiderman J, Naranjo CA, Sellers EM. Assessment of alcohol withdrawal: the revised clinical institute withdrawal assessment for alcohol scale (CIWA-Ar). Br J Addict. 1989;84(11):1353-1357.',
+    doi: '10.1111/j.1360-0443.1989.tb00737.x',
+    url: 'https://doi.org/10.1111/j.1360-0443.1989.tb00737.x',
+    populacaoValidacao:
+      'Adultos com síndrome de abstinência alcoólica capazes de participar de avaliação clínica.',
+    contextoClinico:
+      'Monitorização da gravidade da abstinência alcoólica e apoio a terapia guiada por sintomas.',
+    limitacoes: [
+      'Depende de respostas subjetivas e observação clínica.',
+      'Não é válida em pacientes sedados, com delirium, rebaixamento de consciência, ventilação mecânica ou impossibilidade de comunicação.',
+      'Uma pontuação baixa em paciente não avaliável não exclui abstinência grave.',
+      'Não substitui avaliação clínica nem diagnóstico.',
+    ],
+    dataCadastro: '2026-12-19',
+    versao: 'CIWA-Ar 1989',
+  },
+  'asam-alcohol-withdrawal-2020': {
+    id: 'asam-alcohol-withdrawal-2020',
+    nome: 'ASAM Clinical Practice Guideline on Alcohol Withdrawal Management',
+    referenciaBibliografica:
+      'The ASAM Clinical Practice Guideline on Alcohol Withdrawal Management. J Addict Med. 2020;14(3S Suppl 1):1-72.',
+    doi: '10.1097/ADM.0000000000000668',
+    url: 'https://doi.org/10.1097/ADM.0000000000000668',
+    populacaoValidacao:
+      'Adultos com síndrome de abstinência alcoólica em diferentes níveis de cuidado.',
+    contextoClinico:
+      'Avaliação, monitorização e manejo da abstinência alcoólica; orienta quando escalas guiadas por sintomas são apropriadas.',
+    limitacoes: [
+      'Recomendações devem ser adaptadas ao contexto institucional e à disponibilidade de recursos.',
+      'Não substitui julgamento clínico individualizado.',
+    ],
+    dataCadastro: '2026-12-19',
+    versao: 'ASAM 2020',
+  },
+  'idg-bayes-metodologia': {
+    id: 'idg-bayes-metodologia',
+    nome: 'Raciocínio bayesiano diagnóstico',
+    referenciaBibliografica:
+      "Richardson WS, Wilson MC, Guyatt GH, Cook DJ, Nishikawa J. Users' guides to the medical literature: XV. How to use an article about disease probability for differential diagnosis. JAMA. 1999;281(13):1214-1219.",
+    doi: '10.1001/jama.281.13.1214',
+    url: 'https://doi.org/10.1001/jama.281.13.1214',
+    populacaoValidacao:
+      'Método geral de raciocínio diagnóstico; não é uma escala clínica de população específica.',
+    contextoClinico:
+      'Transformação entre probabilidade e odds, uso de razões de verossimilhança e limites da interpretação probabilística.',
+    limitacoes: [
+      'A validade depende da qualidade e da aplicabilidade das razões de verossimilhança às quais o método é aplicado.',
+      'Probabilidade pós-teste não é um diagnóstico e não dispensa avaliação clínica.',
+    ],
+    dataCadastro: '2026-12-19',
+    versao: 'JAMA Users’ Guides 1999',
+  },
 };
 
 export const clinicalRuleRegistry: Readonly<Record<string, RegistroRegraClinica>> = {
@@ -178,6 +234,40 @@ export const clinicalRuleRegistry: Readonly<Record<string, RegistroRegraClinica>
     limitacoes: ['O protocolo local prevalece sobre doses e sequência operacional.'],
     dataCadastro: '2026-12-16',
     versao: 'SSC 2021 / Sepsis-3',
+  },
+  'ciwa-ar': {
+    id: 'ciwa-ar',
+    nome: 'CIWA-Ar',
+    tipo: 'criterio_gravidade',
+    criticidade: 'alta',
+    evidenciaIds: ['ciwa-ar-sullivan-1989', 'asam-alcohol-withdrawal-2020'],
+    statusRevisao: 'pendente_revisao',
+    contextoClinico: 'Gravidade da abstinência alcoólica em adultos avaliáveis.',
+    limitacoes: [
+      'Não interpretar em paciente sedado, com delirium, rebaixamento de consciência, ventilação mecânica ou impossibilidade de comunicação.',
+      'Pontuação baixa não exclui abstinência grave em paciente não avaliável.',
+      'Protocolos institucionais definem pontos de corte e tratamento.',
+    ],
+    dataCadastro: '2026-12-19',
+    versao: 'CIWA-Ar 1989',
+  },
+  'idg-raciocinio-bayesiano': {
+    id: 'idg-raciocinio-bayesiano',
+    nome: 'IDG — raciocínio bayesiano',
+    tipo: 'calculo',
+    criticidade: 'alta',
+    evidenciaIds: ['idg-bayes-metodologia'],
+    statusRevisao: 'pendente_revisao',
+    contextoClinico:
+      'Estimativa condicional de probabilidade diagnóstica a partir de razões de verossimilhança documentadas.',
+    limitacoes: [
+      'Só calcula probabilidade pós-teste com probabilidade pré-teste individual explícita e justificada.',
+      'Não combina razões de verossimilhança sem independência condicional demonstrada.',
+      'Probabilidade baixa não afasta doença potencialmente grave.',
+      'Não substitui avaliação clínica nem confirmação diagnóstica.',
+    ],
+    dataCadastro: '2026-12-19',
+    versao: 'IDG bayesiana 2026',
   },
 };
 

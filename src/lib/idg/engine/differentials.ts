@@ -11,7 +11,11 @@ import type {
 } from '../types';
 import { normalizeFindingStatus } from '../types';
 import { IDGKnowledgeRegistry } from '../knowledge/registry';
-import { calculatePostTest, calculatePredictiveValues, combineLikelihoodRatios } from '../bayesian/calculator';
+import {
+  assessPreTestProbability,
+  calculatePostTestFromAssessment,
+  combineLikelihoodRatios,
+} from '../bayesian/calculator';
 import { analyzeProblemGroups } from './cross-synthesis';
 
 /**
@@ -195,6 +199,7 @@ function evaluateSingleHypothesis(
 
   const bayesianEvidence: EvaluatedBayesianEvidence[] = [];
   const evidenceAssociations = [...def.favorableFindings, ...def.contraryFindings];
+  const seenEvidenceFindingIds = new Set<string>();
   for (const association of evidenceAssociations) {
     const observedState = normalizeFindingStatus(state.findings[association.findingId]);
     const evidence = association.bayesian;
@@ -202,10 +207,12 @@ function evaluateSingleHypothesis(
       !evidence ||
       (observedState !== 'present' && observedState !== 'absent') ||
       !evidence.validationPopulation.trim() ||
-      !evidence.sourceReference.trim()
+      !evidence.sourceReference.trim() ||
+      seenEvidenceFindingIds.has(association.findingId)
     ) {
       continue;
     }
+    seenEvidenceFindingIds.add(association.findingId);
 
     const likelihoodRatio = observedState === 'present' ? evidence.lrPositive : evidence.lrNegative;
     if (typeof likelihoodRatio !== 'number' || !Number.isFinite(likelihoodRatio) || likelihoodRatio < 0) {
@@ -303,47 +310,49 @@ function evaluateSingleHypothesis(
     status = hasRelevantFinding ? 'em_investigacao' : 'nao_investigada';
   }
 
-  // 6. Cálculo Bayesiano (quando parâmetros válidos existirem)
+  // 6. Cálculo Bayesiano: SÓ com probabilidade pré-teste individual explícita.
+  // A prevalência da coorte de validação de um achado NÃO é usada como pré-teste.
   let bayesianCalc: EvaluatedHypothesis['bayesianCalculation'];
   let bayesianCaution: string | undefined;
-  const singleEvidence = bayesianEvidence.length === 1 ? bayesianEvidence[0] : undefined;
-  if (singleEvidence && singleEvidence.prevalenceValidationCohort !== undefined) {
-    const { combinedLR, cautionNote } = combineLikelihoodRatios([singleEvidence.likelihoodRatio]);
-    const postTest = combinedLR === undefined
-      ? undefined
-      : calculatePostTest(singleEvidence.prevalenceValidationCohort, combinedLR);
 
-    if (postTest?.isValid && combinedLR !== undefined) {
-      const predictiveValues =
-        singleEvidence.sensitivity !== undefined && singleEvidence.specificity !== undefined
-          ? calculatePredictiveValues(
-              singleEvidence.sensitivity,
-              singleEvidence.specificity,
-              singleEvidence.prevalenceValidationCohort,
-            )
-          : undefined;
+  if (bayesianEvidence.length > 0) {
+    const preTest = assessPreTestProbability(undefined);
+    const singleEvidence = bayesianEvidence.length === 1 ? bayesianEvidence[0] : undefined;
+    const { combinedLR, cautionNote } = combineLikelihoodRatios(
+      singleEvidence
+        ? [singleEvidence.likelihoodRatio]
+        : bayesianEvidence.map((item) => item.likelihoodRatio),
+    );
+    const postTest = singleEvidence && combinedLR !== undefined
+      ? calculatePostTestFromAssessment(preTest, combinedLR)
+      : undefined;
+
+    if (
+      singleEvidence &&
+      postTest?.isValid &&
+      combinedLR !== undefined &&
+      preTest.probability !== undefined
+    ) {
       bayesianCalc = {
-        preTestProb: singleEvidence.prevalenceValidationCohort,
+        preTestProb: preTest.probability,
+        preTestSource: preTest.source,
+        preTestWarning: preTest.warning,
         combinedLR,
         postTestProb: postTest.postTestProbability,
-        interpretation: 'Estimativa condicionada à população de validação e ao achado documentado.',
-        isEstimateReliable: true,
+        interpretation:
+          'Estimativa condicional à probabilidade pré-teste explicitamente informada; não é prevalência epidemiológica validada.',
+        isEstimateReliable: preTest.isClinicallyValidated,
         cautionNote,
         sourceReference: singleEvidence.sourceReference,
         validationPopulation: singleEvidence.validationPopulation,
-        limitations: singleEvidence.limitations,
-        positivePredictiveValue: predictiveValues?.isValid
-          ? predictiveValues.positivePredictiveValue
-          : undefined,
-        negativePredictiveValue: predictiveValues?.isValid
-          ? predictiveValues.negativePredictiveValue
-          : undefined,
+        limitations: [
+          ...singleEvidence.limitations,
+          ...(preTest.warning ? [preTest.warning] : []),
+        ],
       };
+    } else {
+      bayesianCaution = [preTest.reason, cautionNote].filter(Boolean).join(' ');
     }
-  } else if (bayesianEvidence.length > 1) {
-    bayesianCaution = combineLikelihoodRatios(bayesianEvidence.map((item) => item.likelihoodRatio)).cautionNote;
-  } else if (singleEvidence) {
-    bayesianCaution = 'Probabilidade pós-teste não calculada: prevalência da população de validação não informada.';
   }
 
   let investigationGuidance = '';

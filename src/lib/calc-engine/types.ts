@@ -193,6 +193,15 @@ export interface ContextoPaciente {
   ciwa_visual?: number;
   ciwa_cefaleia?: number;
   ciwa_orientacao?: number;
+  // CIWA-Ar: aplicabilidade da escala (tri-estado explícito; ausência nunca vira "não")
+  ciwa_capacidade_responder?: 'sim' | 'nao' | 'desconhecido';
+  ciwa_sedacao_farmacologica?: boolean;
+  ciwa_delirium?: boolean;
+  ciwa_alteracao_consciencia?: boolean;
+  ciwa_ventilacao_mecanica?: boolean;
+  ciwa_impossibilidade_comunicacao?: boolean;
+  ciwa_barreira_linguistica_cognitiva?: boolean;
+  ciwa_outro_impedimento?: boolean;
 
   // COWS
   cows_pulso?: number;

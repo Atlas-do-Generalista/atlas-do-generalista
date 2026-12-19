@@ -658,30 +658,41 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations().map((presentati
         const limitations = evidence.limitations.length > 0
           ? `<small>Limitações: ${evidence.limitations.join(' ')}</small>`
           : '';
+        const prevalenceContext = evidence.prevalenceValidationCohort !== undefined
+          ? `<small>Prevalência da coorte de validação: ${(evidence.prevalenceValidationCohort * 100).toFixed(0)}% (contexto da fonte; NÃO usada como probabilidade pré-teste individual).</small>`
+          : '';
 
         return `
           <li>
             <strong>${evidence.findingLabel}</strong>: achado ${evidence.observedState === 'present' ? 'presente' : 'ausente'},
             RV observada ${evidence.likelihoodRatio}${intervalText}.
             <small>Fonte: ${evidence.sourceReference}. População: ${evidence.validationPopulation}.</small>
+            ${prevalenceContext}
             ${limitations}
           </li>
         `;
       })
       .join('');
 
+    const preTestSourceLabels: Record<string, string> = {
+      validated_source: 'fonte validada',
+      clinician_estimate: 'estimativa profissional informada manualmente',
+      contextual_estimate: 'estimativa contextual',
+      unknown: 'desconhecida',
+    };
     const calculation = hypothesis.bayesianCalculation
       ? `<p>
-          Estimativa contextual, não universal: pré-teste ≈ ${(hypothesis.bayesianCalculation.preTestProb * 100).toFixed(0)}%,
+          Probabilidade pré-teste informada: ${(hypothesis.bayesianCalculation.preTestProb * 100).toFixed(0)}%
+          (${preTestSourceLabels[hypothesis.bayesianCalculation.preTestSource] ?? hypothesis.bayesianCalculation.preTestSource}),
           RV única ${hypothesis.bayesianCalculation.combinedLR},
-          pós-teste ≈ ${(hypothesis.bayesianCalculation.postTestProb * 100).toFixed(0)}%.
+          probabilidade pós-teste estimada: ${(hypothesis.bayesianCalculation.postTestProb * 100).toFixed(0)}%.
           ${hypothesis.bayesianCalculation.positivePredictiveValue !== undefined
-            ? `VPP na coorte ≈ ${(hypothesis.bayesianCalculation.positivePredictiveValue * 100).toFixed(0)}%.`
+            ? `VPP condicional à estimativa pré-teste: ${(hypothesis.bayesianCalculation.positivePredictiveValue * 100).toFixed(0)}%.`
             : ''}
           ${hypothesis.bayesianCalculation.negativePredictiveValue !== undefined
-            ? `VPN na coorte ≈ ${(hypothesis.bayesianCalculation.negativePredictiveValue * 100).toFixed(0)}%.`
+            ? `VPN condicional à estimativa pré-teste: ${(hypothesis.bayesianCalculation.negativePredictiveValue * 100).toFixed(0)}%.`
             : ''}
-          <small>Fonte: ${hypothesis.bayesianCalculation.sourceReference}. População: ${hypothesis.bayesianCalculation.validationPopulation}.</small>
+          <small>Fonte do achado: ${hypothesis.bayesianCalculation.sourceReference}. População: ${hypothesis.bayesianCalculation.validationPopulation}.</small>
           <small>Limitações: ${hypothesis.bayesianCalculation.limitations.join(' ')}</small>
           <small>${hypothesis.bayesianCalculation.cautionNote}</small>
         </p>`

@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import {
-  probabilityToOdds,
-  oddsToProbability,
+  assessPreTestProbability,
   calculatePostTest,
+  calculatePostTestFromAssessment,
   calculatePredictiveValues,
   combineLikelihoodRatios,
+  oddsToProbability,
+  probabilityToOdds,
 } from '../bayesian/calculator';
 
 describe('IDG — Raciocínio Bayesiano e Evidência Diagnóstica', () => {
@@ -69,6 +71,88 @@ describe('IDG — Raciocínio Bayesiano e Evidência Diagnóstica', () => {
       const res1 = calculatePostTest(1, 5.0);
       expect(res1.isValid).toBe(false);
     });
+
+    it('deve recusar probabilidade pré-teste não finita sem lançar exceção', () => {
+      const result = calculatePostTest(Number.NaN, 5.0);
+
+      expect(result.isValid).toBe(false);
+      expect(result.warnings.join(' ')).toContain('não finita');
+    });
+
+    it('deve preservar os limites em razões de verossimilhança extremas', () => {
+      expect(calculatePostTest(0.5, 0).postTestProbability).toBe(0);
+
+      const quaseCerto = calculatePostTest(0.5, 1_000_000);
+      expect(quaseCerto.isValid).toBe(true);
+      expect(quaseCerto.postTestProbability).toBeGreaterThan(0.999);
+      expect(quaseCerto.postTestProbability).toBeLessThanOrEqual(1);
+    });
+  });
+
+  describe('Proveniência da probabilidade pré-teste', () => {
+    it('não calcula pós-teste quando a probabilidade pré-teste é desconhecida', () => {
+      const assessment = assessPreTestProbability();
+
+      expect(assessment.source).toBe('unknown');
+      expect(assessment.canCalculatePostTest).toBe(false);
+      expect(assessment.reason).toContain('prevalência da coorte de validação');
+      expect(calculatePostTestFromAssessment(assessment, 5)).toBeUndefined();
+    });
+
+    it('aceita fonte validada apenas com referência e população documentadas', () => {
+      const valida = assessPreTestProbability({
+        source: 'validated_source',
+        value: 0.1,
+        reference: 'Estudo de coorte X',
+        population: 'Adultos com dor torácica',
+      });
+      expect(valida.canCalculatePostTest).toBe(true);
+      expect(valida.isClinicallyValidated).toBe(true);
+
+      const semProveniencia = assessPreTestProbability({
+        source: 'validated_source',
+        value: 0.1,
+      });
+      expect(semProveniencia.canCalculatePostTest).toBe(false);
+      expect(semProveniencia.isClinicallyValidated).toBe(false);
+    });
+
+    it('identifica estimativa manual como profissional e não validada', () => {
+      const manual = assessPreTestProbability({ source: 'clinician_estimate', value: 0.2 });
+
+      expect(manual.canCalculatePostTest).toBe(true);
+      expect(manual.isClinicallyValidated).toBe(false);
+      expect(manual.warning).toContain('não é prevalência epidemiológica validada');
+
+      const result = calculatePostTestFromAssessment(manual, 5);
+      expect(result?.postTestProbability).toBeCloseTo(0.5556, 3);
+      expect(result?.preTestSource).toBe('clinician_estimate');
+      expect(result?.isPreTestClinicallyValidated).toBe(false);
+    });
+
+    it('preserva a origem declarada quando o valor da probabilidade está ausente', () => {
+      const assessment = assessPreTestProbability({ source: 'clinician_estimate' });
+
+      expect(assessment.source).toBe('clinician_estimate');
+      expect(assessment.canCalculatePostTest).toBe(false);
+      expect(assessment.reason).toContain('nenhum valor');
+    });
+
+    it('identifica estimativa contextual como não validada', () => {
+      const contextual = assessPreTestProbability({ source: 'contextual_estimate', value: 0.15 });
+
+      expect(contextual.canCalculatePostTest).toBe(true);
+      expect(contextual.isClinicallyValidated).toBe(false);
+      expect(contextual.warning).toContain('não é probabilidade validada');
+    });
+
+    it.each([0, 1, -0.1, 1.1, Number.NaN, Number.POSITIVE_INFINITY])(
+      'rejeita probabilidade pré-teste inválida: %s',
+      (value) => {
+        const assessment = assessPreTestProbability({ source: 'clinician_estimate', value });
+        expect(assessment.canCalculatePostTest).toBe(false);
+      },
+    );
   });
 
   describe('Valores Preditivos VPP e VPN (calculatePredictiveValues)', () => {
@@ -92,6 +176,22 @@ describe('IDG — Raciocínio Bayesiano e Evidência Diagnóstica', () => {
       const res = calculatePredictiveValues(1.5, 0.8, 0.1);
       expect(res.isValid).toBe(false);
       expect(res.error).toBeDefined();
+    });
+
+    it('deve rejeitar parâmetros não finitos em vez de retornar VPP/VPN espúrios', () => {
+      expect(calculatePredictiveValues(Number.NaN, 0.8, 0.1).isValid).toBe(false);
+      expect(calculatePredictiveValues(0.9, Number.NaN, 0.1).isValid).toBe(false);
+      expect(calculatePredictiveValues(0.9, 0.8, Number.NaN).isValid).toBe(false);
+    });
+
+    it('deve lidar com sensibilidade e especificidade extremas sem perder os limites', () => {
+      const extremo = calculatePredictiveValues(1, 1, 0.5);
+
+      expect(extremo.isValid).toBe(true);
+      expect(extremo.positiveLikelihoodRatio).toBe(Infinity);
+      expect(extremo.negativeLikelihoodRatio).toBe(0);
+      expect(extremo.positivePredictiveValue).toBe(1);
+      expect(extremo.negativePredictiveValue).toBe(1);
     });
   });
 

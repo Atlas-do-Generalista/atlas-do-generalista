@@ -302,8 +302,21 @@ describe('Caracterização: Risco e Profilaxia', () => {
 
 describe('Caracterização: Escalas de Abstinência (CIWA-Ar e COWS)', () => {
   describe('CIWA-Ar (Sullivan et al. 1989 — gravidade da abstinência alcoólica)', () => {
+    // A escala só é interpretável quando a aplicabilidade é explicitamente afirmada.
+    const avaliavel = {
+      ciwa_capacidade_responder: 'sim' as const,
+      ciwa_sedacao_farmacologica: false,
+      ciwa_delirium: false,
+      ciwa_alteracao_consciencia: false,
+      ciwa_ventilacao_mecanica: false,
+      ciwa_impossibilidade_comunicacao: false,
+      ciwa_barreira_linguistica_cognitiva: false,
+      ciwa_outro_impedimento: false,
+    };
+
     it('deve classificar como abstinência muito leve quando pontuação for 0', () => {
       const res = ciwaAr.calcular({
+        ...avaliavel,
         ciwa_nausea: 0,
         ciwa_tremor: 0,
         ciwa_sudorese: 0,
@@ -322,6 +335,7 @@ describe('Caracterização: Escalas de Abstinência (CIWA-Ar e COWS)', () => {
     it('deve classificar abstinência leve na faixa 10 a 15 pontos (ex.: 12 pontos)', () => {
       // Nausea 2 + tremor 3 + sudorese 2 + ansiedade 3 + cefaleia 2 = 12 pts
       const res = ciwaAr.calcular({
+        ...avaliavel,
         ciwa_nausea: 2,
         ciwa_tremor: 3,
         ciwa_sudorese: 2,
@@ -340,6 +354,7 @@ describe('Caracterização: Escalas de Abstinência (CIWA-Ar e COWS)', () => {
     it('deve classificar abstinência moderada na faixa 16 a 20 pontos (ex.: 18 pontos)', () => {
       // Nausea 3 + tremor 4 + sudorese 3 + ansiedade 4 + agitação 2 + cefaleia 2 = 18 pts
       const res = ciwaAr.calcular({
+        ...avaliavel,
         ciwa_nausea: 3,
         ciwa_tremor: 4,
         ciwa_sudorese: 3,
@@ -358,6 +373,7 @@ describe('Caracterização: Escalas de Abstinência (CIWA-Ar e COWS)', () => {
     it('deve classificar abstinência grave quando pontuação for ≥21 pontos (ex.: 28 pontos)', () => {
       // Nausea 4 + tremor 5 + sudorese 5 + ansiedade 5 + agitação 4 + tátil 3 + auditiva 2 = 28 pts
       const res = ciwaAr.calcular({
+        ...avaliavel,
         ciwa_nausea: 4,
         ciwa_tremor: 5,
         ciwa_sudorese: 5,
