@@ -39,7 +39,7 @@ Prioridade resultante:
 | Avaliação ABCDE estruturada | 5 | 4 | 4 | 4 | 3 | 4 | **P1 (núcleo inicial implementado · pendente revisão)** |
 | Hipoglicemia neonatal | 5 | 4 | 5 | 4 | 2 | 5 | **P1** |
 | Classificação PIG/AIG/GIG | 4 | 3 | 4 | 4 | 3 | 5 | **P1** |
-| Bilirrubina neonatal (AAP 2022) | 5 | 4 | 5 | 4 | 5 | 5 | **P1 (bloqueado por tabelas + revisão)** |
+| Bilirrubina neonatal (AAP 2022) | 5 | 4 | 5 | 4 | 5 | 5 | **P1 (arquitetura implementada; limiares bloqueados)** |
 | Doses de emergência (por peso) | 5 | 4 | 5 | 3 | 5 | 5 | **P1 (bloqueado até banco revisado)** |
 | Conversão mg→mL / diluição | 5 | 5 | 5 | 4 | 2 | 5 | **P1 (infraestrutura segura)** |
 | Infusão contínua | 5 | 3 | 5 | 3 | 3 | 5 | **P1** |
@@ -97,7 +97,7 @@ Prioridade resultante:
 | M-CHAT-R/F, ASQ-3, Denver II, SWYC | licença/uso digital não verificado |
 | Fenton/INTERGROWTH como dados embarcados | licença e extração de tabelas |
 | Algoritmos PALS completos | direito autoral AHA + revisão clínica |
-| Bilirrubina neonatal | tabelas por hora/IG e revisão neonatal |
+| Bilirrubina neonatal | tabelas por hora/IG e revisão neonatal (arquitetura implementada; limiares bloqueados) |
 | Doses de emergência | banco revisado e dupla checagem |
 | Calendário vacinal operacional | fonte oficial muda com frequência; precisa de versão e data |
 
