@@ -17,6 +17,8 @@ jobs:
     if: ${{ vars.ATLAS_AUTONOMOUS_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -88,6 +90,7 @@ jobs:
             --chat-mode ask
             --no-show-release-notes
             --message-file .atlas-autonomous/prompts/nightly-discovery.md
+            --chat-history-file "$RUNNER_TEMP/aider.chat.history.md"
             --map-tokens 0
             --no-git
             --no-auto-commits
