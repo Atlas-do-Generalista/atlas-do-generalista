@@ -105,7 +105,7 @@ jobs:
             "status": "no_finding",
             "problem": null,
             "files": [],
-            "evidence": "No eligible non-clinical source files changed in the last 7 days.",
+            "evidence": null,
             "improvement": null,
             "risk": null,
             "validation": "No model request was made."
