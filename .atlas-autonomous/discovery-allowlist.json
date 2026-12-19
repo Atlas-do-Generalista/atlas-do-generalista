@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "max_files": 5,
+  "files": [
+    {
+      "path": "src/components/CustomTitle.astro",
+      "category": "generic_presentation",
+      "risk": "low",
+      "rationale": "Componente genérico de apresentação de metadados editoriais do Starlight. Não implementa cálculos, diagnósticos, alertas ou condutas clínicas."
+    }
+  ]
+}
