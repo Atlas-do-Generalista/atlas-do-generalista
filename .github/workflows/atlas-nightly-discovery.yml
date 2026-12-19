@@ -71,6 +71,8 @@ jobs:
             "validation": "No model request was made."
           }
           EOF
+          : > aider-discovery-output.txt
+          printf 'not_run\\n' > aider-exit-code.txt
 
       - name: Run Aider in read-only ask mode
         if: steps.select.outputs.has_candidates == 'true'
