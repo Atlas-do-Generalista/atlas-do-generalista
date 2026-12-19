@@ -433,6 +433,8 @@ export const SAFETY_ALERTS_SUSPEITA_INFECCAO: ClinicalSafetyAlert[] = [
     immediateActionRequired:
       '1) Coletar hemoculturas pareadas e lactato imediatamente; 2) Iniciar antibiótico endovenoso de amplo espectro na 1ª hora (Golden Hour); 3) Expansão volêmica cristaloide balanceada (30 mL/kg nas primeiras 3h se hipotensão ou lactato >= 4); 4) Iniciar Noradrenalina se PAM < 65 mmHg persistir durante hidratação.',
     ruleReference: 'Surviving Sepsis Campaign Guidelines 2021 / Protocolo ILAS.',
+    evidenciaIds: ['ssc-sepsis-2021', 'sepsis-3-qsofa'],
+    statusRevisao: 'pendente_revisao',
   },
   {
     id: 'alerta_meningite_antibiotico_imediato',

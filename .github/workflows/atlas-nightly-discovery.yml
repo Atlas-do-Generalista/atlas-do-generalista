@@ -43,7 +43,7 @@ jobs:
           python -m pip install --user pipx
           export PATH="$HOME/.local/bin:$PIPX_BIN_DIR:$PATH"
           echo "$PIPX_BIN_DIR" >> "$GITHUB_PATH"
-          python -m pipx install aider-chat
+          python -m pipx install aider-chat==0.86.2
           aider --version
 
       - name: Verify Groq API secret

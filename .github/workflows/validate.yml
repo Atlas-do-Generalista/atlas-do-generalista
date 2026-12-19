@@ -1,6 +1,12 @@
 name: Validate site
 
 on:
+  workflow_call:
+    inputs:
+      checkout_ref:
+        description: Exact commit SHA to validate in a reusable workflow call.
+        required: true
+        type: string
   pull_request:
     branches: [main]
   push:
@@ -15,6 +21,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.checkout_ref || github.sha }}
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

@@ -294,6 +294,9 @@ export interface Calculadora {
   categoria: string;
   tipoMetrica?: TipoMetrica;
   dominioClinico?: DominioClinico;
+  evidenciaIds?: readonly string[];
+  statusRevisao?: 'revisado' | 'pendente_revisao' | 'desatualizado' | 'evidencia_insuficiente';
+  criticidadeRegra?: 'rotineira' | 'alta' | 'critica';
   entradas: readonly string[];
   calcular: (dados: ContextoPaciente) => ResultadoCalculadora;
   interpretar?: (resultado: ResultadoCalculadora) => string;

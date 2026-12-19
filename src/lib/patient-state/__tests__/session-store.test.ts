@@ -10,7 +10,12 @@ import {
   removeGeneralFields,
   clearPatientSession,
 } from '../session-store';
-import { PATIENT_SESSION_STORAGE_KEY, CURRENT_SCHEMA_VERSION } from '../types';
+import {
+  PATIENT_SESSION_STORAGE_KEY,
+  PATIENT_SESSION_STORAGE_KEY_LEGACY_V1,
+  PATIENT_SESSION_STORAGE_KEY_LEGACY_V2,
+  CURRENT_SCHEMA_VERSION,
+} from '../types';
 
 describe('Patient State — Armazenamento e Compartilhamento de Sessão', () => {
   let mockStorage: Record<string, string> = {};
@@ -101,6 +106,26 @@ describe('Patient State — Armazenamento e Compartilhamento de Sessão', () => 
     const session = getPatientSession();
     expect(session.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(session.general).toEqual({ _meta: {} });
+  });
+
+  it('não substitui dados migráveis por uma sessão vazia quando falha a gravação da migração', () => {
+    mockStorage[PATIENT_SESSION_STORAGE_KEY_LEGACY_V1] = JSON.stringify({
+      schemaVersion: 1,
+      sessionId: 'legacy-session',
+      general: { idade: 48 },
+    });
+    let failedMainWrite = false;
+    vi.spyOn(window.sessionStorage, 'setItem').mockImplementation((key, value) => {
+      if (key === PATIENT_SESSION_STORAGE_KEY && !failedMainWrite) {
+        failedMainWrite = true;
+        throw new Error('temporary storage failure');
+      }
+      mockStorage[key] = value;
+    });
+
+    expect(() => getPatientSession()).toThrow('Falha ao persistir');
+    expect(mockStorage[PATIENT_SESSION_STORAGE_KEY]).toBeUndefined();
+    expect(mockStorage[PATIENT_SESSION_STORAGE_KEY_LEGACY_V1]).toContain('"idade":48');
   });
 
   it('deve reiniciar a sessão de forma segura se a versão do esquema no storage for incompatível', () => {
@@ -276,7 +301,7 @@ describe('Patient State — Armazenamento e Compartilhamento de Sessão', () => 
     expect(session.general.peso).toBe(70);
   });
 
-  it('realiza migração explícita e não-destrutiva de v1 para v2 preservando dados e criando metadados', () => {
+  it('realiza migração explícita e não-destrutiva de v1 para v3 preservando dados e criando metadados', () => {
     const estadoV1 = {
       schemaVersion: 1,
       sessionId: 'sessao_v1_existente',
@@ -305,8 +330,9 @@ describe('Patient State — Armazenamento e Compartilhamento de Sessão', () => 
 
     const session = getPatientSession();
 
-    // Migrado para versão 2
-    expect(session.schemaVersion).toBe(2);
+    // Migrado para versão 3, sem inventar registros cronológicos históricos
+    expect(session.schemaVersion).toBe(3);
+    expect(session.clinicalTimeline).toEqual([]);
     expect(session.sessionId).toBe('sessao_v1_existente');
     expect(session.createdAt).toBe('2026-11-28T10:00:00.000Z');
 
@@ -354,6 +380,28 @@ describe('Patient State — Armazenamento e Compartilhamento de Sessão', () => 
     });
   });
 
+  it('migra a chave v2 para v3 preservando valores e sem inventar eventos anteriores', () => {
+    mockStorage[PATIENT_SESSION_STORAGE_KEY_LEGACY_V2] = JSON.stringify({
+      schemaVersion: 2,
+      sessionId: 'sessao_v2',
+      createdAt: '2026-12-15T10:00:00.000Z',
+      updatedAt: '2026-12-15T11:00:00.000Z',
+      general: { pas: 82 },
+      obstetric: {},
+      pediatric: {},
+      specificAssessments: {},
+      mentalState: {},
+    });
+
+    const session = getPatientSession();
+
+    expect(session.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(session.sessionId).toBe('sessao_v2');
+    expect(session.general.pas).toBe(82);
+    expect(session.clinicalTimeline).toEqual([]);
+    expect(mockStorage[PATIENT_SESSION_STORAGE_KEY]).toBeDefined();
+  });
+
   it('migra de forma transparente quando há dados na chave legada v1 e a chave v2 está vazia', () => {
     const estadoV1 = {
       schemaVersion: 1,
@@ -370,10 +418,10 @@ describe('Patient State — Armazenamento e Compartilhamento de Sessão', () => 
 
     const session = getPatientSession();
 
-    expect(session.schemaVersion).toBe(2);
+    expect(session.schemaVersion).toBe(3);
     expect(session.general.fc).toBe(95);
     expect(session.general.spo2).toBe(98);
-    // Deve ter gravado na nova chave v2
+    // Deve ter gravado na nova chave v3
     expect(mockStorage[PATIENT_SESSION_STORAGE_KEY]).toBeDefined();
   });
 });

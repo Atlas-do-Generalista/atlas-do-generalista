@@ -5,16 +5,15 @@ import type {
   IDGEvaluation,
 } from '../types';
 import { evaluateIDGState } from '../engine/evaluator';
-import { getPatientSession, getValidatedGeneralContext } from '../../patient-state';
+import { addClinicalTimelineRecords, getPatientSession, getValidatedGeneralContext } from '../../patient-state';
 import { UNIDADES_CANONICAS } from '../../calc-engine/types';
 
 /**
  * InMemoryIDGStore — Gerenciador de Estado 100% em Memória para a IDG.
  *
- * PRIVACIDADE E CONFORMIDADE:
- * - Nenhum dado clínico é escrito em localStorage, sessionStorage, IndexedDB ou cookies.
- * - Ao recarregar a página ou fechar a aba, todo o estado é destruído.
- * - Nenhuma telemetria ou transmissão de rede é realizada.
+ * O estado editável permanece em memória. Apenas uma reavaliação explicitamente
+ * registrada é copiada para a linha do tempo do Patient State no sessionStorage.
+ * Nenhum dado é gravado em localStorage, IndexedDB, cookies ou transmitido pela rede.
  */
 export class InMemoryIDGStore {
   private state: IDGState;
@@ -192,6 +191,78 @@ export class InMemoryIDGStore {
     const hhmm = timeOverride || `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     this.state.currentTag = `[Reavaliação - ${hhmm}]`;
     const evaluation = evaluateIDGState(this.state);
+    const recordedAt = evaluation.soap.timestamp;
+    const source = 'IDG';
+
+    addClinicalTimelineRecords([
+      {
+        category: 'assessment',
+        nature: 'observed',
+        title: `Dados registrados na avaliação ${evaluation.soap.versionTag}`,
+        source,
+        provenance: 'manual',
+        recordedAt,
+        data: {
+          presentations: [...this.state.presentations],
+          freeTextDescription: this.state.freeTextDescription,
+          findings: { ...this.state.findings },
+          testResults: { ...this.state.testResults },
+          importedPatientContext: { ...this.state.importedPatientContext },
+        },
+      },
+      {
+        category: 'hypothesis',
+        nature: 'calculated',
+        title: `Hipóteses e alertas calculados ${evaluation.soap.versionTag}`,
+        source,
+        provenance: 'derivado',
+        recordedAt,
+        data: {
+          axis1Hypotheses: evaluation.axis1Probable.map((hypothesis) => ({
+            id: hypothesis.def.id,
+            name: hypothesis.def.name,
+            status: hypothesis.status,
+          })),
+          axis2Hypotheses: evaluation.axis2Critical.map((hypothesis) => ({
+            id: hypothesis.def.id,
+            name: hypothesis.def.name,
+            status: hypothesis.status,
+          })),
+          scores: evaluation.integratedScores,
+          alerts: evaluation.activeSafetyAlerts.map((alert) => ({
+            id: alert.id,
+            title: alert.title,
+            severity: alert.severity,
+          })),
+        },
+      },
+      {
+        category: 'recommendation',
+        nature: 'suggested',
+        title: `Recomendações da IDG ${evaluation.soap.versionTag}`,
+        source,
+        provenance: 'derivado',
+        recordedAt,
+        data: {
+          immediate: [...evaluation.soap.plan.immediate],
+          investigation: [...evaluation.soap.plan.investigation],
+          therapeuticsToConsider: [...evaluation.soap.plan.therapeuticsToConsider],
+          reassessmentAndAlerts: [...evaluation.soap.plan.reassessmentAndAlerts],
+        },
+      },
+      {
+        category: 'soap',
+        nature: 'narrative',
+        title: `Evolução SOAP ${evaluation.soap.versionTag}`,
+        source,
+        provenance: 'derivado',
+        recordedAt,
+        data: {
+          tag: evaluation.soap.versionTag,
+          markdown: evaluation.soap.formattedMarkdown,
+        },
+      },
+    ]);
     this.notify();
     return evaluation;
   }

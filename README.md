@@ -121,8 +121,13 @@ ContextoPaciente
 
 Os principais arquivos ficam em `src/lib/calc-engine/`: calculadoras individuais em `calculadoras/`, registro central em `registry.ts`, execução em `engine.ts` e contratos em `types.ts`. O catálogo de campos, a avaliação de elegibilidade e a seleção contextual ficam, respectivamente, em `src/lib/clinical-fields/`, `src/lib/eligibility/` e `src/lib/context-engine/`.
 
-A camada `src/lib/patient-state/` mantém dados gerais, obstétricos, pediátricos e avaliações específicas em `sessionStorage` durante a sessão da aba. O Motor de Contexto consome dados gerais avaliados e coerentes com seus metadados; os estados obstétrico e pediátrico ainda não têm validação/proveniência por campo no mesmo contrato. A IDG utiliza um store em memória separado, e a integração entre páginas permanece parcial.
+A camada `src/lib/patient-state/` mantém dados gerais, obstétricos, pediátricos e avaliações específicas em `sessionStorage` durante a sessão da aba. A linha do tempo clínica registra alterações, proveniência e reavaliações explicitamente salvas na mesma aba; não substitui prontuário nem sincroniza dispositivos. O Motor de Contexto consome dados gerais avaliados e coerentes com seus metadados; os estados obstétrico e pediátrico ainda não têm validação/proveniência por campo no mesmo contrato. A IDG utiliza um store em memória separado, e a integração entre páginas permanece parcial.
 
+
+
+### Governança científica e rastreabilidade
+
+O catálogo em `src/lib/clinical-governance/` associa calculadoras e alertas a referências, contexto de uso, limitações e estado de revisão. Os registros adicionados nesta integração permanecem como **pendentes de revisão**: cadastrar uma referência não equivale a validar clinicamente uma implementação. Para marcar uma regra como revisada, registre data e revisor, além de atualizar os testes de limites e entradas ausentes.
 
 ## Conteúdo médico
 

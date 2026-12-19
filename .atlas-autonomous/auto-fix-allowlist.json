@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "max_files": 1,
+  "files": [
+    {
+      "path": "src/components/CustomTitle.astro",
+      "category": "generic_presentation",
+      "risk": "low",
+      "rationale": "Único arquivo autorizado para remediação automática inicial. Componente de apresentação de metadados editoriais; qualquer ampliação exige PR humano separado."
+    }
+  ]
+}

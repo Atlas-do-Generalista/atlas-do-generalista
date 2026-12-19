@@ -1,5 +1,11 @@
 name: Atlas autonomous foundation quality
 on:
+  workflow_call:
+    inputs:
+      checkout_ref:
+        description: Exact commit SHA to validate in a reusable workflow call.
+        required: true
+        type: string
   pull_request:
     branches: [main]
     paths:
@@ -8,21 +14,60 @@ on:
       - "scripts/atlas-autonomous-local.sh"
       - "scripts/atlas_discovery_selector.py"
       - "scripts/test_atlas_discovery_selector.py"
+      - "scripts/atlas_agent_pipeline.py"
+      - "scripts/test_atlas_agent_pipeline.py"
+      - "scripts/test_atlas_agent_pipeline_integration.py"
       - ".github/workflows/atlas-autonomous-*.yml"
+      - ".github/workflows/atlas-agent-remediation.yml"
+      - ".github/workflows/atlas-nightly-discovery.yml"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   validate-foundation:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.checkout_ref || github.sha }}
+          persist-credentials: false
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned actionlint
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/actionlint_1.7.12_linux_amd64.tar.gz"
+          curl --fail --silent --show-error --location \
+            "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz" \
+            --output "$archive"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" --version
+
+      - name: Lint autonomous and site workflows
+        run: |
+          "$RUNNER_TEMP/actionlint" -color \
+            .github/workflows/atlas-agent-remediation.yml \
+            .github/workflows/atlas-nightly-discovery.yml \
+            .github/workflows/atlas-autonomous-quality.yml \
+            .github/workflows/validate.yml \
+            .github/workflows/deploy.yml
+
       - name: Validate local runner shell syntax
         run: bash -n scripts/atlas-autonomous-local.sh
       - name: Test discovery allowlist selector
         run: python -m unittest discover -s scripts -p 'test_atlas_discovery_selector.py' -v
+      - name: Test agent pipeline safety gates
+        run: python -m unittest discover -s scripts -p 'test_atlas_agent_pipeline.py' -v
+      - name: Simulate the seven-agent pipeline without API calls
+        run: python scripts/test_atlas_agent_pipeline_integration.py
       - name: Check required foundation files
         run: |
           set -euo pipefail
@@ -33,4 +78,8 @@ jobs:
           test -s .atlas-autonomous/prompts/nightly-discovery.md
           test -s .atlas-autonomous/prompts/local-execution.md
           test -s .atlas-autonomous/discovery-allowlist.json
+          test -s .atlas-autonomous/auto-fix-allowlist.json
           test -s .atlas-autonomous/DISCOVERY_SCOPE.md
+          test -s scripts/atlas_agent_pipeline.py
+          test -s scripts/test_atlas_agent_pipeline.py
+          test -s scripts/test_atlas_agent_pipeline_integration.py
