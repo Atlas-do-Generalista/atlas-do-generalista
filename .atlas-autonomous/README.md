@@ -41,9 +41,9 @@ O modo execute exige árvore original limpa, Docker funcional, `gh auth` e chave
 
 O job que executa Aider possui apenas permissões de leitura. O job de publicação não recebe a chave Groq. Nenhum agente recebe token GitHub, shell ou operações Git. Qualquer dúvida ou falha deixa a PR sem merge.
 
-## Nota sobre instalação CI
+## Bloqueios atuais da validação do site
 
-O workflow de validação usa temporariamente `npm ci --legacy-peer-deps` porque o lockfile atual combina `astro-mermaid@2.1.0` com `mermaid@13`, fora da faixa de peer dependency declarada pelo plugin (`mermaid` 10/11). Isso apenas permite instalar o lockfile atual; `npm test` e `npm run build` continuam obrigatórios. O alinhamento definitivo dessas dependências deve ser tratado em alteração própria, com atualização e validação do lockfile.
+A validação usa deliberadamente `npm ci` estrito, sem `--legacy-peer-deps` ou `--force`. No estado atual, o lockfile combina `astro-mermaid@2.1.0` com `mermaid@13`, embora o plugin declare peer compatibility com Mermaid 10/11. Um teste diagnóstico com `--legacy-peer-deps` conseguiu instalar os pacotes, mas revelou também uma falha na suíte pediátrica Holliday-Segar (um teste falhou, 246 passaram). Nenhum desses bloqueios deve ser contornado pelo agente autônomo: até a instalação, todos os testes e o build passarem sem enfraquecer os gates, futuras remediações permanecem sem merge automático.
 
 ## Limites clínicos e de segurança
 
