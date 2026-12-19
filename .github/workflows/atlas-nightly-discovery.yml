@@ -2,7 +2,7 @@ name: Atlas autonomous nightly discovery
 on:
   schedule:
     - cron: "0 5 * * *" # 02:00 America/Sao_Paulo
-  workflow_dispatch
+workflow_dispatch
 permissions:
   contents: read
 concurrency:
