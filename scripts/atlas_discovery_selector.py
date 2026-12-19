@@ -14,7 +14,7 @@ def is_safe_relative_path(raw_path):
     if not isinstance(raw_path, str) or not raw_path or "\\" in raw_path:
         return False
     path = PurePosixPath(raw_path)
-    if path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
+    if not path.parts or path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
         return False
     return path.as_posix() == raw_path
 
@@ -23,7 +23,7 @@ def load_allowlist(config_path=DEFAULT_ALLOWLIST):
     config = json.loads(Path(config_path).read_text(encoding="utf-8"))
     if not isinstance(config, dict) or set(config) != REQUIRED_TOP_LEVEL_KEYS:
         raise ValueError("Allowlist must contain exactly version, max_files and files.")
-    if config["version"] != 1:
+    if type(config["version"]) is not int or config["version"] != 1:
         raise ValueError("Unsupported allowlist version.")
     entries = config["files"]
     limit = config["max_files"]
