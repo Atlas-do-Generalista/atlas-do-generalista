@@ -31,9 +31,7 @@ jobs:
           node-version: "22"
 
       - name: Install dependencies
-        # Existing lockfile pairs astro-mermaid 2.1.0 with mermaid 13, outside its declared peer range (10/11).
-        # Keep the lockfile reproducible; tests and production build still run after installation.
-        run: npm ci --legacy-peer-deps
+        run: npm ci
 
       - name: Run test suite
         run: npm test
