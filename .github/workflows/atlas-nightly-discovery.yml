@@ -66,19 +66,36 @@ jobs:
               "eager": [
                 "read_file",
                 "grep_search",
-                "glob",
-                "list_directory"
+                "glob"
               ],
               "toolSearch": {
                 "enabled": false
-              },
-              "disabled": [
+              }
+            },
+            "permissions": {
+              "deny": [
                 "run_shell_command",
                 "write_file",
                 "edit",
                 "notebook_edit",
                 "task",
+                "agent",
                 "list_agents",
+                "cron_create",
+                "cron_delete",
+                "cron_list",
+                "enter_worktree",
+                "exit_worktree",
+                "get_goal",
+                "loop_wakeup",
+                "manage_memory",
+                "prune_tool_result",
+                "read_mcp_resource",
+                "record_artifact",
+                "report_findings",
+                "search_memory",
+                "send_message",
+                "update_goal",
                 "enter_plan_mode",
                 "exit_plan_mode",
                 "ask_user_question",
