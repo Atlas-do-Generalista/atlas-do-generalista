@@ -138,6 +138,8 @@ export interface ClinicalHypothesisDef {
   lastReviewed: string;
   reviewer: string;
   knownLimitations: string;
+  evidenciaIds?: readonly string[];
+  statusRevisao?: 'revisado' | 'pendente_revisao' | 'desatualizado' | 'evidencia_insuficiente';
 }
 
 export interface DiagnosticQuestionDef {
@@ -174,6 +176,8 @@ export interface ClinicalSafetyAlert {
   triggerMode?: 'all' | 'any';
   immediateActionRequired: string;
   ruleReference: string;
+  evidenciaIds?: readonly string[];
+  statusRevisao?: 'revisado' | 'pendente_revisao' | 'desatualizado' | 'evidencia_insuficiente';
 }
 
 export interface ScoreAdapterResult {

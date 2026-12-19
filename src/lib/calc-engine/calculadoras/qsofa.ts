@@ -6,6 +6,9 @@ export const qsofa: Calculadora = {
   categoria: 'gravidade',
   tipoMetrica: 'escore',
   dominioClinico: 'gravidade',
+  evidenciaIds: ['sepsis-3-qsofa'],
+  statusRevisao: 'pendente_revisao',
+  criticidadeRegra: 'alta',
   entradas: ['fr', 'pas', 'gcs'],
   obterEntradasFaltantes: (d) => {
     const faltando: string[] = [];

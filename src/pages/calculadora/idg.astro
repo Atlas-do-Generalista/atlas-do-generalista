@@ -24,17 +24,17 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations().map((presentati
         ← Voltar ao Motor de Decisão Clínica
       </a>
 
-      <div class="privacy-badge" title="Processamento 100% no navegador. Dados descartados ao fechar ou recarregar a página.">
+      <div class="privacy-badge" title="A investigação ativa fica em memória. Ao registrar uma reavaliação, snapshots são salvos no sessionStorage desta aba; não há sincronização entre sessões ou dispositivos.">
         <span class="privacy-dot" aria-hidden="true"></span>
-        <span>Privacidade Offline Estrita · Estado em Memória</span>
+        <span>Investigação em memória · Reavaliações na sessão da aba</span>
       </div>
 
-      <button type="button" id="btn-reset-investigation" class="btn-clear" title="Descartar todos os dados e reiniciar">
+      <button type="button" id="btn-reset-investigation" class="btn-clear" title="Descartar a investigação ativa em memória e reiniciá-la; registros já enviados à linha do tempo são preservados">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
           <line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>
         </svg>
-        <span>Reiniciar Investigação</span>
+        <span>Reiniciar Investigação Ativa</span>
       </button>
     </div>
 
@@ -345,8 +345,8 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations().map((presentati
             <button type="button" id="btn-copy-synthesis" class="btn-copy" title="Copia a síntese clínica SOAP para a área de transferência">
               📋 Copiar Síntese SOAP para Prontuário
             </button>
-            <button type="button" id="btn-record-reassessment" class="btn-secondary" title="Registra ponto de reavaliação clínica com timestamp [Reavaliação - HH:MM]">
-              ⏱️ Registrar Reavaliação no Leito
+            <button type="button" id="btn-record-reassessment" class="btn-secondary" title="Registra dados, hipóteses calculadas, recomendações e SOAP na linha do tempo desta sessão; não registra recomendações como intervenções realizadas">
+              ⏱️ Registrar Avaliação / Reavaliação
             </button>
             <span id="copy-feedback" class="copy-feedback-text"></span>
           </div>
@@ -524,12 +524,18 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations().map((presentati
 
   // Botão Registrar Reavaliação no Leito
   btnRecordReassessment?.addEventListener('click', () => {
-    store.recordReassessment();
-    if (copyFeedback) {
-      copyFeedback.textContent = '⏱️ Ponto de reavaliação registrado com sucesso.';
-      setTimeout(() => {
-        if (copyFeedback) copyFeedback.textContent = '';
-      }, 2500);
+    try {
+      store.recordReassessment();
+      if (copyFeedback) {
+        copyFeedback.textContent = '⏱️ Avaliação registrada na linha do tempo desta sessão. Recomendações continuam identificadas como sugestões.';
+        setTimeout(() => {
+          if (copyFeedback) copyFeedback.textContent = '';
+        }, 2500);
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Falha ao salvar a avaliação na linha do tempo.';
+      if (copyFeedback) copyFeedback.textContent = message;
+      console.error('[IDG] Falha ao registrar evolução clínica:', error);
     }
   });
 
