@@ -50,6 +50,10 @@ with tempfile.TemporaryDirectory() as tmp:
     source_file.parent.mkdir(parents=True, exist_ok=True)
     source_file.write_text(old)
 
+    schema_file = root / 'src/content.config.ts'
+    schema_file.parent.mkdir(parents=True, exist_ok=True)
+    schema_file.write_text('date: z.coerce.date().optional()\n')
+
     discovery = root / '.atlas-autonomous/discovery-allowlist.json'
     discovery.write_text(json.dumps({
         'version': 1, 'max_files': 5,
@@ -82,8 +86,12 @@ assert '--chat-mode' in args and args[args.index('--chat-mode') + 1] == 'ask'
 assert '--file' not in args and '--yes' not in args
 assert 'GITHUB_TOKEN' not in os.environ and 'GH_TOKEN' not in os.environ and 'ACTIONS_RUNTIME_TOKEN' not in os.environ
 assert 'GROQ_API_KEY' in os.environ
+config_path = Path(args[args.index('--config') + 1])
+assert config_path.read_text().strip() == '{}'
+read_paths = [args[i + 1] for i, value in enumerate(args[:-1]) if value == '--read']
 prompt = Path(args[args.index('--message-file') + 1]).read_text()
 if 'atlas-explorer' in prompt:
+    assert any(Path(path).name == 'content.config.ts' for path in read_paths)
     data = {'verdict':'confirmed','risk':'low','root_cause':'direct cause','evidence':'line evidence','affected_files':['src/components/CustomTitle.astro'],'acceptance_criteria':['format remains stable']}
 elif 'atlas-developer' in prompt:
     patch = PATCH_PLACEHOLDER
