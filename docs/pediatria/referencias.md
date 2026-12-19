@@ -224,3 +224,20 @@ técnica, não uma autorização legal.
 3. Diretrizes não são copiadas para o código. O código implementa cálculos e regras
    explícitas; o texto de apoio resume a recomendação com referência.
 4. `n/v` nunca vira `normal`, `ausente` ou `negativo`.
+
+
+### Avaliação pediátrica de emergência
+
+- European Resuscitation Council. **ERC Guidelines 2025: Paediatric Life Support**.
+  *Resuscitation*. 2025;215:110767. https://www.erc.edu/media/ad5dtph1/gl2025-01-exec-e.pdf
+- Resuscitation Council UK. **Paediatric Life Support (basic and advanced), Guidelines 2025**.
+  https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-basic-life-support-guidelines
+- American Academy of Pediatrics. **Pediatric Readiness in the Emergency Department: Technical Report**.
+  *Pediatrics*. 2025. https://publications.aap.org/pediatrics/article/doi/10.1542/peds.2025-075319/206123/Pediatric-Readiness-in-the-Emergency-Department
+- NICE. **NG143: Fever in under 5s: assessment and initial management**.
+  https://www.nice.org.uk/guidance/ng143
+
+A primeira versão do Atlas utiliza a ERC 2025 como fonte das âncoras de sinais vitais. Valores
+intermediários são interpolados por decisão técnica e precisam de validação local. NICE NG143
+continua restrito à avaliação de doença febril em menores de cinco anos e não deve ser
+generalizado para toda a população pediátrica.
