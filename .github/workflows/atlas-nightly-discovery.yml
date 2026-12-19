@@ -64,7 +64,8 @@ jobs:
             },
             "tools": {
               "eager": []
-            }
+            },
+            "maxSessionTurns": 6
           }
           EOF
 
@@ -83,7 +84,7 @@ jobs:
             --system-prompt "Auditor somente leitura do Atlas. Analise o projeto e relate problemas; não edite, execute comandos, altere GitHub nem proponha mudanças clínicas." \
             --prompt "$(cat .atlas-autonomous/prompts/nightly-discovery.md)" \
             --output-format json \
-            --max-session-turns 3 \
+            --max-session-turns 6 \
             --max-wall-time 8m \
             --max-tool-calls 4 \
             > atlas-discovery-report.json
