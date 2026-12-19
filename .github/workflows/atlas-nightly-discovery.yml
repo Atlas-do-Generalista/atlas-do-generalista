@@ -45,6 +45,16 @@ jobs:
           wc -c QWEN.md
           echo "Project context characters:"
           wc -c .atlas-autonomous/PROJECT_CONTEXT.md
+      - name: Configure Qwen output limit
+        run: |
+          mkdir -p "$HOME/.qwen"
+          cat > "$HOME/.qwen/settings.json" <<'EOF'
+          {
+            "samplingParams": {
+              "max_tokens": 4096
+            }
+          }
+          EOF
       - name: Run read-only discovery
         env:
           OPENAI_API_KEY: ${{ secrets.QWEN_API_KEY }}
