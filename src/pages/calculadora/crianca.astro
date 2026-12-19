@@ -78,7 +78,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <span class="section-number">02</span>
           <div>
             <h2 id="anthro-heading">Antropometria</h2>
-            <p>As medidas são registradas; percentis e Z-scores não são estimados sem as tabelas OMS validadas.</p>
+            <p>Z-scores e percentis pelas tabelas LMS oficiais da OMS (2006 para 0–5 anos; 2007 para 5–19 anos).</p>
           </div>
         </div>
         <div class="field-grid">
@@ -93,6 +93,25 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <label class="field">
             <span>Perímetro cefálico <small>(cm)</small></span>
             <input name="headCircumferenceCm" type="number" min="10" max="100" step="0.1" inputmode="decimal" />
+          </label>
+          <label class="field">
+            <span>Circunferência braquial <small>(cm; 3–60 meses)</small></span>
+            <input name="armCircumferenceCm" type="number" min="5" max="30" step="0.1" inputmode="decimal" />
+          </label>
+          <label class="field">
+            <span>Posição da medida de comprimento/estatura</span>
+            <select name="measurementPosition">
+              <option value="unspecified">Não informada</option>
+              <option value="lying">Deitado (comprimento)</option>
+              <option value="standing">Em pé (estatura)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Idade usada nas curvas de crescimento</span>
+            <select name="growthAgeBasis">
+              <option value="chronological">Cronológica</option>
+              <option value="corrected">Corrigida (prematuros)</option>
+            </select>
           </label>
           <label class="field">
             <span>Sexo para referência de crescimento</span>
@@ -111,9 +130,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           Informe as medidas disponíveis. Z-scores e percentis por idade permanecem indisponíveis.
         </output>
         <div class="reference-note">
-          <strong>Curvas de crescimento:</strong> Z-score e percentil por peso/idade, estatura/idade,
-          IMC/idade e perímetro cefálico/idade estão bloqueados até a integração e validação das
-          tabelas de referência. Não use IMC adulto para classificar crianças.
+          <strong>Curvas de crescimento:</strong> as referências são aplicadas por faixa: OMS 2006 até 60 meses
+          (comprimento deitado abaixo de 24 meses; estatura em pé a partir de 24 meses) e OMS 2007 de 61 a 228
+          meses. A idade usada nas curvas (cronológica ou corrigida para prematuros) é escolhida no formulário e
+          exibida no resultado. As classificações derivadas dos pontos de corte permanecem
+          <strong>pendente_revisao</strong> até revisão clínica independente. Não use IMC adulto para classificar
+          crianças.
           <a href="https://www.who.int/tools/child-growth-standards/standards" target="_blank" rel="noreferrer">
             Padrões de crescimento OMS
           </a>
@@ -350,6 +372,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     type RedFlagState,
     type UnderFiveFeverSign,
   } from '../../lib/pediatrics/assessment';
+  import { evaluateGrowth } from '../../lib/pediatrics/growth/evaluate';
+  import { formatPercentile, formatZScore } from '../../lib/pediatrics/growth/lms';
 
   const form = document.getElementById('child-form');
   if (!(form instanceof HTMLFormElement)) throw new Error('Formulário pediátrico não encontrado.');
@@ -507,6 +531,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   function render(): void {
     const age = calculatePediatricAge(fieldValue('birthDate'), fieldValue('referenceDate'));
+    let correctedAgeDays: number | undefined;
 
     if (age.status === 'determined') {
       let ageText = `Idade cronológica: ${age.value.display} (${age.value.totalDays} dias).`;
@@ -522,6 +547,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           const corrected = calculateCorrectedAge(age.value.totalDays, weeks, days);
           if (corrected.status === 'determined') {
             const correctedDays = corrected.value.correctedAgeDays;
+            correctedAgeDays = correctedDays;
             ageText += ` Idade corrigida: ${formatCorrectedAge(correctedDays)} (${correctedDays} dias). Memória: ${age.value.totalDays} − (280 − ${corrected.value.gestationalAgeAtBirthDays}) dias.`;
           } else {
             ageText += ` Idade corrigida indisponível: ${corrected.reason}`;
@@ -552,24 +578,49 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     }
 
     const headCircumference = numberValue('headCircumferenceCm');
-    const growthMeasurements = [
-      weight === undefined ? undefined : `peso ${weight} kg`,
-      height === undefined ? undefined : `comprimento/estatura ${height} cm`,
-      headCircumference === undefined ? undefined : `perímetro cefálico ${headCircumference} cm`,
-    ].filter((value): value is string => value !== undefined);
-    const invalidGrowthFields = ['weightKg', 'heightCm', 'headCircumferenceCm']
-      .filter((name) => numericFieldInvalid(name));
-    const headCircumferenceScope = age.status !== 'determined'
-      ? 'A faixa etária do perímetro cefálico não pôde ser avaliada sem idade válida.'
-      : age.value.years * 12 + age.value.months < 60
-        ? 'A referência OMS de perímetro cefálico/idade abrange a faixa do nascimento até 5 anos.'
-        : age.value.years === 5 && age.value.months === 0 && age.value.days === 0
-          ? 'Idade no limite de 5 anos da referência OMS de perímetro cefálico/idade; confirme a faixa exata na tabela.'
-          : 'A referência OMS de perímetro cefálico/idade citada não se aplica após 5 anos.';
-    setText(
-      growthOutput,
-      `${growthMeasurements.length ? `Medidas registradas: ${growthMeasurements.join(' · ')}. ` : 'Nenhuma medida antropométrica válida registrada. '}${headCircumferenceScope} Z-scores e percentis não calculados até integração e validação das tabelas de referência.${invalidGrowthFields.length ? ` Revise os campos fora do limite aceito: ${invalidGrowthFields.join(', ')}.` : ''}`,
-    );
+    const armCircumference = numberValue('armCircumferenceCm');
+    const growthSex = fieldValue('growthReferenceSex');
+    if (numericFieldInvalid('weightKg') || numericFieldInvalid('heightCm') || numericFieldInvalid('headCircumferenceCm') || numericFieldInvalid('armCircumferenceCm')) {
+      setText(growthOutput, 'Avaliação de crescimento não exibida: revise os campos de peso, comprimento/estatura, perímetro cefálico e circunferência braquial, incluindo limites e precisão aceitos.');
+    } else if (age.status !== 'determined') {
+      setText(growthOutput, 'Avaliação de crescimento não exibida: informe datas válidas para calcular a idade.');
+    } else if (growthSex !== 'male' && growthSex !== 'female') {
+      setText(growthOutput, 'Avaliação de crescimento não exibida: informe o sexo de referência para selecionar a curva da OMS.');
+    } else {
+      const position = fieldValue('measurementPosition');
+      const correctedRequested = fieldValue('growthAgeBasis') === 'corrected';
+      if (correctedRequested && correctedAgeDays === undefined) {
+        setText(growthOutput, 'Avaliação de crescimento não exibida: idade corrigida indisponível. Informe a idade gestacional ao nascer ou selecione a idade cronológica.');
+      } else if (correctedRequested && (correctedAgeDays as number) < 0) {
+        setText(growthOutput, 'Avaliação de crescimento não exibida: a idade corrigida é negativa (criança ainda antes do equivalente a 40 semanas). Use a idade cronológica ou reavalie os dados de nascimento.');
+      } else {
+        const growthAgeDays = correctedRequested ? (correctedAgeDays as number) : age.value.totalDays;
+        const ageBasisLabel = correctedRequested ? 'idade corrigida' : 'idade cronológica';
+        const growth = evaluateGrowth({
+          sex: growthSex,
+          ageDays: growthAgeDays,
+          weightKg: weight,
+          lengthHeightCm: height,
+          headCircumferenceCm: headCircumference,
+          armCircumferenceCm: armCircumference,
+          measurementPosition: position === 'lying' || position === 'standing' ? position : 'unspecified',
+        });
+        if (growth.status === 'determined') {
+          const indicatorText = growth.value.indicators
+            .map((item) => `${item.label} [${item.referenceLabel}]: z = ${formatZScore(item.zScore)}, percentil ${formatPercentile(item.percentile)} · ${item.classification.label}`)
+            .join(' | ');
+          const adjustmentText = growth.value.adjustments
+            .map((item) => `Ajuste de 0,7 cm: ${item.informedCm} cm → ${item.adjustedCm} cm (${item.reason})`)
+            .join(' ');
+          setText(
+            growthOutput,
+            `Z-scores calculados por LMS com tabelas oficiais da OMS usando ${ageBasisLabel}. ${indicatorText}.${adjustmentText ? ` ${adjustmentText}` : ''} Classificações pendente_revisao: não substituem diagnóstico nem avaliação clínica.`,
+          );
+        } else {
+          setText(growthOutput, `Avaliação de crescimento não exibida: ${growth.reason}`);
+        }
+      }
+    }
 
     const vitalFields = [
       ['FC', 'heartRate', 'bpm'],
