@@ -252,20 +252,27 @@ jobs:
           BASIC_AUTH="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w 0)"
           git -c http.extraheader="AUTHORIZATION: basic $BASIC_AUTH" push origin "$BRANCH"
           BODY_FILE="$RUNNER_TEMP/atlas-agent-pr-body.md"
-          cat > "$BODY_FILE" <<EOF
+          cat > "$BODY_FILE" <<'EOF'
           ## Remediação autônoma de baixo risco
 
-          - Discovery run: [#${SOURCE_RUN_NUMBER}](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID})
-          - SHA auditado: `${SOURCE_SHA}`
-          - Arquivo único alterado: `${TARGET_PATH}`
-          - Os sete papéis de agente foram executados separadamente com Aider, usando os cartões de função existentes em `.qwen/agents/`.
+          - Discovery run: [#__SOURCE_RUN_NUMBER__](https://github.com/__GITHUB_REPOSITORY__/actions/runs/__SOURCE_RUN_ID__)
+          - SHA auditado: __SOURCE_SHA__
+          - Arquivo único alterado: __TARGET_PATH__
+          - Os sete papéis de agente foram executados separadamente com Aider, usando os cartões de função existentes em .qwen/agents/.
           - O patch foi proposto em modo somente leitura e aplicado pelo host após validação determinística.
           - A validação do site e a validação da fundação autônoma serão executadas como workflows reutilizáveis sobre o SHA desta branch.
 
-          **Política de merge:** merge squash somente se ambos os workflows terminarem com sucesso, os pareceres permanecerem aprovados, o SHA da PR não mudar e a base `main` continuar no mesmo SHA auditado. Falha ou incerteza mantém a PR aberta, sem merge.
+          **Política de merge:** merge squash somente se ambos os workflows terminarem com sucesso, os pareceres permanecerem aprovados, o SHA da PR não mudar e a base main continuar no mesmo SHA auditado. Falha ou incerteza mantém a PR aberta, sem merge.
 
           O agente não recebe token GitHub. A descoberta original permanece somente leitura.
           EOF
+          sed -i \
+            -e "s/__SOURCE_RUN_NUMBER__/$SOURCE_RUN_NUMBER/g" \
+            -e "s|__GITHUB_REPOSITORY__|$GITHUB_REPOSITORY|g" \
+            -e "s/__SOURCE_RUN_ID__/$SOURCE_RUN_ID/g" \
+            -e "s/__SOURCE_SHA__/$SOURCE_SHA/g" \
+            -e "s|__TARGET_PATH__|$TARGET_PATH|g" \
+            "$BODY_FILE"
           gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
             --title "fix(autonomous): low-risk remediation run ${SOURCE_RUN_NUMBER}" \
             --body-file "$BODY_FILE"
