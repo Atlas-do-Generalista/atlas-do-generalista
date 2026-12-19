@@ -41,6 +41,10 @@ O modo execute exige árvore original limpa, Docker funcional, `gh auth` e chave
 
 O job que executa Aider possui apenas permissões de leitura. O job de publicação não recebe a chave Groq. Nenhum agente recebe token GitHub, shell ou operações Git. Qualquer dúvida ou falha deixa a PR sem merge.
 
+## Nota sobre instalação CI
+
+O workflow de validação usa temporariamente `npm ci --legacy-peer-deps` porque o lockfile atual combina `astro-mermaid@2.1.0` com `mermaid@13`, fora da faixa de peer dependency declarada pelo plugin (`mermaid` 10/11). Isso apenas permite instalar o lockfile atual; `npm test` e `npm run build` continuam obrigatórios. O alinhamento definitivo dessas dependências deve ser tratado em alteração própria, com atualização e validação do lockfile.
+
 ## Limites clínicos e de segurança
 
 A auto-fix allowlist autoriza inicialmente apenas `src/components/CustomTitle.astro`, com risco baixo, um arquivo e no máximo 80 linhas alteradas. Não é uma autorização para todo `src/components/**`. Permanecem excluídos `src/lib/**`, `src/content/**`, `src/pages/**`, `.github/**`, dependências, manifests, configuração, segredos, cálculos, IDG, Patient State, doses, alertas, recomendações, critérios, elegibilidade e conteúdo médico.
