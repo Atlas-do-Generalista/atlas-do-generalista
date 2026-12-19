@@ -1,0 +1,54 @@
+name: Atlas autonomous nightly discovery
+on:
+  schedule:
+    - cron: "0 5 * * *" # 02:00 America/Sao_Paulo
+  workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: atlas-autonomous-discovery
+  cancel-in-progress: false
+jobs:
+  discover:
+    if: vars.ATLAS_AUTONOMOUS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Qwen Code
+        run: npm install --global @qwen-code/qwen-code@latest
+      - name: Verify API secret
+        env:
+          OPENAI_API_KEY: ${{ secrets.QWEN_API_KEY }}
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "::error::Configure the QWEN_API_KEY Actions secret before enabling discovery."
+            exit 1
+          fi
+      - name: Run read-only discovery
+        env:
+          OPENAI_API_KEY: ${{ secrets.QWEN_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL || 'https://dashscope.aliyuncs.com/compatible-mode/v1' }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'qwen-coder-plus-latest' }}
+        run: |
+          set -euo pipefail
+          qwen --approval-mode plan \
+            --prompt "$(cat .atlas-autonomous/prompts/nightly-discovery.md)" \
+            --output-format json \
+            --max-session-turns 6 \
+            --max-wall-time 8m \
+            --max-tool-calls 12 > atlas-discovery-report.json
+      - name: Upload discovery report
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-discovery-${{ github.run_number }}
+          path: atlas-discovery-report.json
+          retention-days: 14
