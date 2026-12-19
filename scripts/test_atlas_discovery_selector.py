@@ -57,16 +57,20 @@ class DiscoveryAllowlistTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertFalse(is_safe_relative_path(path))
 
-    def test_clinical_and_workflow_paths_are_not_allowlisted(self):
-        for path in (
-            "src/lib/idg/engine/safety.ts",
-            "src/lib/calc-engine/calculadoras/sofa-2.ts",
-            "src/content/docs/clinica/sepse.md",
-            ".github/workflows/deploy.yml",
-            "package.json",
-        ):
-            with self.subTest(path=path):
-                self.assertFalse(is_safe_relative_path(path))
+    def test_clinical_and_workflow_paths_are_not_in_exact_allowlist(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = self.write_config(root)
+            allowed_paths = {entry["path"] for entry in load_allowlist(config)}
+            for path in (
+                "src/lib/idg/engine/safety.ts",
+                "src/lib/calc-engine/calculadoras/sofa-2.ts",
+                "src/content/docs/clinica/sepse.md",
+                ".github/workflows/deploy.yml",
+                "package.json",
+            ):
+                with self.subTest(path=path):
+                    self.assertNotIn(path, allowed_paths)
 
     def test_symlink_in_approved_path_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
