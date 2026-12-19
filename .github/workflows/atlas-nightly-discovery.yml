@@ -37,6 +37,14 @@ jobs:
             echo "::error::Configure the QWEN_API_KEY Actions secret before enabling discovery."
             exit 1
           fi
+      - name: Inspect prompt size
+        run: |
+          echo "Prompt characters:"
+          wc -c .atlas-autonomous/prompts/nightly-discovery.md
+          echo "QWEN.md characters:"
+          wc -c QWEN.md
+          echo "Project context characters:"
+          wc -c .atlas-autonomous/PROJECT_CONTEXT.md
       - name: Run read-only discovery
         env:
           OPENAI_API_KEY: ${{ secrets.QWEN_API_KEY }}
