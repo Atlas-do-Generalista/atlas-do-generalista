@@ -5,14 +5,30 @@ import type {
   ResultadoCalculadora,
 } from '../types';
 
+/**
+ * Temperatura corporal (°C) no APACHE II (Knaus et al., 1985, Tabela 1).
+ * O escore original usa temperatura retal.
+ *
+ * Cada faixa é semiaberta [limiteInferior, limiteSuperior): a fronteira pertence
+ * sempre à faixa superior. Assim, todo valor real é coberto exatamente uma vez,
+ * sem lacunas nem sobreposições:
+ *   ≥41 → 4 | 39–40.999… → 3 | 38.5–38.999… → 1 | 36–38.499… → 0
+ *   34–35.999… → 1 | 32–33.999… → 2 | 30–31.999… → 3 | <30 → 4
+ */
+const FAIXAS_TEMPERATURA_APACHE_II: ReadonlyArray<readonly [limiteInferior: number, pontos: number]> = [
+  [41, 4],
+  [39, 3],
+  [38.5, 1],
+  [36, 0],
+  [34, 1],
+  [32, 2],
+  [30, 3],
+];
+
 function pontuarTemperatura(t: number): number {
-  if (t >= 41) return 4;
-  if (t >= 39) return 3;
-  if (t >= 38.5) return 1;
-  if (t >= 36) return 0;
-  if (t >= 34) return 1;
-  if (t >= 32) return 2;
-  if (t >= 30) return 3;
+  for (const [limiteInferior, pontos] of FAIXAS_TEMPERATURA_APACHE_II) {
+    if (t >= limiteInferior) return pontos;
+  }
   return 4;
 }
 
@@ -305,6 +321,7 @@ export const apache2: Calculadora = {
   populacaoAlvo: 'Adultos em terapia intensiva.',
   limitacoes: [
     'Não é APACHE IV/IVa.',
+    'O componente de temperatura da Tabela 1 original refere-se à temperatura retal; medidas axilares, orais ou timpânicas podem diferir e devem ser interpretadas com cautela.',
     'A ferramenta não reconstrói automaticamente os piores valores das primeiras 24 horas.',
     'A glicemia do paciente não faz parte do escore original e é deliberadamente desconsiderada no cálculo.',
   ],
@@ -320,7 +337,12 @@ export const apache2: Calculadora = {
     const erros: string[] = [];
     if (typeof dados.gcs !== 'number' || dados.gcs < 3 || dados.gcs > 15) erros.push('GCS deve estar entre 3 e 15.');
     if (typeof dados.fio2 !== 'number' || dados.fio2 < 0.21 || dados.fio2 > 1) erros.push('FiO₂ deve estar entre 0,21 e 1,00.');
-    if (typeof dados.temperatura !== 'number' || dados.temperatura < 25 || dados.temperatura > 45) erros.push('Temperatura fora do intervalo plausível.');
+    if (
+      typeof dados.temperatura !== 'number' ||
+      !Number.isFinite(dados.temperatura) ||
+      dados.temperatura < 25 ||
+      dados.temperatura > 45
+    ) erros.push('Temperatura deve ser numérica, finita e estar entre 25 e 45 °C.');
     if (typeof dados.hematocrito !== 'number' || dados.hematocrito < 0) erros.push('Hematócrito não pode ser negativo.');
     if (typeof dados.leucocitos !== 'number' || dados.leucocitos < 0) erros.push('Leucócitos não podem ser negativos.');
     if (typeof dados.creatinina !== 'number' || dados.creatinina <= 0) erros.push('Creatinina deve ser maior que zero.');

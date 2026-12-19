@@ -3,6 +3,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import {
   EGPA_ITEMS,
   MENTAL_STATUS_FIELDS,
+  PHQ9_INSTRUMENTO,
   PHQ9_ITEMS,
   PHQ9_RESPONSE_OPTIONS,
 } from '../../lib/clinical-assessment/psychiatry';
@@ -487,6 +488,19 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <strong>Referências de estrutura e instrumentos</strong>
       <p>Sanches M et al. <a href="https://cursosextensao.usp.br/pluginfile.php/972802/mod_folder/content/0/O%20exame%20do%20estado%20mental.pdf" target="_blank" rel="noopener noreferrer">O exame do estado mental. É possível sistematizá-lo?</a> Arq Med Hosp Fac Cienc Med Santa Casa São Paulo. 2005;50(1):18-23.</p>
       <p>Ministério da Saúde. <a href="https://linhasdecuidado.saude.gov.br/portal/depressao/" target="_blank" rel="noopener noreferrer">Linha de Cuidado da Depressão no adulto</a> · <a href="https://linhasdecuidado.saude.gov.br/portal/ansiedade/" target="_blank" rel="noopener noreferrer">Linha de Cuidado dos Transtornos de Ansiedade no adulto</a> · <a href="https://linhasdecuidado.saude.gov.br/resources/EscalaGravidadePrejuizo.pdf" target="_blank" rel="noopener noreferrer">EGPA (PDF)</a>.</p>
+      <p><strong>{PHQ9_INSTRUMENTO.nome}</strong> · {PHQ9_INSTRUMENTO.versao}. {PHQ9_INSTRUMENTO.descricao}</p>
+      {PHQ9_INSTRUMENTO.referencias.map((referencia) => (
+        <p>
+          {referencia.titulo}{' '}
+          {referencia.url ? (
+            <a href={referencia.url} target="_blank" rel="noopener noreferrer">
+              {referencia.doi ? `doi:${referencia.doi}` : referencia.url}
+            </a>
+          ) : null}
+          {referencia.observacao ? <em> {referencia.observacao}</em> : null}
+        </p>
+      ))}
+      <p><em>{PHQ9_INSTRUMENTO.limitacoes.join(' ')}</em></p>
     </footer>
   </main>
 </StarlightPage>

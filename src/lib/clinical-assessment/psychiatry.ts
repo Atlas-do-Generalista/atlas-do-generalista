@@ -17,6 +17,27 @@ export interface ClinicalQuestion {
   options: ClinicalOption[];
 }
 
+export interface ReferenciaInstrumento {
+  titulo: string;
+  doi?: string;
+  url?: string;
+  observacao?: string;
+}
+
+/**
+ * Metadados científicos de um instrumento estruturado: versão, interpretação
+ * documentada, referências verificáveis e limitações de uso.
+ */
+export interface InstrumentoAvaliacao {
+  id: string;
+  nome: string;
+  versao: string;
+  descricao: string;
+  interpretacao: readonly string[];
+  referencias: readonly ReferenciaInstrumento[];
+  limitacoes: readonly string[];
+}
+
 export const MENTAL_STATUS_FIELDS: ClinicalQuestion[] = [
   {
     id: 'apresentacao',
@@ -236,6 +257,50 @@ export const PHQ9_RESPONSE_OPTIONS: ClinicalOption[] = [
   { value: '2', label: '2 · Uma semana ou mais' },
   { value: '3', label: '3 · Quase todos os dias' },
 ];
+
+/**
+ * Definição científica do PHQ-9 usado pelo Atlas.
+ *
+ * Referências verificadas via Crossref em 2026-12-19. A validação brasileira
+ * citada é de uma versão em português do PHQ-9; ela não certifica esta redação
+ * específica nem substitui avaliação clínica.
+ */
+export const PHQ9_INSTRUMENTO: InstrumentoAvaliacao = {
+  id: 'phq-9',
+  nome: 'Patient Health Questionnaire-9 (PHQ-9)',
+  versao: 'PHQ-9 (Kroenke et al., 2001) · tradução/adaptação PT-BR do Atlas',
+  descricao:
+    'Instrumento de rastreamento e avaliação da gravidade de sintomas depressivos nas duas últimas semanas. Não confirma diagnóstico de transtorno depressivo por si só.',
+  interpretacao: [
+    '0–4 pontos: sintomas mínimos.',
+    '5–9 pontos: sintomas leves.',
+    '10–14 pontos: sintomas moderados.',
+    '15–19 pontos: sintomas moderadamente graves.',
+    '20–27 pontos: sintomas graves.',
+    'Rastreio positivo neste Atlas: ≥9 pontos (ponto de corte adotado na Linha de Cuidado do Ministério da Saúde). O PHQ-9 original propõe ≥10 pontos para provável depressão maior.',
+  ],
+  referencias: [
+    {
+      titulo:
+        'Kroenke K, Spitzer RL, Williams JB. The PHQ-9: validity of a brief depression severity measure. J Gen Intern Med. 2001;16(9):606-613.',
+      doi: '10.1046/j.1525-1497.2001.016009606.x',
+      url: 'https://doi.org/10.1046/j.1525-1497.2001.016009606.x',
+    },
+    {
+      titulo:
+        'Santos IS, Tavares BF, Munhoz TN, et al. Sensibilidade e especificidade do Patient Health Questionnaire-9 (PHQ-9) entre adultos da população geral. Cad Saúde Pública. 2013;29(8):1533-1543.',
+      doi: '10.1590/S0102-311X2013001200006',
+      url: 'https://doi.org/10.1590/S0102-311X2013001200006',
+      observacao:
+        'Validação brasileira do PHQ-9 em adultos da população geral; não atesta a redação específica desta adaptação.',
+    },
+  ],
+  limitacoes: [
+    'Ferramenta de rastreamento e monitoramento de sintomas; não substitui entrevista clínica, diagnóstico ou julgamento profissional.',
+    'Avalie risco de suicídio independentemente da pontuação total. Resposta positiva ao item 9 exige investigação direta de ideação, plano, intenção, meios, tentativas prévias e fatores de proteção.',
+    'Condições médicas, uso de substâncias e outros transtornos psiquiátricos podem alterar a pontuação.',
+  ],
+};
 
 export const EGPA_ITEMS: ClinicalQuestion[] = [
   {

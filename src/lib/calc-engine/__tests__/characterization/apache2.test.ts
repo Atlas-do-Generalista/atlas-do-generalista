@@ -259,3 +259,93 @@ describe('Caracterização: APACHE II (Knaus et al., 1985 canônico)', () => {
     expect(erros.length).toBeGreaterThanOrEqual(6);
   });
 });
+
+describe('APACHE II: temperatura (Knaus et al., 1985, Tabela 1)', () => {
+  const pacienteBase: ContextoPaciente = {
+    idade: 40,
+    pas: 120,
+    pad: 80,
+    temperatura: 37,
+    fc: 80,
+    fr: 16,
+    fio2: 0.21,
+    pao2: 95,
+    ph: 7.4,
+    sodio: 140,
+    potassio: 4,
+    creatinina: 1,
+    hematocrito: 40,
+    leucocitos: 8,
+    gcs: 15,
+    tipo_admissao: 'clinica',
+    insuficiencia_organica_grave_imunossupressao: false,
+  };
+
+  function pontosTemperatura(temperatura: number): number | undefined {
+    return apache2
+      .calcular({ ...pacienteBase, temperatura })
+      .detalhamento?.find((item) => item.campo === 'temperatura')?.pontos;
+  }
+
+  it.each([
+    [25.0, 4],
+    [29.9, 4],
+    [30.0, 3],
+    [31.9, 3],
+    [32.0, 2],
+    [33.9, 2],
+    [34.0, 1],
+    [34.5, 1],
+    [35.0, 1],
+    [35.9, 1],
+    [36.0, 0],
+    [37.0, 0],
+    [38.4, 0],
+    [38.5, 1],
+    [38.9, 1],
+    [39.0, 3],
+    [40.9, 3],
+    [41.0, 4],
+    [45.0, 4],
+  ])('temperatura %s °C → %i ponto(s)', (temperatura, esperado) => {
+    expect(pontosTemperatura(temperatura)).toBe(esperado);
+  });
+
+  it('cobre 25–45 °C sem lacunas nem sobreposições (transições apenas nos limites canônicos)', () => {
+    const transicoes: number[] = [];
+    let anterior = pontosTemperatura(25);
+    expect(anterior).toBe(4);
+
+    for (let decimos = 251; decimos <= 450; decimos += 1) {
+      const temperatura = decimos / 10;
+      const atual = pontosTemperatura(temperatura);
+      expect([0, 1, 2, 3, 4]).toContain(atual);
+      if (atual !== anterior) transicoes.push(temperatura);
+      anterior = atual;
+    }
+
+    // Fronteiras da Tabela 1: cada limite pertence à faixa superior.
+    expect(transicoes).toEqual([30, 32, 34, 36, 38.5, 39, 41]);
+  });
+
+  it('marca temperatura ausente como entrada faltante e erro de validação, sem pontuar', () => {
+    const semTemperatura: ContextoPaciente = { ...pacienteBase, temperatura: undefined };
+    expect(apache2.obterEntradasFaltantes!(semTemperatura)).toContain('temperatura');
+    expect(
+      apache2.validar!(semTemperatura).some((erro) => erro.includes('Temperatura')),
+    ).toBe(true);
+  });
+
+  it.each([24.9, 45.1, Number.NaN, Number.POSITIVE_INFINITY])(
+    'rejeita temperatura inválida: %s',
+    (temperatura) => {
+      const erros = apache2.validar!({ ...pacienteBase, temperatura });
+      expect(erros.some((erro) => erro.includes('Temperatura'))).toBe(true);
+    },
+  );
+
+  it('rejeita valor em Fahrenheit informado por engano de unidade', () => {
+    const erros = apache2.validar!({ ...pacienteBase, temperatura: 98.6 });
+    expect(erros.some((erro) => erro.includes('Temperatura'))).toBe(true);
+  });
+});
