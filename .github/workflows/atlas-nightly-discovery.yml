@@ -58,14 +58,36 @@ jobs:
             "model": {
               "generationConfig": {
                 "samplingParams": {
-                  "max_tokens": 4096
+                  "max_tokens": 2048
                 }
               }
             },
             "tools": {
-              "eager": []
+              "eager": [
+                "read_file",
+                "grep_search",
+                "glob",
+                "list_directory"
+              ],
+              "toolSearch": {
+                "enabled": false
+              },
+              "disabled": [
+                "run_shell_command",
+                "write_file",
+                "edit",
+                "notebook_edit",
+                "task",
+                "list_agents",
+                "enter_plan_mode",
+                "exit_plan_mode",
+                "ask_user_question",
+                "web_fetch",
+                "web_search",
+                "skill"
+              ]
             },
-            "maxSessionTurns": 6
+            "maxSessionTurns": 4
           }
           EOF
 
@@ -80,11 +102,10 @@ jobs:
           qwen \
             --model "$OPENAI_MODEL" \
             --approval-mode plan \
-            --exclude-tools shell,write,edit,agent \
             --system-prompt "Auditor somente leitura do Atlas. Analise o projeto e relate problemas; não edite, execute comandos, altere GitHub nem proponha mudanças clínicas." \
             --prompt "$(cat .atlas-autonomous/prompts/nightly-discovery.md)" \
             --output-format json \
-            --max-session-turns 6 \
+            --max-session-turns 4 \
             --max-wall-time 8m \
             --max-tool-calls 4 \
             > atlas-discovery-report.json
