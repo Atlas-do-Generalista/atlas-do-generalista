@@ -27,7 +27,7 @@ Icterícia antes de 24 horas, elevação rápida da bilirrubina ou sinais neurol
 
 A diretriz AAP 2022 não foi desenvolvida para esta população. O documento SBP 2021 apresenta abordagem separada e limiares por faixa de IG corrigida, com faixas de fototerapia e exsanguineotransfusão. Não se deve extrapolar as curvas AAP para prematuros <35 semanas, nem interpolar tabelas de uma população na outra.
 
-A SBP 2021 também destaca a avaliação independente de bilirrubina direta: BD >1 mg/dL é anormal e exige investigação de colestase, independentemente do nível de BT. Icterícia persistente por mais de 14 dias também é alerta para colestase.
+A SBP 2021 apresenta uma tabela separada para prematuros <35 semanas, com faixas de limiar por idade gestacional corrigida, mas não uma curva horária equivalente à AAP 2022. Como são intervalos e dependem de condições clínicas, não devem ser convertidos em um único ponto de corte automático sem consenso neonatal. Atenção: a tabela SBP 2021 para RN ≥35 semanas remete às curvas AAP 2004 e não deve ser reutilizada como se fosse a atualização AAP 2022.\n\nA SBP 2021 também destaca a avaliação independente de bilirrubina direta: BD >1 mg/dL é anormal e exige investigação de colestase, independentemente do nível de BT. Icterícia persistente por mais de 14 dias também é alerta para colestase.
 
 ## 2. Entradas obrigatórias
 
