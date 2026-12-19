@@ -90,7 +90,7 @@ Inclui exame do estado mental estruturado, prontuário narrativo, PHQ-9 para sin
 
 ### Pediatria
 
-A página **Criança** oferece coleta de idade por data de nascimento e avaliação, idade corrigida para prematuridade, registro de antropometria e sinais vitais, cálculo auxiliar de IMC sem classificação pediátrica, manutenção hídrica pelo método Holliday–Segar e registro explícito de sinais de alerta. A implementação atual é uma base inicial: não calcula percentis/Z-scores, não aplica limites pediátricos por idade, não sugere doses e ainda não integra os dados ao Patient State ou ao Motor de Contexto. Não deve ser interpretada como uma avaliação pediátrica completa.
+A página **Criança** oferece coleta de idade por data de nascimento e avaliação, idade corrigida para prematuridade, registro de antropometria e sinais vitais, z-scores e percentis de crescimento pelas tabelas LMS oficiais da OMS (2006 para 0–5 anos; 2007 para 5–19 anos), conferência das regras de suplementação de ferro e vitamina A do Ministério da Saúde, manutenção hídrica pelo método Holliday–Segar e registro explícito de sinais de alerta. As classificações de crescimento e as regras de suplementação são exibidas como `pendente_revisao` até revisão clínica independente. A implementação ainda não aplica faixas pediátricas de sinais vitais além dos critérios NICE de febre, não sugere doses de emergência e não integra os dados ao Patient State ou ao Motor de Contexto. Não deve ser interpretada como uma avaliação pediátrica completa. A documentação do módulo está em [`docs/pediatria/`](docs/pediatria/README.md).
 
 ### Rota ainda reservada
 
