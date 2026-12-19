@@ -86,7 +86,7 @@ jobs:
             --output-format json \
             --max-session-turns 6 \
             --max-wall-time 8m \
-            --max-tool-calls 8 \
+            --max-tool-calls 4 \
             > atlas-discovery-report.json
 
       - name: Upload discovery report
