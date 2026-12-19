@@ -63,9 +63,19 @@ describe('avaliação pediátrica', () => {
       },
     });
     expect(calculateHollidaySegar(Number.NaN).status).toBe('error');
+    expect(calculateHollidaySegar(65)).toMatchObject({
+      status: 'determined',
+      value: { totalMlPerDay: 2400, hourlyMl: 100 },
+    });
     expect(calculateHollidaySegar(300)).toMatchObject({
       status: 'determined',
-      value: { totalMlPerDay: 7100 },
+      value: {
+        first10KgMlPerDay: 1000,
+        next10KgMlPerDay: 500,
+        remainingKgMlPerDay: 900,
+        totalMlPerDay: 2400,
+        hourlyMl: 100,
+      },
     });
     expect(calculateHollidaySegar(300.01).status).toBe('error');
     expect(calculateHollidaySegar(Number.MAX_VALUE).status).toBe('error');
