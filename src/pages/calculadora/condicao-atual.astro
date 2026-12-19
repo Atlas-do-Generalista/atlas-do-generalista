@@ -709,7 +709,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <summary>CIWA-Ar — Síndrome de Abstinência Alcoólica (10 domínios)</summary>
           <div class="subsection-content">
             <p class="field-help"><strong>Atenção:</strong> o CIWA-Ar só pode orientar conduta quando o paciente é capaz de responder de forma confiável. Sedação farmacológica, delirium, rebaixamento de consciência, ventilação mecânica ou impossibilidade de comunicação invalidam a interpretação. Uma pontuação baixa nesses cenários <strong>não exclui abstinência grave</strong>.</p>
-            <div class="field-grid field-grid-4">
+            <div class="field-grid field-grid-4 ciwa-applicability-grid">
               <label class="field"><span>Paciente capaz de responder?</span><select name="ciwa_capacidade_responder"><option value="">Não informado</option><option value="sim">Sim</option><option value="nao">Não</option><option value="desconhecido">Desconhecido</option></select></label>
               <label class="field"><span>Sedação farmacológica?</span><select name="ciwa_sedacao_farmacologica"><option value="">Não informado</option><option value="false">Não</option><option value="true">Sim</option></select></label>
               <label class="field"><span>Delirium?</span><select name="ciwa_delirium"><option value="">Não informado</option><option value="false">Não</option><option value="true">Sim</option></select></label>
@@ -720,7 +720,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               <label class="field"><span>Outro impedimento à avaliação confiável?</span><select name="ciwa_outro_impedimento"><option value="">Não informado</option><option value="false">Não</option><option value="true">Sim</option></select></label>
             </div>
             <p class="field-help">A pontuação abaixo permanece registrada mesmo quando a escala não é interpretável. Não a utilize para classificar o paciente como baixo risco.</p>
-            <div class="field-grid field-grid-4">
+            <div class="field-grid field-grid-4 ciwa-items-grid">
               <label class="field"><span>Náuseas/vômitos <small>0–7</small></span><input name="ciwa_nausea" type="number" min="0" max="7" step="1" inputmode="numeric" /></label>
               <label class="field"><span>Tremor <small>0–7</small></span><input name="ciwa_tremor" type="number" min="0" max="7" step="1" inputmode="numeric" /></label>
               <label class="field"><span>Sudorese paroxística <small>0–7</small></span><input name="ciwa_sudorese" type="number" min="0" max="7" step="1" inputmode="numeric" /></label>
@@ -755,6 +755,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         </details>
       </section>
     </form>
+
+    <p id="form-validation" class="field-help" role="status" aria-live="polite" aria-atomic="true"></p>
 
     <!-- DASHBOARD DE RESULTADOS DO MOTOR DE DECISÃO -->
     <section id="results-section" class="results-section" aria-live="polite">
@@ -867,6 +869,62 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     if (boolean !== null) return boolean;
 
     return value;
+  }
+
+  function descreverInvalidez(campo: Campo): string {
+    if (campo instanceof HTMLInputElement) {
+      const validade = campo.validity;
+      if (validade.badInput) return 'informe um número válido (use ponto ou vírgula para decimais).';
+      if (validade.rangeUnderflow) return `valor abaixo do mínimo permitido (${campo.min}).`;
+      if (validade.rangeOverflow) return `valor acima do máximo permitido (${campo.max}).`;
+      if (validade.stepMismatch) return `valor fora do incremento permitido (passo ${campo.step || '1'}).`;
+      if (validade.patternMismatch) return 'o valor não corresponde ao formato esperado.';
+      if (validade.typeMismatch) return 'o tipo de valor informado é inválido.';
+      if (validade.valueMissing) return 'preencha este campo.';
+    }
+    return campo.validationMessage || 'valor inválido para este campo.';
+  }
+
+  /**
+   * Associa a primeira restrição HTML inválida ao seu campo e a anuncia em uma
+   * região aria-live. Não substitui a validação do motor: apenas antecipa o
+   * feedback de formato/faixa para o usuário.
+   */
+  function atualizarFeedbackValidacao(form: HTMLFormElement): void {
+    const feedback = document.getElementById('form-validation');
+    if (!feedback) return;
+
+    let primeiroInvalido: Campo | null = null;
+    for (const controle of form.querySelectorAll<Campo>('input, select')) {
+      const invalido = controle.value.trim() !== '' && !controle.checkValidity();
+
+      if (invalido) {
+        controle.setAttribute('aria-invalid', 'true');
+        if (!primeiroInvalido) primeiroInvalido = controle;
+      } else {
+        controle.removeAttribute('aria-invalid');
+      }
+
+      if (invalido && primeiroInvalido === controle) {
+        controle.setAttribute('aria-describedby', 'form-validation');
+      } else if (controle.getAttribute('aria-describedby') === 'form-validation') {
+        controle.removeAttribute('aria-describedby');
+      }
+    }
+
+    if (!primeiroInvalido) {
+      feedback.textContent = '';
+      return;
+    }
+
+    const rotulo =
+      primeiroInvalido.closest('label')?.querySelector('span')?.textContent?.trim() ||
+      primeiroInvalido.name;
+    const faixa =
+      primeiroInvalido instanceof HTMLInputElement && primeiroInvalido.min && primeiroInvalido.max
+        ? ` Faixa permitida: ${primeiroInvalido.min} a ${primeiroInvalido.max}.`
+        : '';
+    feedback.textContent = `${rotulo}: ${descreverInvalidez(primeiroInvalido)}${faixa} Corrija o valor para que o motor clínico possa interpretá-lo.`;
   }
 
   function collectData(form: HTMLFormElement): ContextoPaciente {
@@ -1217,6 +1275,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     quickCount: HTMLElement,
     summaryCard: HTMLElement,
   ): Promise<void> {
+    atualizarFeedbackValidacao(form);
     const data = collectData(form);
     const hasAny = Object.keys(data).length > 0;
 
@@ -2311,6 +2370,25 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       overflow-x: auto;
       flex-wrap: nowrap;
       padding-bottom: 8px;
+    }
+  }
+
+  /*
+   * CIWA-Ar: os 10 domínios e os 8 campos de aplicabilidade usam 2 colunas
+   * no mobile. Isso reduz a rolagem sem encolher a área clicável (os campos
+   * mantêm largura total e min-height de 46px). Abaixo de 360px, 1 coluna.
+   */
+  @media (max-width: 700px) {
+    .field-grid.ciwa-items-grid,
+    .field-grid.ciwa-applicability-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 359px) {
+    .field-grid.ciwa-items-grid,
+    .field-grid.ciwa-applicability-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>

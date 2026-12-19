@@ -44,6 +44,17 @@ describe('Motor de Contexto e Seleção Automática (Etapa 5)', () => {
     expect(qsofa!.resultado?.status).toBe('ok');
   });
 
+  it('expõe o domínio clínico declarado da calculadora, nunca undefined', () => {
+    const resumo = avaliarContextoClinico(createEmptyPatientSession());
+
+    for (const ferramenta of resumo.ferramentas) {
+      expect(typeof ferramenta.dominio).toBe('string');
+      expect(ferramenta.dominio.length).toBeGreaterThan(0);
+      expect(ferramenta.dominio).not.toBe('undefined');
+    }
+    expect(resumo.ferramentas.find((f) => f.ferramentaId === 'qsofa')?.dominio).toBe('gravidade');
+  });
+
   it('não calcula ferramenta quando o valor diverge da unidade registrada', () => {
     const session = createEmptyPatientSession();
     const dados = { idade: 45, fr: 22, pas: 95, gcs: 14 };

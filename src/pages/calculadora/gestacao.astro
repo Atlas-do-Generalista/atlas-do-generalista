@@ -264,6 +264,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 <script>
   import { getPatientSession, updateObstetricData, updateGeneralData } from '../../lib/patient-state';
+  import { parseDateOnlyStrict } from '../../lib/clinical-dates';
 
   type Field = HTMLInputElement | HTMLSelectElement;
 
@@ -312,13 +313,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     return form.querySelector<HTMLInputElement>(`[name="${name}"]`)?.checked ?? false;
   }
 
-  function parseDate(value: string): Date | null {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-    const [y, m, d] = value.split('-').map(Number);
-    const dt = new Date(Date.UTC(y, m - 1, d));
-    return Number.isNaN(dt.getTime()) ? null : dt;
-  }
-
   function addDays(date: Date, days: number): Date {
     const out = new Date(date.getTime());
     out.setUTCDate(out.getUTCDate() + days);
@@ -352,8 +346,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   function getGA(): { days: number | null; dumDays: number | null; usgDays: number | null; dpp: Date | null; source: string; suggestion: string } {
     const today = todayUTC();
-    const dum = parseDate(value('dum'));
-    const usgDate = parseDate(value('usg_data'));
+    const dum = parseDateOnlyStrict(value('dum'));
+    const usgDate = parseDateOnlyStrict(value('usg_data'));
     const usgWeeks = num('usg_ig_sem');
     const usgPartDays = num('usg_ig_dias');
     const dumDays = dum ? clampGa(diffDays(today, dum)) : null;
