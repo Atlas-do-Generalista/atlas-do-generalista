@@ -84,8 +84,30 @@ export interface ClinicalFindingRef {
   description?: string;
 }
 
+/**
+ * Origem de uma probabilidade pré-teste. A prevalência da coorte de validação
+ * de um achado NÃO é, por si só, uma probabilidade pré-teste individual.
+ */
+export type PreTestProbabilitySource =
+  | 'validated_source'
+  | 'clinician_estimate'
+  | 'contextual_estimate'
+  | 'unknown';
+
+export interface PreTestProbability {
+  source: PreTestProbabilitySource;
+  /** Probabilidade em [0, 1]. Ausente quando desconhecida. */
+  value?: number;
+  /** Referência da fonte (obrigatória para validated_source). */
+  reference?: string;
+  /** População/contexto em que a fonte foi obtida. */
+  population?: string;
+  /** Método de obtenção da estimativa. */
+  method?: string;
+}
+
 export interface BayesianEvidence {
-  prevalenceValidationCohort?: number; // Prevalência na população de validação
+  prevalenceValidationCohort?: number; // Prevalência na população de validação (contexto; não é pré-teste individual)
   sensitivity?: number; // 0.0 a 1.0
   specificity?: number; // 0.0 a 1.0
   lrPositive?: number; // Razão de verossimilhança positiva
@@ -236,6 +258,8 @@ export interface EvaluatedHypothesis {
   investigationGuidance: string;
   bayesianCalculation?: {
     preTestProb: number;
+    preTestSource: PreTestProbabilitySource;
+    preTestWarning?: string;
     combinedLR: number;
     postTestProb: number;
     interpretation: string;

@@ -708,6 +708,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <details class="accordion-block">
           <summary>CIWA-Ar — Síndrome de Abstinência Alcoólica (10 domínios)</summary>
           <div class="subsection-content">
+            <p class="field-help"><strong>Atenção:</strong> o CIWA-Ar só pode orientar conduta quando o paciente é capaz de responder de forma confiável. Sedação farmacológica, delirium, rebaixamento de consciência, ventilação mecânica ou impossibilidade de comunicação invalidam a interpretação. Uma pontuação baixa nesses cenários <strong>não exclui abstinência grave</strong>.</p>
+            <div class="field-grid field-grid-4">
+              <label class="field"><span>Paciente capaz de responder?</span><select name="ciwa_capacidade_responder"><option value="">Não informado</option><option value="sim">Sim</option><option value="nao">Não</option><option value="desconhecido">Desconhecido</option></select></label>
+              <label class="field"><span>Sedação farmacológica?</span><select name="ciwa_sedacao_farmacologica"><option value="">Não informado</option><option value="false">Não</option><option value="true">Sim</option></select></label>
+              <label class="field"><span>Delirium?</span><select name="ciwa_delirium"><option value="">Não informado</option><option value="false">Não</option><option value="true">Sim</option></select></label>
+              <label class="field"><span>Alteração do nível de consciência?</span><select name="ciwa_alteracao_consciencia"><option value="">Não informado</option><option value="false">Não</option><option value="true">Sim</option></select></label>
+              <label class="field"><span>Ventilação mecânica?</span><select name="ciwa_ventilacao_mecanica"><option value="">Não informado</option><option value="false">Não</option><option value="true">Sim</option></select></label>
+              <label class="field"><span>Impossibilidade de comunicação?</span><select name="ciwa_impossibilidade_comunicacao"><option value="">Não informado</option><option value="false">Não</option><option value="true">Sim</option></select></label>
+              <label class="field"><span>Barreira linguística ou cognitiva?</span><select name="ciwa_barreira_linguistica_cognitiva"><option value="">Não informado</option><option value="false">Não</option><option value="true">Sim</option></select></label>
+              <label class="field"><span>Outro impedimento à avaliação confiável?</span><select name="ciwa_outro_impedimento"><option value="">Não informado</option><option value="false">Não</option><option value="true">Sim</option></select></label>
+            </div>
+            <p class="field-help">A pontuação abaixo permanece registrada mesmo quando a escala não é interpretável. Não a utilize para classificar o paciente como baixo risco.</p>
             <div class="field-grid field-grid-4">
               <label class="field"><span>Náuseas/vômitos <small>0–7</small></span><input name="ciwa_nausea" type="number" min="0" max="7" step="1" inputmode="numeric" /></label>
               <label class="field"><span>Tremor <small>0–7</small></span><input name="ciwa_tremor" type="number" min="0" max="7" step="1" inputmode="numeric" /></label>

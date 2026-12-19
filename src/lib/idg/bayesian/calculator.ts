@@ -9,6 +9,8 @@
  * 4. Não multiplicar cegamente achados dependentes como se fossem estatisticamente independentes.
  */
 
+import type { PreTestProbability, PreTestProbabilitySource } from '../types';
+
 export interface BayesCalculationResult {
   preTestProbability: number;
   preTestOdds: number;
@@ -17,6 +19,19 @@ export interface BayesCalculationResult {
   postTestProbability: number;
   isValid: boolean;
   warnings: string[];
+  preTestSource?: PreTestProbabilitySource;
+  preTestWarning?: string;
+  isPreTestClinicallyValidated?: boolean;
+}
+
+export interface PreTestAssessment {
+  source: PreTestProbabilitySource;
+  probability?: number;
+  canCalculatePostTest: boolean;
+  isClinicallyValidated: boolean;
+  label: string;
+  warning?: string;
+  reason?: string;
 }
 
 export interface PredictiveValuesResult {
@@ -62,15 +77,19 @@ export function calculatePostTest(
 ): BayesCalculationResult {
   const warnings: string[] = [];
 
-  if (preTestProbability <= 0 || preTestProbability >= 1) {
+  if (!Number.isFinite(preTestProbability) || preTestProbability <= 0 || preTestProbability >= 1) {
     return {
       preTestProbability,
-      preTestOdds: preTestProbability <= 0 ? 0 : Infinity,
+      preTestOdds: Number.isFinite(preTestProbability) ? probabilityToOdds(preTestProbability) : NaN,
       likelihoodRatio,
-      postTestOdds: preTestProbability <= 0 ? 0 : Infinity,
-      postTestProbability: preTestProbability <= 0 ? 0 : 1,
+      postTestOdds: NaN,
+      postTestProbability: NaN,
       isValid: false,
-      warnings: ['Probabilidade pré-teste extrema (0 ou 1) inviabiliza raciocínio bayesiano.'],
+      warnings: [
+        Number.isFinite(preTestProbability)
+          ? 'Probabilidade pré-teste extrema (0 ou 1) inviabiliza raciocínio bayesiano.'
+          : 'Probabilidade pré-teste inválida (não finita).',
+      ],
     };
   }
 
@@ -106,8 +125,115 @@ export function calculatePostTest(
 }
 
 /**
+ * Classifica a origem e a validade de uma probabilidade pré-teste antes de
+ * qualquer cálculo pós-teste. Prevalência de coorte de validação não é aceita
+ * como probabilidade pré-teste individual.
+ */
+export function assessPreTestProbability(input?: PreTestProbability): PreTestAssessment {
+  if (!input || input.source === 'unknown') {
+    return {
+      source: 'unknown',
+      canCalculatePostTest: false,
+      isClinicallyValidated: false,
+      label: 'Probabilidade pré-teste desconhecida',
+      reason:
+        'Probabilidade pré-teste individual desconhecida: probabilidade pós-teste, VPP e VPN não podem ser calculadas. A prevalência da coorte de validação não é usada como substituto. Informe explicitamente uma estimativa pré-teste individual e justificada, se apropriado.',
+    };
+  }
+
+  if (input.value === undefined) {
+    return {
+      source: input.source,
+      canCalculatePostTest: false,
+      isClinicallyValidated: false,
+      label: 'Probabilidade pré-teste ausente',
+      reason:
+        'A origem da probabilidade foi declarada, mas nenhum valor foi informado; não há cálculo pós-teste.',
+    };
+  }
+
+  if (!Number.isFinite(input.value) || input.value <= 0 || input.value >= 1) {
+    return {
+      source: input.source,
+      canCalculatePostTest: false,
+      isClinicallyValidated: false,
+      label: 'Probabilidade pré-teste inválida',
+      reason: 'Probabilidade pré-teste deve ser finita e estar estritamente entre 0 e 1 (exclusive).',
+    };
+  }
+
+  if (input.source === 'validated_source') {
+    if (!input.reference?.trim() || !input.population?.trim()) {
+      return {
+        source: input.source,
+        probability: input.value,
+        canCalculatePostTest: false,
+        isClinicallyValidated: false,
+        label: 'Probabilidade pré-teste de fonte não documentada',
+        reason:
+          'Fonte classificada como validada sem referência e população documentadas; não trate como probabilidade validada.',
+      };
+    }
+    return {
+      source: input.source,
+      probability: input.value,
+      canCalculatePostTest: true,
+      isClinicallyValidated: true,
+      label: 'Probabilidade pré-teste de fonte validada',
+    };
+  }
+
+  if (input.source === 'clinician_estimate') {
+    return {
+      source: input.source,
+      probability: input.value,
+      canCalculatePostTest: true,
+      isClinicallyValidated: false,
+      label: 'Estimativa profissional informada manualmente',
+      warning:
+        'Estimativa profissional informada manualmente; não é prevalência epidemiológica validada nem probabilidade individual calibrada.',
+    };
+  }
+
+  return {
+    source: 'contextual_estimate',
+    probability: input.value,
+    canCalculatePostTest: true,
+    isClinicallyValidated: false,
+    label: 'Estimativa contextual',
+    warning:
+      'Estimativa contextual derivada de dados do caso; não é probabilidade validada nem substitui julgamento clínico explícito.',
+  };
+}
+
+/**
+ * Calcula pós-teste somente quando a probabilidade pré-teste foi explicitamente
+ * classificada como adequada (fonte validada, estimativa profissional ou contextual).
+ */
+export function calculatePostTestFromAssessment(
+  assessment: PreTestAssessment,
+  likelihoodRatio: number,
+): BayesCalculationResult | undefined {
+  if (!assessment.canCalculatePostTest || assessment.probability === undefined) {
+    return undefined;
+  }
+
+  const result = calculatePostTest(assessment.probability, likelihoodRatio);
+  return {
+    ...result,
+    preTestSource: assessment.source,
+    preTestWarning: assessment.warning,
+    isPreTestClinicallyValidated: assessment.isClinicallyValidated,
+  };
+}
+
+/**
  * Calcula VPP e VPN para uma prevalência dada, com sensibilidade e especificidade.
  * Permite recalibrar os valores preditivos para prevalências distintas da coorte original.
+ *
+ * A "prevalência" aqui é uma probabilidade pré-teste explícita e justificada para
+ * o paciente/contexto; nunca deve ser preenchida automaticamente com a prevalência
+ * da coorte de validação de um achado.
  */
 export function calculatePredictiveValues(
   sensitivity: number,
@@ -115,6 +241,9 @@ export function calculatePredictiveValues(
   prevalence: number,
 ): PredictiveValuesResult {
   if (
+    !Number.isFinite(sensitivity) ||
+    !Number.isFinite(specificity) ||
+    !Number.isFinite(prevalence) ||
     sensitivity < 0 || sensitivity > 1 ||
     specificity < 0 || specificity > 1 ||
     prevalence <= 0 || prevalence >= 1
@@ -132,8 +261,12 @@ export function calculatePredictiveValues(
     };
   }
 
-  const lrPos = specificity === 1 ? Infinity : sensitivity / (1 - specificity);
-  const lrNeg = specificity === 0 ? NaN : (1 - sensitivity) / specificity;
+  const lrPos = specificity === 1
+    ? (sensitivity === 0 ? NaN : Infinity)
+    : sensitivity / (1 - specificity);
+  const lrNeg = specificity === 0
+    ? (sensitivity === 1 ? NaN : Infinity)
+    : (1 - sensitivity) / specificity;
 
   const truePos = sensitivity * prevalence;
   const falsePos = (1 - specificity) * (1 - prevalence);

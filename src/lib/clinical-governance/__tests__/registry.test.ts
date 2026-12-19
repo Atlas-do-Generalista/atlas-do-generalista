@@ -76,7 +76,7 @@ describe('Governança científica e rastreabilidade clínica', () => {
   });
 
   it('associa metadados das calculadoras a registros do catálogo', () => {
-    for (const calculatorId of ['news2', 'qsofa', 'sofa-2']) {
+    for (const calculatorId of ['news2', 'qsofa', 'sofa-2', 'ciwa-ar']) {
       const calculator = calculatorRegistry.find((item) => item.id === calculatorId);
       expect(calculator).toBeDefined();
       expect(calculator?.evidenciaIds?.length).toBeGreaterThan(0);
@@ -100,6 +100,17 @@ describe('Governança científica e rastreabilidade clínica', () => {
       for (const evidenceId of alert?.evidenciaIds ?? []) {
         expect(evidenceRegistry[evidenceId]).toBeDefined();
       }
+    }
+  });
+
+  it('cadastra CIWA-Ar e raciocínio bayesiano como pendentes de revisão, sem alegar aprovação', () => {
+    for (const ruleId of ['ciwa-ar', 'idg-raciocinio-bayesiano']) {
+      const rule = clinicalRuleRegistry[ruleId];
+
+      expect(rule).toBeDefined();
+      expect(rule?.statusRevisao).toBe('pendente_revisao');
+      expect(rule?.revisor).toBeUndefined();
+      expect(getEvidenceForRule(ruleId).length).toBeGreaterThan(0);
     }
   });
 
