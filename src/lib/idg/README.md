@@ -170,7 +170,7 @@ A suíte de testes em Vitest (`src/lib/idg/__tests__/`) cobre:
 1. `bayesian.test.ts`: Conversões exatas de probabilidade e odds, cálculo de VPP/VPN com prevalências customizadas e recusa de combinação de RVs sem independência validada.
 2. `safety-engine.test.ts`: Garantia de que ausência de dados nunca equivale a negativo; disparo imediato de alertas críticos; permanência obrigatória de hipóteses perigosas no Eixo 2 até exclusão definitiva.
 3. `differentials.test.ts`: Geração automática de diferenciais independentemente da opinião prévia do médico; apresentações individuais e combinadas; estados de evidência; Cognitive Forcing; ausência de pós-teste sem prevalência validada.
-4. `modules.test.ts`: Cenários clínicos completos para os 4 módulos (típicos, atípicos, incompletos, contraditórios e com resultados falsamente tranquilizadores, como lactato normal na isquemia mesentérica e RX normal na dissecção).
+4. `modules.test.ts`: Cenários clínicos completos para os módulos existentes (típicos, atípicos, incompletos, contraditórios e com resultados falsamente tranquilizadores, como lactato normal na isquemia mesentérica e RX normal na dissecção).
 5. `privacy.test.ts`: Verificação de que nenhuma escrita em `sessionStorage` ou `localStorage` ocorre durante a investigação.
 
 ---
