@@ -34,7 +34,7 @@
 | AUD-07 | P2 | Governança clínica pendente | **blocked** | exige revisor clínico nomeado (humano) |
 | AUD-08 | P2 | Sexo inferido de texto livre remove hipóteses | **verified** | supressão só com contexto estruturado; `patient-sex-filter.test.ts` |
 | AUD-09 | P2 | Apresentações IDG sem fluxo funcional | **verified** | 13/13 funcionais (teste de inventário); conteúdo clínico segue `pendente_revisao` |
-| AUD-10 | P2 | Sem testes automatizados de UI/axe | **pending** | teste estático de contraste adicionado; falta axe/Playwright |
+| AUD-10 | P2 | Sem testes automatizados de UI/axe | **in_progress** | testes estáticos de contraste e a11y (5 regras); falta axe/Playwright |
 | AUD-11 | P3 | Rota `quadro-especifico` vazia | **resolved** | redireciona para `/calculadora/` respeitando `BASE_URL`; verificado no build |
 | AUD-12 | P3 | `actionlint` baixado por curl no CI | **deferred_with_justification** | infraestrutura fora do escopo clínico |
 | AUD-13 | P3 | Sem arquivo LICENSE | **blocked** | escolha de licença exige decisão humana |
@@ -85,7 +85,7 @@
 | NS-M10 | B | Módulo IDG de **Sangramento** | P2 | **independent_review** | validação clínica humana |
 | NS-M11 | B | Módulo IDG de **Cefaleia aguda** | P2 | **independent_review** | validação clínica humana |
 | NS-M12 | D/E | Oráculos independentes para calculadoras críticas | P2 | **in_progress** | 6 calculadoras cobertas (PAM, PP, IMC, AG, osm, PBW); restam escores |
-| NS-M13 | C | Testes de acessibilidade automatizados (axe/Playwright) | P2 | **pending** | exige browser; invariantes de contrato adicionados enquanto isso |
+| NS-M13 | C | Testes de acessibilidade automatizados (axe/Playwright) | P2 | **in_progress** | 5 verificações estáticas (controles, alt, botões, tabindex, tabs); axe/Playwright exige browser |
 | NS-M14 | E | Aviso técnico na exportação psiquiátrica | P3 | **pending** | — |
 | NS-M15 | D | Revisão clínica independente de módulos `pendente_revisao` | P1 | **blocked** | revisor humano |
 | NS-M16 | D | Resolver referências órfãs dos módulos legados (NS-007) | P2 | **resolved** | achados órfãos: 49 → 0; referências de pergunta/exame: 68 → 0 |
@@ -113,7 +113,7 @@
 | Momento | Arquivos | Testes | Build |
 |---|---|---|---|
 | Inicial (origin/main) | 50 | 523 | OK |
-| Checkpoint atual | 61 | **732** | OK (17 páginas) |
+| Checkpoint atual | 62 | **737** | OK (17 páginas) |
 
 Executados: `npm test`, `npm run build`, `npx vitest run` por suíte.
 
