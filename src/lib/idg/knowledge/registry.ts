@@ -62,6 +62,12 @@ import {
   TESTS_ALTERACAO_CONSCIENCIA,
   SAFETY_ALERTS_ALTERACAO_CONSCIENCIA,
 } from './modules/alteracao-consciencia';
+import {
+  HYPOTHESES_DEFICIT_NEUROLOGICO,
+  QUESTIONS_DEFICIT_NEUROLOGICO,
+  TESTS_DEFICIT_NEUROLOGICO,
+  SAFETY_ALERTS_DEFICIT_NEUROLOGICO,
+} from './modules/deficit-neurologico';
 
 export interface KnowledgeModuleMetadata {
   id: string;
@@ -86,6 +92,7 @@ export class IDGKnowledgeRegistry {
     ...HYPOTHESES_CHOQUE,
     ...HYPOTHESES_DISPNEIA,
     ...HYPOTHESES_ALTERACAO_CONSCIENCIA,
+    ...HYPOTHESES_DEFICIT_NEUROLOGICO,
   ];
 
   private static questions: DiagnosticQuestionDef[] = [
@@ -98,6 +105,7 @@ export class IDGKnowledgeRegistry {
     ...QUESTIONS_CHOQUE,
     ...QUESTIONS_DISPNEIA,
     ...QUESTIONS_ALTERACAO_CONSCIENCIA,
+    ...QUESTIONS_DEFICIT_NEUROLOGICO,
   ];
 
   private static tests: DiagnosticTestDef[] = [
@@ -110,6 +118,7 @@ export class IDGKnowledgeRegistry {
     ...TESTS_CHOQUE,
     ...TESTS_DISPNEIA,
     ...TESTS_ALTERACAO_CONSCIENCIA,
+    ...TESTS_DEFICIT_NEUROLOGICO,
   ];
 
   private static alerts: ClinicalSafetyAlert[] = [
@@ -122,6 +131,7 @@ export class IDGKnowledgeRegistry {
     ...SAFETY_ALERTS_CHOQUE,
     ...SAFETY_ALERTS_DISPNEIA,
     ...SAFETY_ALERTS_ALTERACAO_CONSCIENCIA,
+    ...SAFETY_ALERTS_DEFICIT_NEUROLOGICO,
   ];
 
   static getAllPresentations(): ClinicalPresentationDef[] {
@@ -317,6 +327,15 @@ export class IDGKnowledgeRegistry {
         reviewer: 'Pendente de revisão clínica independente',
         reviewedAt: '2026-12-20',
         referencesCount: 14,
+      },
+      {
+        id: 'deficit-neurologico',
+        title: 'Módulo 10: Déficit neurológico focal agudo',
+        presentationId: 'deficit_neurologico',
+        version: '1.0.0',
+        reviewer: 'Pendente de revisão clínica independente',
+        reviewedAt: '2026-12-20',
+        referencesCount: 9,
       },
     ];
   }
