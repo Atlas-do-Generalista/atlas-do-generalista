@@ -1718,16 +1718,16 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations().map((presentati
   }
   .can-exclude-pill {
     font-size: 0.65rem;
-    background: color-mix(in srgb, var(--atlas-positive) 20%, transparent);
-    color: var(--atlas-positive);
+    background: var(--atlas-positive-soft);
+    color: var(--atlas-positive-ink);
     padding: 1px 6px;
     border-radius: 4px;
     font-weight: 600;
   }
   .cannot-exclude-pill {
     font-size: 0.65rem;
-    background: color-mix(in srgb, var(--atlas-critical) 20%, transparent);
-    color: var(--atlas-critical);
+    background: var(--atlas-critical-soft);
+    color: var(--atlas-critical-ink);
     padding: 1px 6px;
     border-radius: 4px;
     font-weight: 600;
@@ -1921,12 +1921,12 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations().map((presentati
     color: var(--sl-color-gray-2);
   }
   .matrix-pill-severity {
-    background: color-mix(in srgb, var(--atlas-critical) 15%, transparent);
-    color: var(--atlas-critical);
+    background: var(--atlas-critical-soft);
+    color: var(--atlas-critical-ink);
   }
   .matrix-pill-urgency {
-    background: color-mix(in srgb, var(--atlas-warning) 15%, transparent);
-    color: var(--atlas-warning);
+    background: var(--atlas-warning-soft);
+    color: var(--atlas-warning-ink);
   }
 
   .progressive-details {
