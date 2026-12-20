@@ -56,6 +56,12 @@ import {
   TESTS_DISPNEIA,
   SAFETY_ALERTS_DISPNEIA,
 } from './modules/dispneia';
+import {
+  HYPOTHESES_ALTERACAO_CONSCIENCIA,
+  QUESTIONS_ALTERACAO_CONSCIENCIA,
+  TESTS_ALTERACAO_CONSCIENCIA,
+  SAFETY_ALERTS_ALTERACAO_CONSCIENCIA,
+} from './modules/alteracao-consciencia';
 
 export interface KnowledgeModuleMetadata {
   id: string;
@@ -79,6 +85,7 @@ export class IDGKnowledgeRegistry {
     ...HYPOTHESES_SINCOPE,
     ...HYPOTHESES_CHOQUE,
     ...HYPOTHESES_DISPNEIA,
+    ...HYPOTHESES_ALTERACAO_CONSCIENCIA,
   ];
 
   private static questions: DiagnosticQuestionDef[] = [
@@ -90,6 +97,7 @@ export class IDGKnowledgeRegistry {
     ...QUESTIONS_SINCOPE,
     ...QUESTIONS_CHOQUE,
     ...QUESTIONS_DISPNEIA,
+    ...QUESTIONS_ALTERACAO_CONSCIENCIA,
   ];
 
   private static tests: DiagnosticTestDef[] = [
@@ -101,6 +109,7 @@ export class IDGKnowledgeRegistry {
     ...TESTS_SINCOPE,
     ...TESTS_CHOQUE,
     ...TESTS_DISPNEIA,
+    ...TESTS_ALTERACAO_CONSCIENCIA,
   ];
 
   private static alerts: ClinicalSafetyAlert[] = [
@@ -112,6 +121,7 @@ export class IDGKnowledgeRegistry {
     ...SAFETY_ALERTS_SINCOPE,
     ...SAFETY_ALERTS_CHOQUE,
     ...SAFETY_ALERTS_DISPNEIA,
+    ...SAFETY_ALERTS_ALTERACAO_CONSCIENCIA,
   ];
 
   static getAllPresentations(): ClinicalPresentationDef[] {
@@ -298,6 +308,15 @@ export class IDGKnowledgeRegistry {
         reviewer: 'Pendente de revisão clínica independente',
         reviewedAt: '2026-12-20',
         referencesCount: 12,
+      },
+      {
+        id: 'alteracao-consciencia',
+        title: 'Módulo 9: Alteração de consciência / Delirium / Coma',
+        presentationId: 'alteracao_consciencia',
+        version: '1.0.0',
+        reviewer: 'Pendente de revisão clínica independente',
+        reviewedAt: '2026-12-20',
+        referencesCount: 14,
       },
     ];
   }

@@ -33,7 +33,7 @@
 | AUD-06 | P2 | Sem oráculos matemáticos independentes | **in_progress** | PBW ARDSNet com valor externo esperado; demais calculadoras pendentes |
 | AUD-07 | P2 | Governança clínica pendente | **blocked** | exige revisor clínico nomeado (humano) |
 | AUD-08 | P2 | Sexo inferido de texto livre remove hipóteses | **verified** | supressão só com contexto estruturado; `patient-sex-filter.test.ts` |
-| AUD-09 | P2 | Apresentações IDG sem fluxo funcional | **in_progress** | 9/13 funcionais (`choque` e `dispneia` adicionados); faltam alteração de consciência, déficit neurológico, sangramento, cefaleia |
+| AUD-09 | P2 | Apresentações IDG sem fluxo funcional | **in_progress** | 10/13 funcionais (`choque`, `dispneia`, `alteracao_consciencia`); faltam déficit neurológico, sangramento, cefaleia |
 | AUD-10 | P2 | Sem testes automatizados de UI/axe | **pending** | teste estático de contraste adicionado; falta axe/Playwright |
 | AUD-11 | P3 | Rota `quadro-especifico` vazia | **resolved** | redireciona para `/calculadora/` respeitando `BASE_URL`; verificado no build |
 | AUD-12 | P3 | `actionlint` baixado por curl no CI | **deferred_with_justification** | infraestrutura fora do escopo clínico |
@@ -74,7 +74,7 @@
 | NS-M05 | A | Sexo estruturado para supressão de hipóteses | P2 | **verified** | — |
 | NS-M06 | B | Módulo IDG de **Choque** | P2 | **independent_review** | validação clínica humana |
 | NS-M07 | B | Módulo IDG de **Dispneia** | P2 | **independent_review** | validação clínica humana |
-| NS-M08 | B | Módulo IDG de **Alteração de consciência** | P2 | **pending** | padrão de NS-M06 |
+| NS-M08 | B | Módulo IDG de **Alteração de consciência** | P2 | **independent_review** | validação clínica humana |
 | NS-M09 | B | Módulo IDG de **Déficit neurológico focal** | P2 | **pending** | padrão de NS-M06 |
 | NS-M10 | B | Módulo IDG de **Sangramento** | P2 | **pending** | padrão de NS-M06 |
 | NS-M11 | B | Módulo IDG de **Cefaleia aguda** | P2 | **pending** | padrão de NS-M06 |
@@ -93,12 +93,12 @@
 - `src/lib/calc-engine/calculadoras/{delta-gap,albi,fena,feureia,anion-gap-albumina,child-pugh,peso-ideal,peso-predito}.ts`
 - `src/lib/idg/engine/{differentials,evaluator}.ts`
 - `src/lib/idg/knowledge/registry.ts`
-- `src/lib/idg/knowledge/modules/{choque,dispneia}.ts` (novos)
+- `src/lib/idg/knowledge/modules/{choque,dispneia,alteracao-consciencia}.ts` (novos)
 - `src/lib/idg/knowledge/modules/{dor-toracica,dor-vertebral,dor-abdominal,suspeita-infeccao}.ts`
 - `src/lib/patient-state/session-store.ts`
 - `src/lib/design-system/{contrast.ts,__tests__/contrast.test.ts}`
 - `src/lib/calc-engine/__tests__/validacao-numerica.test.ts`
-- `src/lib/idg/__tests__/{choque.test.ts,registry-integrity.test.ts,patient-sex-filter.test.ts,sprint16-presentations.test.ts}`
+- `src/lib/idg/__tests__/{choque.test.ts,alteracao-consciencia.test.ts,registry-integrity.test.ts,patient-sex-filter.test.ts,sprint16-presentations.test.ts}`
 - `src/pages/calculadora/quadro-especifico.astro`
 - `package.json` / `package-lock.json` (remoção de `dompurify`)
 
@@ -107,7 +107,7 @@
 | Momento | Arquivos | Testes | Build |
 |---|---|---|---|
 | Inicial (origin/main) | 50 | 523 | OK |
-| Checkpoint atual | 54 | **589** | OK (17 páginas) |
+| Checkpoint atual | 55 | **597** | OK (17 páginas) |
 
 Executados: `npm test`, `npm run build`, `npx vitest run` por suíte.
 
@@ -122,7 +122,7 @@ Executados: `npm test`, `npm run build`, `npx vitest run` por suíte.
 
 ## 9. Riscos residuais
 
-- 4 apresentações do IDG sem módulo próprio.
+- 3 apresentações do IDG sem módulo próprio (déficit neurológico, sangramento, cefaleia).
 - Referências órfãs e hipóteses perigosas ausentes em apresentações legadas (NS-007/NS-009).
 - Calculadoras sem oráculos externos além do PBW.
 - Sem testes de acessibilidade dinâmicos.
@@ -132,5 +132,5 @@ Executados: `npm test`, `npm run build`, `npx vitest run` por suíte.
 ## 10. Continuidade / prompt de retomada
 
 > Retome o Night Shift no repositório `atlas-do-generalista`, branch `night-shift/continuous-improvement`. Leia `NIGHT_SHIFT.md` e `docs/night-shift/MISSION-PROMPT.md`. Antes de começar: `npm test`, `npm run build`, `git status`.
-> Próximas missões executáveis, em ordem: NS-M08 (módulo IDG de Alteração de consciência), NS-M09 (Déficit neurológico focal), NS-M10 (Sangramento), NS-M11 (Cefaleia aguda) — todas seguindo o padrão de `src/lib/idg/knowledge/modules/dispneia.ts`, registradas no `registry.ts`, com teste próprio e `statusRevisao: 'pendente_revisao'`. Depois: NS-M12 (oráculos matemáticos), NS-M13 (axe/Playwright), NS-M14 (aviso de exportação).
+> Próximas missões executáveis, em ordem: NS-M09 (Déficit neurológico focal), NS-M10 (Sangramento), NS-M11 (Cefaleia aguda) — todas seguindo o padrão de `src/lib/idg/knowledge/modules/dispneia.ts`, registradas no `registry.ts`, com teste próprio e `statusRevisao: 'pendente_revisao'`. Depois: NS-M12 (oráculos matemáticos), NS-M13 (axe/Playwright), NS-M14 (aviso de exportação).
 > Bloqueios que exigem humano: NS-M15 (revisão clínica), AUD-13 (licença), AUD-07 (governança).
