@@ -154,4 +154,49 @@ describe('Oráculos de escores clínicos', () => {
     });
     expect(valor).toBe(news2Esperado(cenario));
   });
+
+  // MELD 3.0 (Kim WR et al., Gastroenterology 2021, fórmula publicada).
+  function meld3Esperado(v: {
+    sexo: 'feminino' | 'masculino';
+    bilirrubina: number;
+    inr: number;
+    creatinina: number;
+    sodio: number;
+    albumina: number;
+    dialise?: boolean;
+  }): number {
+    const bili = Math.max(1, v.bilirrubina);
+    const inr = Math.max(1, v.inr);
+    const cr = v.dialise ? 3 : Math.min(3, Math.max(1, v.creatinina));
+    const na = Math.min(137, Math.max(125, v.sodio));
+    const alb = Math.min(3.5, Math.max(1.5, v.albumina));
+    return (
+      1.33 * (v.sexo === 'feminino' ? 1 : 0) +
+      4.56 * Math.log(bili) +
+      0.82 * (137 - na) -
+      0.24 * (137 - na) * Math.log(bili) +
+      9.09 * Math.log(inr) +
+      11.14 * Math.log(cr) +
+      1.85 * (3.5 - alb) -
+      1.83 * (3.5 - alb) * Math.log(cr) +
+      6
+    );
+  }
+
+  it.each([
+    { sexo: 'masculino' as const, bilirrubina: 2.5, inr: 1.5, creatinina: 1.5, sodio: 131, albumina: 3.5 },
+    { sexo: 'feminino' as const, bilirrubina: 2.5, inr: 1.5, creatinina: 1.5, sodio: 131, albumina: 3.5 },
+    { sexo: 'masculino' as const, bilirrubina: 6, inr: 1.5, creatinina: 1.5, sodio: 131, albumina: 2.2 },
+    { sexo: 'feminino' as const, bilirrubina: 12, inr: 2.2, creatinina: 2.8, sodio: 128, albumina: 2 },
+  ])('MELD 3.0 confere com a fórmula publicada: %o', (cenario) => {
+    const { valor } = find('meld-3').calcular({ ...cenario, idade: 55 });
+    expect(valor).toBeCloseTo(meld3Esperado(cenario), 0);
+  });
+
+  it('MELD 3.0 aplica os limites publicados de creatinina, sódio e albumina', () => {
+    const base = { sexo: 'masculino' as const, bilirrubina: 3, inr: 1.4, idade: 55 };
+    const limitado = find('meld-3').calcular({ ...base, creatinina: 4, sodio: 120, albumina: 4 });
+    const noLimite = find('meld-3').calcular({ ...base, creatinina: 3, sodio: 125, albumina: 3.5 });
+    expect(limitado.valor).toBeCloseTo(noLimite.valor, 5);
+  });
 });
