@@ -358,6 +358,7 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations().map((presentati
 
 <script>
   import { InMemoryIDGStore } from '../../lib/idg/state/in-memory-store';
+  import { escapeHtml } from '../../lib/sanitize';
   import type {
     IDGEvaluation,
     IDGState,
@@ -595,16 +596,16 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations().map((presentati
     alertsList.innerHTML = alerts
       .map(
         (a) => `
-        <div class="alert-card alert-card-${a.severity}">
+        <div class="alert-card alert-card-${escapeHtml(a.severity)}">
           <div class="alert-card-title">
-            <strong>${a.title}</strong>
+            <strong>${escapeHtml(a.title)}</strong>
           </div>
-          <p class="alert-card-desc">${a.description}</p>
+          <p class="alert-card-desc">${escapeHtml(a.description)}</p>
           <div class="alert-card-action">
             <span class="action-badge">CONDUTA IMEDIATA:</span>
-            <span>${a.immediateActionRequired}</span>
+            <span>${escapeHtml(a.immediateActionRequired)}</span>
           </div>
-          <small class="alert-ref">Diretriz: ${a.ruleReference}</small>
+          <small class="alert-ref">Diretriz: ${escapeHtml(a.ruleReference)}</small>
         </div>
       `,
       )
@@ -619,7 +620,7 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations().map((presentati
     }
 
     cognitiveForcingBox.style.display = 'block';
-    const names = unconsidered.map((h) => `<strong>${h.def.name}</strong>`).join(', ');
+    const names = unconsidered.map((h) => `<strong>${escapeHtml(h.def.name)}</strong>`).join(', ');
     cfMessage.innerHTML = `Você não incluiu inicialmente entre as suas hipóteses as seguintes condições de alto risco que se enquadram nesta queixa: ${names}. Certifique-se de investigá-las ou justificá-las antes de encerrar o raciocínio.`;
   }
 
@@ -635,7 +636,7 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations().map((presentati
       em_investigacao: { label: 'Em investigação', cls: 'badge-investigacao' },
     };
     const item = map[status] || { label: status, cls: 'badge-nao-avaliada' };
-    return `<span class="status-badge ${item.cls}">${item.label}</span>`;
+    return `<span class="status-badge ${item.cls}">${escapeHtml(item.label)}</span>`;
   }
 
   function renderBayesianEvidence(hypothesis: EvaluatedHypothesis): string {
@@ -940,19 +941,6 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations().map((presentati
         }
       })
       .join('');
-  }
-
-  function escapeHtml(value: unknown): string {
-    return String(value ?? '').replace(/[&<>"']/g, (char) => {
-      const entities: Record<string, string> = {
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-      };
-      return entities[char];
-    });
   }
 
   function renderSynthesis(evaluation: IDGEvaluation, state: IDGState) {

@@ -1,7 +1,18 @@
 import { describe, it, expect } from 'vitest';
 import { avaliarContextoClinico } from '../index';
 import { createEmptyPatientSession } from '../../patient-state/validator';
+import { getValidatedGeneralContext } from '../../patient-state/session-store';
 import { UNIDADES_CANONICAS } from '../../calc-engine/types';
+
+const DADOS_RCRI = {
+  idade: 45,
+  creatinina: 1.0,
+  rcri_cirurgia_alto_risco: false,
+  rcri_doenca_isquemica: false,
+  rcri_insuficiencia_cardiaca: false,
+  rcri_doenca_cerebrovascular: false,
+  rcri_diabetes_insulina: false,
+};
 
 function evaluatedGeneral(data: Record<string, unknown>, overrides: Record<string, Record<string, unknown>> = {}) {
   const timestamp = '2026-12-01T10:00:00.000Z';
@@ -35,13 +46,13 @@ describe('Motor de Contexto e Seleção Automática (Etapa 5)', () => {
 
   it('classifica ferramenta elegível e completa em elegiveisCalculadas', () => {
     const session = createEmptyPatientSession();
-    session.general = evaluatedGeneral({ idade: 45, fr: 22, pas: 95, gcs: 14 });
+    session.general = evaluatedGeneral(DADOS_RCRI);
 
     const resumo = avaliarContextoClinico(session);
-    const qsofa = resumo.ferramentas.find((f) => f.ferramentaId === 'qsofa');
-    expect(qsofa).toBeDefined();
-    expect(qsofa!.categoria).toBe('elegivel_calculada');
-    expect(qsofa!.resultado?.status).toBe('ok');
+    const rcri = resumo.ferramentas.find((f) => f.ferramentaId === 'rcri');
+    expect(rcri).toBeDefined();
+    expect(rcri!.categoria).toBe('elegivel_calculada');
+    expect(rcri!.resultado?.status).toBe('ok');
   });
 
   it('expõe o domínio clínico declarado da calculadora, nunca undefined', () => {
@@ -52,113 +63,109 @@ describe('Motor de Contexto e Seleção Automática (Etapa 5)', () => {
       expect(ferramenta.dominio.length).toBeGreaterThan(0);
       expect(ferramenta.dominio).not.toBe('undefined');
     }
-    expect(resumo.ferramentas.find((f) => f.ferramentaId === 'qsofa')?.dominio).toBe('gravidade');
+    expect(resumo.ferramentas.find((f) => f.ferramentaId === 'rcri')?.dominio).toBe('especificas');
   });
 
   it('não calcula ferramenta quando o valor diverge da unidade registrada', () => {
     const session = createEmptyPatientSession();
-    const dados = { idade: 45, fr: 22, pas: 95, gcs: 14 };
-    session.general = evaluatedGeneral(dados, { pas: { unidadeCanonica: 'cm' } });
+    session.general = evaluatedGeneral(DADOS_RCRI, { creatinina: { unidadeCanonica: 'cm' } });
 
     const resumo = avaliarContextoClinico(session);
-    const qsofa = resumo.ferramentas.find((f) => f.ferramentaId === 'qsofa');
+    const rcri = resumo.ferramentas.find((f) => f.ferramentaId === 'rcri');
 
-    expect(qsofa?.categoria).toBe('pendente_dados');
-    expect(qsofa?.resultado).toBeUndefined();
+    expect(rcri?.categoria).toBe('pendente_dados');
+    expect(rcri?.resultado).toBeUndefined();
   });
 
   it('não trata dado com estado desconhecido como valor avaliado', () => {
     const session = createEmptyPatientSession();
-    const dados = { idade: 45, fr: 22, pas: 95, gcs: 14 };
-    session.general = evaluatedGeneral(dados, { pas: { estado: 'desconhecido' } });
+    session.general = evaluatedGeneral(DADOS_RCRI, { creatinina: { estado: 'desconhecido' } });
 
     const resumo = avaliarContextoClinico(session);
-    const qsofa = resumo.ferramentas.find((f) => f.ferramentaId === 'qsofa');
+    const rcri = resumo.ferramentas.find((f) => f.ferramentaId === 'rcri');
 
-    expect(qsofa?.categoria).toBe('pendente_dados');
-    expect(qsofa?.resultado).toBeUndefined();
+    expect(rcri?.categoria).toBe('pendente_dados');
+    expect(rcri?.resultado).toBeUndefined();
   });
 
   it('não calcula resultados a partir de valores sem metadados de avaliação', () => {
     const session = createEmptyPatientSession();
-    session.general = { idade: 45, fr: 22, pas: 95, gcs: 14, _meta: {} };
+    session.general = { ...DADOS_RCRI, _meta: {} };
 
     const resumo = avaliarContextoClinico(session);
-    const qsofa = resumo.ferramentas.find((f) => f.ferramentaId === 'qsofa');
+    const rcri = resumo.ferramentas.find((f) => f.ferramentaId === 'rcri');
 
-    expect(qsofa?.categoria).toBe('pendente_dados');
-    expect(qsofa?.resultado).toBeUndefined();
+    expect(rcri?.categoria).toBe('pendente_dados');
+    expect(rcri?.resultado).toBeUndefined();
   });
 
   it('não utiliza o valor quando ele diverge do valor registrado nos metadados', () => {
     const session = createEmptyPatientSession();
     session.general = evaluatedGeneral(
-      { idade: 45, fr: 22, pas: 95, gcs: 14 },
-      { pas: { valor: 120 } },
+      DADOS_RCRI,
+      { creatinina: { valor: 2.0 } },
     );
 
     const resumo = avaliarContextoClinico(session);
-    const qsofa = resumo.ferramentas.find((f) => f.ferramentaId === 'qsofa');
+    const rcri = resumo.ferramentas.find((f) => f.ferramentaId === 'rcri');
 
-    expect(qsofa?.categoria).toBe('pendente_dados');
-    expect(qsofa?.resultado).toBeUndefined();
+    expect(rcri?.categoria).toBe('pendente_dados');
+    expect(rcri?.resultado).toBeUndefined();
   });
 
   it('aceita dado calculado apenas quando sua derivação é posterior às entradas', () => {
-    const session = createEmptyPatientSession();
     const timestampBase = '2026-12-01T10:00:00.000Z';
     const timestampDerivacaoAntiga = '2026-12-01T09:00:00.000Z';
-    const dados = {
-      idade: 45,
-      fr: 22,
+    const session = createEmptyPatientSession();
+    session.general = {
       pas: 95,
-      glasgow_ocular: 4,
-      glasgow_verbal: 5,
-      glasgow_motor: 5,
-      gcs: 14,
+      pad: 60,
+      pam: 71.7,
+      _meta: {
+        pas: {
+          valor: 95,
+          unidadeCanonica: UNIDADES_CANONICAS.pas,
+          origem: 'manual',
+          estado: 'avaliado',
+          timestamp: timestampBase,
+        },
+        pad: {
+          valor: 60,
+          unidadeCanonica: UNIDADES_CANONICAS.pad,
+          origem: 'manual',
+          estado: 'avaliado',
+          timestamp: timestampBase,
+        },
+        pam: {
+          valor: 71.7,
+          unidadeCanonica: UNIDADES_CANONICAS.pam,
+          origem: 'derivado',
+          estado: 'avaliado',
+          timestamp: timestampDerivacaoAntiga,
+          derivacao: {
+            origem: 'form-sync',
+            formulaOuVersao: '1',
+            camposBase: ['pas', 'pad'],
+            executadoEm: timestampDerivacaoAntiga,
+          },
+        },
+      },
     };
-    const meta = Object.fromEntries(
-      Object.entries(dados).map(([campo, valor]) => [
-        campo,
-        campo === 'gcs'
-          ? {
-              valor,
-              unidadeCanonica: UNIDADES_CANONICAS[campo],
-              origem: 'derivado',
-              estado: 'avaliado',
-              timestamp: timestampDerivacaoAntiga,
-              derivacao: {
-                origem: 'form-sync',
-                formulaOuVersao: '1',
-                camposBase: ['glasgow_ocular', 'glasgow_verbal', 'glasgow_motor'],
-                executadoEm: timestampDerivacaoAntiga,
-              },
-            }
-          : {
-              valor,
-              unidadeCanonica: UNIDADES_CANONICAS[campo],
-              origem: 'manual',
-              estado: 'avaliado',
-              timestamp: timestampBase,
-            },
-      ]),
-    );
-    session.general = { ...dados, _meta: meta };
 
-    const resumoObsoleto = avaliarContextoClinico(session);
-    expect(resumoObsoleto.pendentesDados.some((f) => f.ferramentaId === 'qsofa')).toBe(true);
+    const contextoObsoleto = getValidatedGeneralContext(session);
+    expect(contextoObsoleto.data.pam).toBeUndefined();
 
-    const gcsMeta = meta.gcs as Record<string, unknown>;
-    gcsMeta.timestamp = '2026-12-01T10:01:00.000Z';
-    gcsMeta.derivacao = {
+    const pamMeta = session.general._meta as Record<string, { timestamp: string; derivacao?: Record<string, unknown> }>;
+    pamMeta.pam.timestamp = '2026-12-01T10:01:00.000Z';
+    pamMeta.pam.derivacao = {
       origem: 'form-sync',
       formulaOuVersao: '1',
-      camposBase: ['glasgow_ocular', 'glasgow_verbal', 'glasgow_motor'],
+      camposBase: ['pas', 'pad'],
       executadoEm: '2026-12-01T10:01:00.000Z',
     };
 
-    const resumoAtualizado = avaliarContextoClinico(session);
-    expect(resumoAtualizado.elegiveisCalculadas.some((f) => f.ferramentaId === 'qsofa')).toBe(true);
+    const contextoAtualizado = getValidatedGeneralContext(session);
+    expect(contextoAtualizado.data.pam).toBe(71.7);
   });
 
   it('move NEWS2 para naoElegiveis quando gestante=true', () => {

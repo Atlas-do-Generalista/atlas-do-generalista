@@ -58,44 +58,68 @@ describe('Etapa 9.1 — Validação da Integração Clínica Real (Cenários Evo
   });
 
   it('Cenário A (Alteração): recalcula valor exato após edição de sinal vital no Patient State', () => {
-    updateGeneralData({ idade: 50, fr: 18, pas: 120, gcs: 15 });
+    updateGeneralData({
+      idade: 50,
+      creatinina: 1.0,
+      rcri_cirurgia_alto_risco: false,
+      rcri_doenca_isquemica: false,
+      rcri_insuficiencia_cardiaca: false,
+      rcri_doenca_cerebrovascular: false,
+      rcri_diabetes_insulina: false,
+    });
     let resumo = avaliarContextoClinico(getPatientSession());
-    let qsofa = resumo.elegiveisCalculadas.find((f) => f.ferramentaId === 'qsofa');
-    expect(qsofa?.resultado?.status).toBe('ok');
-    if (qsofa?.resultado?.status === 'ok') {
-      expect(qsofa.resultado.resultado.valor).toBe(0);
+    let rcri = resumo.elegiveisCalculadas.find((f) => f.ferramentaId === 'rcri');
+    expect(rcri?.resultado?.status).toBe('ok');
+    if (rcri?.resultado?.status === 'ok') {
+      expect(rcri.resultado.resultado.valor).toBe(0);
     }
 
-    // Alteração pós-cálculo: PAS cai para 90 mmHg
-    updateGeneralData({ pas: 90 });
+    // Alteração pós-cálculo: creatinina sobe para faixa de risco (≥2,0 mg/dL)
+    updateGeneralData({ creatinina: 2.5 });
     resumo = avaliarContextoClinico(getPatientSession());
-    qsofa = resumo.elegiveisCalculadas.find((f) => f.ferramentaId === 'qsofa');
-    expect(qsofa?.resultado?.status).toBe('ok');
-    if (qsofa?.resultado?.status === 'ok') {
-      expect(qsofa.resultado.resultado.valor).toBe(1);
+    rcri = resumo.elegiveisCalculadas.find((f) => f.ferramentaId === 'rcri');
+    expect(rcri?.resultado?.status).toBe('ok');
+    if (rcri?.resultado?.status === 'ok') {
+      expect(rcri.resultado.resultado.valor).toBe(1);
     }
   });
 
   it('Cenário B (Remoção): remove dado essencial pós-cálculo e descarta resultado do contexto', () => {
-    updateGeneralData({ idade: 50, fr: 22, pas: 95, gcs: 14 });
+    updateGeneralData({
+      idade: 50,
+      creatinina: 1.0,
+      rcri_cirurgia_alto_risco: false,
+      rcri_doenca_isquemica: false,
+      rcri_insuficiencia_cardiaca: false,
+      rcri_doenca_cerebrovascular: false,
+      rcri_diabetes_insulina: false,
+    });
     let resumo = avaliarContextoClinico(getPatientSession());
-    expect(resumo.elegiveisCalculadas.some((f) => f.ferramentaId === 'qsofa')).toBe(true);
+    expect(resumo.elegiveisCalculadas.some((f) => f.ferramentaId === 'rcri')).toBe(true);
 
-    removeGeneralFields(['pas']);
+    removeGeneralFields(['creatinina']);
     resumo = avaliarContextoClinico(getPatientSession());
-    expect(resumo.elegiveisCalculadas.some((f) => f.ferramentaId === 'qsofa')).toBe(false);
-    const qsofaPend = resumo.pendentesDados.find((f) => f.ferramentaId === 'qsofa');
-    expect(qsofaPend).toBeDefined();
-    expect(qsofaPend!.resultado).toBeUndefined();
+    expect(resumo.elegiveisCalculadas.some((f) => f.ferramentaId === 'rcri')).toBe(false);
+    const rcriPend = resumo.pendentesDados.find((f) => f.ferramentaId === 'rcri');
+    expect(rcriPend).toBeDefined();
+    expect(rcriPend!.resultado).toBeUndefined();
   });
 
   it('Cenário C (Inválido): bloqueia NaN pós-cálculo e impede resultado obsoleto', () => {
-    updateGeneralData({ idade: 50, fr: 22, pas: 95, gcs: 14 });
-    updateGeneralData({ pas: Number.NaN });
+    updateGeneralData({
+      idade: 50,
+      creatinina: 1.0,
+      rcri_cirurgia_alto_risco: false,
+      rcri_doenca_isquemica: false,
+      rcri_insuficiencia_cardiaca: false,
+      rcri_doenca_cerebrovascular: false,
+      rcri_diabetes_insulina: false,
+    });
+    updateGeneralData({ creatinina: Number.NaN });
 
     const resumo = avaliarContextoClinico(getPatientSession());
-    expect(resumo.elegiveisCalculadas.some((f) => f.ferramentaId === 'qsofa')).toBe(false);
-    expect(resumo.pendentesDados.some((f) => f.ferramentaId === 'qsofa')).toBe(true);
+    expect(resumo.elegiveisCalculadas.some((f) => f.ferramentaId === 'rcri')).toBe(false);
+    expect(resumo.pendentesDados.some((f) => f.ferramentaId === 'rcri')).toBe(true);
   });
 
   it('Cenário D (Negativo explícito vs Não avaliado): alertas e SOAP preservam distinção', () => {

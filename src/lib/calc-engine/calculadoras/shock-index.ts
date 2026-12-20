@@ -75,8 +75,13 @@ export const shockIndex: Calculadora = {
   versao: 'Allgöwer 1967',
   ultimaRevisao: '2026-11-14',
   validar: (dados) => {
-    if ((dados.pas as number) <= 0) return ['PAS deve ser maior que zero.'];
-    if ((dados.fc as number) < 0) return ['FC não pode ser negativa.'];
-    return [];
+    const erros: string[] = [];
+    if (typeof dados.pas !== 'number' || !Number.isFinite(dados.pas) || dados.pas <= 0) {
+      erros.push('PAS deve ser numérica, finita e maior que zero.');
+    }
+    if (typeof dados.fc !== 'number' || !Number.isFinite(dados.fc) || dados.fc < 0) {
+      erros.push('FC deve ser numérica, finita e não negativa.');
+    }
+    return erros;
   },
 };

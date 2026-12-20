@@ -62,9 +62,15 @@ export const anionGap: Calculadora = {
   ultimaRevisao: '2026-09-22',
   validar: (dados) => {
     const erros: string[] = [];
-    if ((dados.sodio as number) <= 0) erros.push('Sódio deve ser maior que zero.');
-    if ((dados.cloro as number) < 0) erros.push('Cloro não pode ser negativo.');
-    if ((dados.hco3 as number) < 0) erros.push('HCO₃⁻ não pode ser negativo.');
+    if (typeof dados.sodio !== 'number' || !Number.isFinite(dados.sodio) || dados.sodio <= 0) {
+      erros.push('Sódio deve ser numérico, finito e maior que zero.');
+    }
+    if (typeof dados.cloro !== 'number' || !Number.isFinite(dados.cloro) || dados.cloro < 0) {
+      erros.push('Cloro deve ser numérico, finito e não negativo.');
+    }
+    if (typeof dados.hco3 !== 'number' || !Number.isFinite(dados.hco3) || dados.hco3 < 0) {
+      erros.push('HCO₃⁻ deve ser numérico, finito e não negativo.');
+    }
     return erros;
   },
 };

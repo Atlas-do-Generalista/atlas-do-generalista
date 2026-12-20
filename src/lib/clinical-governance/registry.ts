@@ -23,7 +23,7 @@ export const evidenceRegistry: Readonly<Record<string, RegistroEvidencia>> = {
   },
   'sepsis-3-qsofa': {
     id: 'sepsis-3-qsofa',
-    nome: 'Consensus de Sepse-3 / qSOFA',
+    nome: 'Consensus de Sepse-3 (referência histórica do qSOFA)',
     referenciaBibliografica:
       'Singer M, et al. The Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3). JAMA. 2016;315(8):801-810.',
     doi: '10.1001/jama.2016.0287',
@@ -31,10 +31,11 @@ export const evidenceRegistry: Readonly<Record<string, RegistroEvidencia>> = {
     populacaoValidacao:
       'Adultos com suspeita ou confirmação de infecção fora da unidade de terapia intensiva.',
     contextoClinico:
-      'Diagnóstico e triagem inicial de sepse; não usar o qSOFA isoladamente.',
+      'Referência histórica e científica. O qSOFA NÃO integra mais o catálogo operacional do Atlas; a Surviving Sepsis Campaign 2026 recomenda NEWS/NEWS2, MEWS ou SIRS em preferência ao qSOFA como ferramenta isolada de rastreamento.',
     limitacoes: [
       'qSOFA isolado tem sensibilidade limitada.',
       'Não substitui SOFA completo ou reavaliação clínica seriada.',
+      'Ferramenta removida do produto em 2026; mantida apenas como registro histórico.',
     ],
     dataCadastro: '2026-12-16',
     versao: 'Sepsis-3 2016',
@@ -174,18 +175,6 @@ export const clinicalRuleRegistry: Readonly<Record<string, RegistroRegraClinica>
     limitacoes: ['Escala 1 nesta implementação.'],
     dataCadastro: '2026-12-16',
     versao: 'NEWS2',
-  },
-  qsofa: {
-    id: 'qsofa',
-    nome: 'qSOFA',
-    tipo: 'criterio_gravidade',
-    criticidade: 'alta',
-    evidenciaIds: ['sepsis-3-qsofa'],
-    statusRevisao: 'pendente_revisao',
-    contextoClinico: 'Triagem de provável sepse em adultos.',
-    limitacoes: ['Não deve ser usado isoladamente para excluir sepse.'],
-    dataCadastro: '2026-12-16',
-    versao: 'Sepsis-3 2016',
   },
   'sofa-2': {
     id: 'sofa-2',

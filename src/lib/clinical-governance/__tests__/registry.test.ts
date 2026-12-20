@@ -76,7 +76,7 @@ describe('Governança científica e rastreabilidade clínica', () => {
   });
 
   it('associa metadados das calculadoras a registros do catálogo', () => {
-    for (const calculatorId of ['news2', 'qsofa', 'sofa-2', 'ciwa-ar']) {
+    for (const calculatorId of ['news2', 'sofa-2', 'ciwa-ar']) {
       const calculator = calculatorRegistry.find((item) => item.id === calculatorId);
       expect(calculator).toBeDefined();
       expect(calculator?.evidenciaIds?.length).toBeGreaterThan(0);

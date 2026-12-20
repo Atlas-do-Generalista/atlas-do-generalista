@@ -77,7 +77,7 @@ Foi adicionado `cloro` ao contexto compartilhado.
 - FeUreia tem utilidade limitada para separar lesão renal pré-renal de intrínseca e não deve ser usada isoladamente.
 - RCRI é perioperatório, para cirurgia não cardíaca; não é um escore cardiovascular geral.
 - Pádua foi derivado para pacientes clínicos hospitalizados; risco hemorrágico e contraindicações à profilaxia precisam ser avaliados separadamente.
-- qSOFA não é adicionado nesta atualização; as recomendações contemporâneas da Surviving Sepsis Campaign 2026 favorecem NEWS/NEWS2, MEWS ou SIRS em vez de qSOFA como ferramenta única de triagem hospitalar.
+- qSOFA não é adicionado nesta atualização; as recomendações contemporâneas da Surviving Sepsis Campaign 2026 favorecem NEWS/NEWS2, MEWS ou SIRS em vez de qSOFA como ferramenta única de triagem hospitalar. O qSOFA foi removido do catálogo operacional do Atlas; a menção permanece apenas como registro histórico.
 
 ## Fontes primárias / referências de implementação
 
