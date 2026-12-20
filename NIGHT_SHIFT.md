@@ -114,7 +114,7 @@
 | Momento | Arquivos | Testes | Build |
 |---|---|---|---|
 | Inicial (origin/main) | 50 | 523 | OK |
-| Checkpoint atual | 68 | **813** | OK (17 páginas) |
+| Checkpoint atual | 69 | **821** | OK (17 páginas) |
 
 Executados: `npm test`, `npm run build`, `npx vitest run` por suíte.
 
@@ -122,7 +122,7 @@ Cobertura (`npm run test:coverage`, v8): **84,31% statements / 78,19% branches**
 O IMC passou de 54% para **100%** (fronteiras OMS + validação) e a análise
 gasométrica de ~68% para **82,5%** (cenários de Winter, compensações, mistos,
 oxigenação e lactato) e o composer do resumo clínico de ~70% para **100%**.
-Ainda abaixo de 70%: SOFA-2 (oráculo depende do texto primário do consenso).
+SOFA-2: testes de propriedade (monotonicidade por domínio) elevam para ~71%; o oráculo exato depende do texto primário do consenso, inacessível neste ambiente.
 
 ## 8. Decisões
 
