@@ -13,11 +13,6 @@ function fmtNum(val: unknown, decimals = 1): string {
     : val.toFixed(decimals).replace('.', ',');
 }
 
-function escapeOrEmpty(val: unknown): string {
-  if (val === null || val === undefined || val === '') return 'não informado';
-  return String(val);
-}
-
 /**
  * Compõe o Resumo Clínico Estruturado para prontuário a partir dos dados e resultados calculados.
  */
