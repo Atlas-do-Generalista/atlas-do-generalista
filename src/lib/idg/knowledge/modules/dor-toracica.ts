@@ -118,7 +118,7 @@ export const HYPOTHESES_DOR_TORACICA: ClinicalHypothesisDef[] = [
         caveats: 'Sensibilidade e especificidade > 98-99%. Se contraindicação absoluta por instabilidade grave, Ecocardiograma Transesofágico (ETE) na sala de emergência.',
       },
     ],
-    relevantQuestionIds: ['q_carater_inicio_dor', 'q_irradiacao_dorso', 'q_assimetria_pulsos', 'q_antecedente_aorta_marfan'],
+    relevantQuestionIds: ['q_carater_inicio_dor', 'q_irradiacao_dorso', 'q_assimetria_pulsos'],
     relevantTestIds: ['angiotc_aorta_toracoabdominal', 'ecocardiograma_transesofagico', 'd_dimero_alta_sensibilidade'],
     clinicalReferences: [
       'Erbel R, et al. 2014 ESC Guidelines on the diagnosis and treatment of aortic diseases. Eur Heart J. 2014;35(41):2873-2926.',
@@ -661,6 +661,24 @@ export const QUESTIONS_DOR_TORACICA: DiagnosticQuestionDef[] = [
     discriminatesBetween: ['dor_musculoesqueletica_torax', 'sca'],
     category: 'exame_fisico',
     priority: 'moderada',
+  },
+  {
+    id: 'q_abolicao_murmurio_timpanismo',
+    text: 'Há murmúrio vesicular abolido unilateral com timpanismo à percussão, especialmente com instabilidade?',
+    targetFindingId: 'abolicao_murmurio_e_timpanismo',
+    clinicalUtility: 'Sugere pneumotórax hipertensivo: não aguardar imagem se instável.',
+    discriminatesBetween: ['pneumotorax_hipertensivo'],
+    category: 'exame_fisico',
+    priority: 'critica',
+  },
+  {
+    id: 'q_enfisema_subcutaneo',
+    text: 'Há crepitação à palpação do pescoço (enfisema subcutâneo)?',
+    targetFindingId: 'enfisema_subcutaneo_cervical',
+    clinicalUtility: 'Sugere ruptura esofágica ou pneumotórax/lesão de via aérea.',
+    discriminatesBetween: ['ruptura_esofagica'],
+    category: 'exame_fisico',
+    priority: 'critica',
   },
 ];
 

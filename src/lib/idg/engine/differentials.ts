@@ -19,10 +19,12 @@ import {
 import { analyzeProblemGroups } from './cross-synthesis';
 
 /**
- * Identifica o sexo informado no contexto estruturado ou explicitamente descrito.
- * Não infere sexo a partir de pronomes, nome ou aparência; dado ausente permanece desconhecido.
+ * Sexo informado no contexto estruturado do paciente.
+ *
+ * Decisões que eliminam hipóteses perigosas ou perguntas usam APENAS este dado.
+ * Texto livre (ex.: "acompanhado pela mulher") nunca suprime conteúdo clínico.
  */
-export function inferPatientSex(state: IDGState): 'masculino' | 'feminino' | 'outro' | 'desconhecido' {
+export function structuredPatientSex(state: IDGState): 'masculino' | 'feminino' | 'outro' | 'desconhecido' {
   const normalize = (value: unknown) =>
     String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
@@ -30,14 +32,6 @@ export function inferPatientSex(state: IDGState): 'masculino' | 'feminino' | 'ou
   if (/^(masculino|m|male)$/.test(structured)) return 'masculino';
   if (/^(feminino|f|female)$/.test(structured)) return 'feminino';
   if (/^(outro|intersexo|nao aplicavel)$/.test(structured)) return 'outro';
-
-  const description = normalize(state.freeTextDescription);
-  if (/\bsexo\s*(?:biologico\s*)?masculin[oa]\b|\bpaciente\s+masculin[oa]\b|\bhomem\b/.test(description)) {
-    return 'masculino';
-  }
-  if (/\bsexo\s*(?:biologico\s*)?feminin[oa]\b|\bpaciente\s+feminin[oa]\b|\bmulher\b/.test(description)) {
-    return 'feminino';
-  }
   return 'desconhecido';
 }
 
@@ -56,7 +50,7 @@ export function evaluateHypotheses(state: IDGState): {
     extraSharedIds,
     state.userInitialHypotheses || [],
   );
-  const patientSex = inferPatientSex(state);
+  const patientSex = structuredPatientSex(state);
   const clinicallyApplicableDefs = patientSex === 'masculino'
     ? candidateDefs.filter((def) => def.id !== 'gravidez_ectopica_rota')
     : candidateDefs;

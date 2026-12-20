@@ -701,6 +701,15 @@ export const QUESTIONS_DOR_ABDOMINAL: DiagnosticQuestionDef[] = [
     category: 'antecedente',
     priority: 'alta',
   },
+  {
+    id: 'q_pneumoperitonio',
+    text: 'A imagem mostra pneumoperitônio (ar livre) ou há sinais de peritonite generalizada?',
+    targetFindingId: 'pneumoperitonio_exame_imagem',
+    clinicalUtility: 'Sugere perfuração de víscera oca: avaliação cirúrgica imediata.',
+    discriminatesBetween: ['perfuracao_viscera_oca'],
+    category: 'exame_fisico',
+    priority: 'critica',
+  },
 ];
 
 export const TESTS_DOR_ABDOMINAL: DiagnosticTestDef[] = [

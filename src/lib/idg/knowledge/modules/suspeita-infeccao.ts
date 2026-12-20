@@ -87,7 +87,7 @@ export const HYPOTHESES_SUSPEITA_INFECCAO: ClinicalHypothesisDef[] = [
       },
     ],
     relevantQuestionIds: ['q_foco_sintomas_especificos', 'q_disfuncao_urina_consciencia', 'q_tempo_enchimento_capilar', 'q_dispositivos_invasivos'],
-    relevantTestIds: ['lactato_gasometria', 'hemoculturas_pareadas', 'hemograma_leucograma', 'funcao_renal_eletrolitos'],
+    relevantTestIds: ['lactato_gasometria_sepse', 'hemoculturas_pareadas', 'hemograma_leucograma', 'funcao_renal_eletrolitos'],
     clinicalReferences: [
       'Singer M, et al. The Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3). JAMA. 2016;315(8):801-810.',
       'Evans L, et al. Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021. Intensive Care Med. 2021;47(11):1181-1247.',
@@ -363,6 +363,15 @@ export const QUESTIONS_SUSPEITA_INFECCAO: DiagnosticQuestionDef[] = [
     category: 'antecedente',
     priority: 'critica',
   },
+  {
+    id: 'q_angioedema_estridor',
+    text: 'Há angioedema, urticária ou estridor associados?',
+    targetFindingId: 'angioedema_urticaria_ou_estridor',
+    clinicalUtility: 'Aumenta a especificidade de anafilaxia: adrenalina imediata.',
+    discriminatesBetween: ['anafilaxia_mimetizador_sepse'],
+    category: 'sinal_alarme',
+    priority: 'critica',
+  },
 ];
 
 export const TESTS_SUSPEITA_INFECCAO: DiagnosticTestDef[] = [
@@ -380,7 +389,7 @@ export const TESTS_SUSPEITA_INFECCAO: DiagnosticTestDef[] = [
     reference: 'Surviving Sepsis Campaign Guidelines 2021.',
   },
   {
-    id: 'lactato_gasometria',
+    id: 'lactato_gasometria_sepse',
     name: 'Lactato Sérico Inicial (Gasometria / Dosagem Bioquímica)',
     targetHypothesisIds: ['sepse_choque_septico'],
     relevantFindingsProvided: ['lactato_serico_elevado'],

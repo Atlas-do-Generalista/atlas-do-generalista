@@ -370,7 +370,12 @@ export function getPatientSession(): PatientSessionState {
     parsed = JSON.parse(raw);
     sanitized = validateAndSanitizeSessionState(parsed);
   } catch (error) {
-    console.warn('[PatientState] Erro ao recuperar sessão do sessionStorage. Reinicializando.', error);
+    // Não registrar o objeto de erro: mensagens de JSON.parse podem conter
+    // trecho do conteúdo bruto, que inclui dados clínicos do paciente.
+    console.warn(
+      '[PatientState] Sessão do sessionStorage inválida. Reinicializando.',
+      error instanceof Error ? error.name : 'erro desconhecido',
+    );
     const fresh = createEmptyPatientSession();
     savePatientSession(fresh);
     return fresh;

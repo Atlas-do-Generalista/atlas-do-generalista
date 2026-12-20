@@ -44,6 +44,18 @@ import {
   TESTS_SINCOPE,
   SAFETY_ALERTS_SINCOPE,
 } from './modules/sincope';
+import {
+  HYPOTHESES_CHOQUE,
+  QUESTIONS_CHOQUE,
+  TESTS_CHOQUE,
+  SAFETY_ALERTS_CHOQUE,
+} from './modules/choque';
+import {
+  HYPOTHESES_DISPNEIA,
+  QUESTIONS_DISPNEIA,
+  TESTS_DISPNEIA,
+  SAFETY_ALERTS_DISPNEIA,
+} from './modules/dispneia';
 
 export interface KnowledgeModuleMetadata {
   id: string;
@@ -65,6 +77,8 @@ export class IDGKnowledgeRegistry {
     ...HYPOTHESES_SUSPEITA_INFECCAO,
     ...HYPOTHESES_PALPITACOES,
     ...HYPOTHESES_SINCOPE,
+    ...HYPOTHESES_CHOQUE,
+    ...HYPOTHESES_DISPNEIA,
   ];
 
   private static questions: DiagnosticQuestionDef[] = [
@@ -74,6 +88,8 @@ export class IDGKnowledgeRegistry {
     ...QUESTIONS_SUSPEITA_INFECCAO,
     ...QUESTIONS_PALPITACOES,
     ...QUESTIONS_SINCOPE,
+    ...QUESTIONS_CHOQUE,
+    ...QUESTIONS_DISPNEIA,
   ];
 
   private static tests: DiagnosticTestDef[] = [
@@ -83,6 +99,8 @@ export class IDGKnowledgeRegistry {
     ...TESTS_SUSPEITA_INFECCAO,
     ...TESTS_PALPITACOES,
     ...TESTS_SINCOPE,
+    ...TESTS_CHOQUE,
+    ...TESTS_DISPNEIA,
   ];
 
   private static alerts: ClinicalSafetyAlert[] = [
@@ -92,6 +110,8 @@ export class IDGKnowledgeRegistry {
     ...SAFETY_ALERTS_SUSPEITA_INFECCAO,
     ...SAFETY_ALERTS_PALPITACOES,
     ...SAFETY_ALERTS_SINCOPE,
+    ...SAFETY_ALERTS_CHOQUE,
+    ...SAFETY_ALERTS_DISPNEIA,
   ];
 
   static getAllPresentations(): ClinicalPresentationDef[] {
@@ -260,6 +280,24 @@ export class IDGKnowledgeRegistry {
         reviewer: 'Pendente de revisão clínica independente',
         reviewedAt: '2026-12-20',
         referencesCount: 5,
+      },
+      {
+        id: 'choque',
+        title: 'Módulo 7: Choque / Hipoperfusão tecidual',
+        presentationId: 'choque',
+        version: '1.0.0',
+        reviewer: 'Pendente de revisão clínica independente',
+        reviewedAt: '2026-12-20',
+        referencesCount: 10,
+      },
+      {
+        id: 'dispneia',
+        title: 'Módulo 8: Dispneia / Falta de ar',
+        presentationId: 'dispneia',
+        version: '1.0.0',
+        reviewer: 'Pendente de revisão clínica independente',
+        reviewedAt: '2026-12-20',
+        referencesCount: 12,
       },
     ];
   }

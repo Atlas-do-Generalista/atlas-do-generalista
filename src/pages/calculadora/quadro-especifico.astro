@@ -1,1 +1,6 @@
-
+---
+// Rota reservada histórica: não há quadro específico implementado.
+// Redireciona para o índice do motor em vez de exibir página vazia.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+return Astro.redirect(`${base}/calculadora/`, 302);
+---

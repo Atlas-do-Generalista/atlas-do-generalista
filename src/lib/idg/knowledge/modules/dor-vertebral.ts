@@ -333,6 +333,55 @@ export const HYPOTHESES_DOR_VERTEBRAL: ClinicalHypothesisDef[] = [
     reviewer: 'Comitê Clínico de Ortopedia e Medicina da Família — Atlas do Generalista',
     knownLimitations: 'Sem sinais de alerta neurológico ou esfincteriano, exames de imagem urgentes não são indicados nas primeiras 4 a 6 semanas.',
   },
+  {
+    id: 'mielite_aguda',
+    name: 'Mielite Transversa Aguda / Compressão Medular Não Neoplásica',
+    presentationId: 'dor_vertebral',
+    category: 'condicao_grave',
+    dangerLevel: 'alto',
+    isTimeSensitive: true,
+    timeWindowDescription: 'Déficit motor progressivo e disfunção esfincteriana exigem avaliação e imagem urgentes.',
+    summaryRationale:
+      'Inflamação ou compressão da medula espinhal levando a déficit motor progressivo, nível sensitivo e disfunção esfincteriana. Causas tratáveis incluem compressão mecânica, causas autoimunes e infecciosas.',
+    riskFactors: ['Infecção recente', 'Doença autoimune', 'Esclerose múltipla', 'Vacinação recente', 'Trauma'],
+    redFlags: ['Paraparesia progressiva', 'Nível sensitivo', 'Retenção urinária', 'Bexiga neurogênica'],
+    favorableFindings: [
+      {
+        findingId: 'fraqueza_motora_mmii_progressiva',
+        findingLabel: 'Fraqueza progressiva de membros inferiores',
+        expectedState: 'presente',
+        impact: 'forte_favoravel',
+        rationale: 'Comprometimento de via motora medular.',
+      },
+      {
+        findingId: 'retencao_urinaria_ou_bexigoma',
+        findingLabel: 'Retenção urinária ou disfunção esfincteriana',
+        expectedState: 'presente',
+        impact: 'forte_favoravel',
+        rationale: 'Indica comprometimento medular ou de cauda equina.',
+      },
+      {
+        findingId: 'febre_com_dor_vertebral',
+        findingLabel: 'Febre associada à dor vertebral',
+        expectedState: 'presente',
+        impact: 'fraco_favoravel',
+        rationale: 'Pode indicar causa infecciosa; não exclui autoimune.',
+      },
+    ],
+    contraryFindings: [],
+    exclusionCriteria: [],
+    relevantQuestionIds: ['q_fraqueza_membros_marcha', 'q_controle_urinario_fecal', 'q_dor_percussao'],
+    relevantTestIds: ['rm_coluna_total_urgencia'],
+    clinicalReferences: [
+      'Frohman EM, Wingerchuk DM. Clinical practice. Transverse myelitis. N Engl J Med. 2010;363(6):564-572.',
+      'Scott TF, et al. Evidence-based guideline: clinical evaluation and treatment of transverse myelitis. Neurology. 2011;77(24):2128-2134.',
+    ],
+    version: '1.0.0',
+    lastReviewed: '2026-12-20',
+    reviewer: 'Pendente de revisão clínica independente',
+    knownLimitations: 'Diagnóstico etiológico exige imagem e investigação específica; não é exclusivo de causas autoimunes.',
+    statusRevisao: 'pendente_revisao',
+  },
 ];
 
 export const QUESTIONS_DOR_VERTEBRAL: DiagnosticQuestionDef[] = [
@@ -389,6 +438,15 @@ export const QUESTIONS_DOR_VERTEBRAL: DiagnosticQuestionDef[] = [
     discriminatesBetween: ['hematoma_epidural_espinhal', 'hernia_discal_aguda'],
     category: 'antecedente',
     priority: 'critica',
+  },
+  {
+    id: 'q_dor_percussao',
+    text: 'Há dor exquisita à percussão localizada da coluna?',
+    targetFindingId: 'dor_percussao_espinhosa_focal',
+    clinicalUtility: 'Sugere processo infeccioso, neoplásico ou inflamatório vertebral.',
+    discriminatesBetween: ['abscesso_epidural_espinhal', 'mielite_aguda'],
+    category: 'exame_fisico',
+    priority: 'alta',
   },
 ];
 
