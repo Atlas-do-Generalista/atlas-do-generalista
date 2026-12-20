@@ -1,0 +1,643 @@
+{
+  "schema_version": 1,
+  "run": {
+    "run_id": "EXEMPLO-READONLY",
+    "started_at": "2026-12-20T06:00:00Z",
+    "finished_at": "2026-12-20T06:00:42Z",
+    "repo_root": "/exemplo/atlas",
+    "git_sha": "0000000000000000000000000000000000000000",
+    "branch": "exemplo",
+    "mode": "read_only",
+    "domains_run": [
+      "engineering",
+      "calculators",
+      "idg",
+      "readability_contrast",
+      "design_system"
+    ],
+    "domains_succeeded": [
+      "readability_contrast",
+      "design_system"
+    ],
+    "domains_failed": [],
+    "domains_pending": [
+      "engineering",
+      "calculators",
+      "idg"
+    ],
+    "truncated_findings": 0,
+    "limits": {
+      "max_findings": 200,
+      "timeout_seconds": 120,
+      "auditor_timeout_seconds": 30
+    }
+  },
+  "summary": {
+    "findings": 3,
+    "by_severity": {
+      "high": 1,
+      "low": 1,
+      "medium": 1
+    },
+    "by_domain": {
+      "design_system": 1,
+      "readability_contrast": 2
+    },
+    "by_classification": {
+      "confirmed": 3
+    },
+    "comparison": {
+      "new": 3,
+      "recurring": 0,
+      "regressions": 0,
+      "fixed": 0,
+      "suppressed": 0,
+      "improvements": 0,
+      "rejected": 0
+    }
+  },
+  "comparison": {
+    "new": [
+      "NS-CON-e61b5269",
+      "NS-DS-e21a932e",
+      "NS-CON-88ce5e48"
+    ],
+    "recurring": [],
+    "regressions": [],
+    "fixed": [],
+    "suppressed": [],
+    "improvements": [],
+    "rejected": []
+  },
+  "domains": [
+    {
+      "domain": "readability_contrast",
+      "auditor": "contrast",
+      "status": "ok",
+      "findings_count": 2,
+      "note": ""
+    },
+    {
+      "domain": "design_system",
+      "auditor": "hardcoded_colors",
+      "status": "ok",
+      "findings_count": 1,
+      "note": ""
+    },
+    {
+      "domain": "engineering",
+      "auditor": "stub-engineering",
+      "status": "not_implemented",
+      "findings_count": 0,
+      "note": "Contrato definido; investigação profunda em sprint futura."
+    },
+    {
+      "domain": "calculators",
+      "auditor": "stub-calculators",
+      "status": "not_implemented",
+      "findings_count": 0,
+      "note": "Contrato definido; investigação profunda em sprint futura."
+    },
+    {
+      "domain": "idg",
+      "auditor": "stub-idg",
+      "status": "not_implemented",
+      "findings_count": 0,
+      "note": "Contrato definido; investigação profunda em sprint futura."
+    }
+  ],
+  "contracts": [
+    {
+      "domain": "engineering",
+      "title": "Engenharia e arquitetura",
+      "agent": "atlas-explorer",
+      "qwen_card": ".qwen/agents/atlas-explorer.md",
+      "atlas_card": ".atlas-autonomous/agents/coordinator.md",
+      "status": "pending",
+      "inputs": [
+        "src/**",
+        "scripts/**",
+        "package.json",
+        "tsconfig.json",
+        "docs/**"
+      ],
+      "outputs": [
+        "duplicação",
+        "acoplamento",
+        "código morto",
+        "pontos únicos de falha"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "calculators",
+      "title": "Calculadoras e integridade matemática",
+      "agent": "atlas-medical-auditor",
+      "qwen_card": ".qwen/agents/atlas-medical-auditor.md",
+      "atlas_card": ".atlas-autonomous/agents/medical-researcher.md",
+      "status": "pending",
+      "inputs": [
+        "src/lib/calc-engine/**",
+        "src/lib/clinical-fields/**"
+      ],
+      "outputs": [
+        "fórmula divergente",
+        "limite ausente",
+        "unidade inconsistente",
+        "oráculo independente ausente"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "idg",
+      "title": "IDG e segurança do raciocínio clínico",
+      "agent": "atlas-medical-auditor",
+      "qwen_card": ".qwen/agents/atlas-medical-auditor.md",
+      "atlas_card": ".atlas-autonomous/agents/medical-researcher.md",
+      "status": "pending",
+      "inputs": [
+        "src/lib/idg/**"
+      ],
+      "outputs": [
+        "falso negativo perigoso",
+        "fechamento prematuro",
+        "ausência interpretada como negativo",
+        "triggerMode inadequado"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "evidence",
+      "title": "Evidências científicas",
+      "agent": "atlas-medical-auditor",
+      "qwen_card": ".qwen/agents/atlas-medical-auditor.md",
+      "atlas_card": ".atlas-autonomous/agents/medical-researcher.md",
+      "status": "pending",
+      "inputs": [
+        "src/lib/clinical-governance/**",
+        "docs/**"
+      ],
+      "outputs": [
+        "referência ausente",
+        "referência não rastreável",
+        "versão desatualizada"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "medical_content",
+      "title": "Conteúdo médico",
+      "agent": "atlas-medical-auditor",
+      "qwen_card": ".qwen/agents/atlas-medical-auditor.md",
+      "atlas_card": ".atlas-autonomous/agents/medical-researcher.md",
+      "status": "pending",
+      "inputs": [
+        "src/content/**"
+      ],
+      "outputs": [
+        "unidade inconsistente",
+        "contraindicação ausente",
+        "recomendação categórica sem referência"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "ux_accessibility",
+      "title": "UX, acessibilidade e responsividade",
+      "agent": "atlas-developer",
+      "qwen_card": ".qwen/agents/atlas-developer.md",
+      "atlas_card": ".atlas-autonomous/agents/developer.md",
+      "status": "pending",
+      "inputs": [
+        "src/pages/**",
+        "src/components/**",
+        "src/assets/**"
+      ],
+      "outputs": [
+        "overflow",
+        "alvo de toque pequeno",
+        "navegação por teclado quebrada",
+        "estado de foco ausente"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "pediatrics_obstetrics",
+      "title": "Pediatria e gestação",
+      "agent": "atlas-medical-auditor",
+      "qwen_card": ".qwen/agents/atlas-medical-auditor.md",
+      "atlas_card": ".atlas-autonomous/agents/medical-researcher.md",
+      "status": "pending",
+      "inputs": [
+        "src/lib/pediatrics/**",
+        "src/pages/calculadora/crianca.astro",
+        "src/pages/calculadora/gestacao.astro",
+        "docs/pediatria/**"
+      ],
+      "outputs": [
+        "faixa etária inadequada",
+        "curva OMS divergente",
+        "limite gestacional ausente"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "security_privacy",
+      "title": "Segurança e privacidade",
+      "agent": "atlas-security-auditor",
+      "qwen_card": ".qwen/agents/atlas-security-auditor.md",
+      "atlas_card": ".atlas-autonomous/agents/security-auditor.md",
+      "status": "pending",
+      "inputs": [
+        "src/**",
+        "astro.config.mjs",
+        ".github/workflows/**"
+      ],
+      "outputs": [
+        "XSS",
+        "segredo exposto",
+        "dado clínico transmitido",
+        "permissão excessiva"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "design_system",
+      "title": "Design system e consistência visual",
+      "agent": "atlas-developer",
+      "qwen_card": ".qwen/agents/atlas-developer.md",
+      "atlas_card": ".atlas-autonomous/agents/developer.md",
+      "status": "implemented",
+      "auditor": "hardcoded_colors",
+      "inputs": [
+        "src/assets/custom.css",
+        "src/pages/**",
+        "src/components/**"
+      ],
+      "outputs": [
+        "cor fora de token",
+        "raio inconsistente",
+        "peso tipográfico excessivo"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "readability_contrast",
+      "title": "Legibilidade e contraste",
+      "agent": "atlas-developer",
+      "qwen_card": ".qwen/agents/atlas-developer.md",
+      "atlas_card": ".atlas-autonomous/agents/developer.md",
+      "status": "implemented",
+      "auditor": "contrast",
+      "inputs": [
+        "src/assets/custom.css",
+        "src/pages/**",
+        "src/components/**"
+      ],
+      "outputs": [
+        "par text/fundo abaixo de WCAG AA",
+        "token de tema invertido usado como texto",
+        "alerta clínico ilegível"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "forms_components",
+      "title": "Formulários e componentes interativos",
+      "agent": "atlas-developer",
+      "qwen_card": ".qwen/agents/atlas-developer.md",
+      "atlas_card": ".atlas-autonomous/agents/developer.md",
+      "status": "pending",
+      "inputs": [
+        "src/pages/calculadora/**"
+      ],
+      "outputs": [
+        "campo sem label",
+        "erro não associado",
+        "botão sem funcionalidade",
+        "dado perdido"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "NS-CON-e61b5269",
+      "fingerprint": "e61b52698828aac6441c56c6ea59c711d749dd0424b6c2e452e7e0f102857eb3",
+      "domain": "readability_contrast",
+      "rule": "contrast-component-pair",
+      "title": "Contraste insuficiente: cabeçalho de seção (exemplo)",
+      "description": "Texto branco sobre superfície clara no tema claro.",
+      "evidence": "componente-exemplo.astro:42",
+      "files": [
+        {
+          "path": "componente-exemplo.astro",
+          "line": 42
+        }
+      ],
+      "severity": "high",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir o componente no tema claro e inspecionar a cor computada.",
+      "acceptance": [
+        "Razão >= 4.5:1",
+        "Teste de regressão de contraste"
+      ],
+      "page": "Exemplo",
+      "component": "Cabeçalho de seção",
+      "theme": "light",
+      "viewport": null,
+      "state": null,
+      "text_color": "#ffffff",
+      "background_color": "#fdfbf7",
+      "contrast_ratio": 1.03,
+      "wcag": "1.4.3",
+      "root_cause": "Token de superfície usado como cor de texto.",
+      "regression_extent": null,
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-DS-e21a932e",
+      "fingerprint": "e21a932e138e73fdce49397b0de67557317ce11b1812a035f68b6aa1ccd12f73",
+      "domain": "design_system",
+      "rule": "hardcoded-color",
+      "title": "Cor hardcoded fora do design system: #ff00aa em exemplo.astro",
+      "description": "1 ocorrência de cor literal sem token semântico.",
+      "evidence": "exemplo.astro:10",
+      "files": [
+        {
+          "path": "exemplo.astro",
+          "line": 10
+        }
+      ],
+      "severity": "low",
+      "confidence": "confirmed",
+      "impact": "maintainability",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Buscar #ff00aa no arquivo.",
+      "acceptance": [
+        "Substituir por token semântico."
+      ],
+      "page": null,
+      "component": null,
+      "theme": "light+dark",
+      "viewport": null,
+      "state": null,
+      "text_color": null,
+      "background_color": null,
+      "contrast_ratio": null,
+      "wcag": null,
+      "root_cause": "Valor literal em vez de variável.",
+      "regression_extent": null,
+      "priority": 80,
+      "priority_label": "P4"
+    },
+    {
+      "id": "NS-CON-88ce5e48",
+      "fingerprint": "88ce5e480051464cd0b42e6dbaeaa99e84afa01f49d810514adfbb80c2f4b75b",
+      "domain": "readability_contrast",
+      "rule": "contrast-token-pair",
+      "title": "Contraste não verificável: alerta de atenção (exemplo)",
+      "description": "Token composto não resolvido estaticamente.",
+      "evidence": "tokens-exemplo.css",
+      "files": [
+        {
+          "path": "tokens-exemplo.css",
+          "line": null
+        }
+      ],
+      "severity": "medium",
+      "confidence": "unverifiable",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Inspecionar o token no CSS computado.",
+      "acceptance": [
+        "Resolver o token ou documentar a exceção normativa."
+      ],
+      "page": null,
+      "component": null,
+      "theme": "dark",
+      "viewport": null,
+      "state": null,
+      "text_color": null,
+      "background_color": null,
+      "contrast_ratio": null,
+      "wcag": "1.4.3",
+      "root_cause": null,
+      "regression_extent": null,
+      "priority": 60,
+      "priority_label": "P4"
+    }
+  ],
+  "backlog": [
+    {
+      "id": "NS-CON-e61b5269",
+      "title": "Contraste insuficiente: cabeçalho de seção (exemplo)",
+      "domain": "readability_contrast",
+      "severity": "high",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-DS-e21a932e",
+      "title": "Cor hardcoded fora do design system: #ff00aa em exemplo.astro",
+      "domain": "design_system",
+      "severity": "low",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 80,
+      "priority_label": "P4"
+    },
+    {
+      "id": "NS-CON-88ce5e48",
+      "title": "Contraste não verificável: alerta de atenção (exemplo)",
+      "domain": "readability_contrast",
+      "severity": "medium",
+      "confidence": "unverifiable",
+      "effort": "small",
+      "priority": 60,
+      "priority_label": "P4"
+    }
+  ],
+  "limitations": [
+    "Validação em navegador (Playwright/axe-core) não executada neste ambiente; a verificação de contraste é programática a partir de tokens e CSS.",
+    "Cores com transparência, gradientes ou overlays não resolvíveis estaticamente são marcadas como não verificáveis, nunca aprovadas.",
+    "Os domínios marcados como pending não foram investigados e não devem ser lidos como 'sem findings'.",
+    "O Night Shift não altera código de produção nesta sprint; findings são registros, não correções."
+  ]
+}

@@ -1,0 +1,1461 @@
+{
+  "schema_version": 1,
+  "run": {
+    "run_id": "20261220T060200Z",
+    "started_at": "2026-12-20T06:51:27Z",
+    "finished_at": "2026-12-20T06:51:27Z",
+    "repo_root": "/home/jpedrolelisf/Documentos/Projetos/atlas-do-generalista",
+    "git_sha": "ad14fd56b6d1e1021dcf720e6a5ece7903ca052d",
+    "branch": "feat/night-shift-foundation",
+    "mode": "read_only",
+    "domains_run": [
+      "engineering",
+      "calculators",
+      "idg",
+      "evidence",
+      "medical_content",
+      "ux_accessibility",
+      "pediatrics_obstetrics",
+      "security_privacy",
+      "design_system",
+      "readability_contrast",
+      "forms_components"
+    ],
+    "domains_succeeded": [
+      "design_system",
+      "readability_contrast"
+    ],
+    "domains_failed": [],
+    "domains_pending": [
+      "calculators",
+      "engineering",
+      "evidence",
+      "forms_components",
+      "idg",
+      "medical_content",
+      "pediatrics_obstetrics",
+      "security_privacy",
+      "ux_accessibility"
+    ],
+    "truncated_findings": 0,
+    "limits": {
+      "max_findings": 200,
+      "timeout_seconds": 120,
+      "auditor_timeout_seconds": 30
+    }
+  },
+  "summary": {
+    "findings": 18,
+    "by_severity": {
+      "high": 8,
+      "medium": 10
+    },
+    "by_domain": {
+      "readability_contrast": 18
+    },
+    "by_classification": {
+      "confirmed": 18
+    },
+    "comparison": {
+      "new": 18,
+      "recurring": 0,
+      "regressions": 0,
+      "fixed": 0,
+      "suppressed": 0,
+      "improvements": 0,
+      "rejected": 0
+    }
+  },
+  "comparison": {
+    "new": [
+      "NS-CON-06f653af",
+      "NS-CON-156bea24",
+      "NS-CON-164ce7b0",
+      "NS-CON-1708f61d",
+      "NS-CON-1896e65e",
+      "NS-CON-1b2b2e0e",
+      "NS-CON-49507d05",
+      "NS-CON-54cfc954",
+      "NS-CON-669f700c",
+      "NS-CON-95b2f8b7",
+      "NS-CON-97058b9f",
+      "NS-CON-9d017dcc",
+      "NS-CON-a407653a",
+      "NS-CON-b346c52a",
+      "NS-CON-b42fa42c",
+      "NS-CON-e415fd9d",
+      "NS-CON-e754d238",
+      "NS-CON-ee087dd2"
+    ],
+    "recurring": [],
+    "regressions": [],
+    "fixed": [],
+    "suppressed": [],
+    "improvements": [],
+    "rejected": []
+  },
+  "domains": [
+    {
+      "domain": "engineering",
+      "auditor": "stub-engineering",
+      "status": "not_implemented",
+      "findings_count": 0,
+      "note": "Contrato definido; investigação profunda será implementada em sprint futura."
+    },
+    {
+      "domain": "calculators",
+      "auditor": "stub-calculators",
+      "status": "not_implemented",
+      "findings_count": 0,
+      "note": "Contrato definido; investigação profunda será implementada em sprint futura."
+    },
+    {
+      "domain": "idg",
+      "auditor": "stub-idg",
+      "status": "not_implemented",
+      "findings_count": 0,
+      "note": "Contrato definido; investigação profunda será implementada em sprint futura."
+    },
+    {
+      "domain": "evidence",
+      "auditor": "stub-evidence",
+      "status": "not_implemented",
+      "findings_count": 0,
+      "note": "Contrato definido; investigação profunda será implementada em sprint futura."
+    },
+    {
+      "domain": "medical_content",
+      "auditor": "stub-medical_content",
+      "status": "not_implemented",
+      "findings_count": 0,
+      "note": "Contrato definido; investigação profunda será implementada em sprint futura."
+    },
+    {
+      "domain": "ux_accessibility",
+      "auditor": "stub-ux_accessibility",
+      "status": "not_implemented",
+      "findings_count": 0,
+      "note": "Contrato definido; investigação profunda será implementada em sprint futura."
+    },
+    {
+      "domain": "pediatrics_obstetrics",
+      "auditor": "stub-pediatrics_obstetrics",
+      "status": "not_implemented",
+      "findings_count": 0,
+      "note": "Contrato definido; investigação profunda será implementada em sprint futura."
+    },
+    {
+      "domain": "security_privacy",
+      "auditor": "stub-security_privacy",
+      "status": "not_implemented",
+      "findings_count": 0,
+      "note": "Contrato definido; investigação profunda será implementada em sprint futura."
+    },
+    {
+      "domain": "design_system",
+      "auditor": "hardcoded_colors",
+      "status": "ok",
+      "findings_count": 0,
+      "note": ""
+    },
+    {
+      "domain": "design_system",
+      "auditor": "emoji",
+      "status": "ok",
+      "findings_count": 0,
+      "note": ""
+    },
+    {
+      "domain": "design_system",
+      "auditor": "motion",
+      "status": "ok",
+      "findings_count": 0,
+      "note": ""
+    },
+    {
+      "domain": "readability_contrast",
+      "auditor": "contrast",
+      "status": "ok",
+      "findings_count": 18,
+      "note": ""
+    },
+    {
+      "domain": "forms_components",
+      "auditor": "stub-forms_components",
+      "status": "not_implemented",
+      "findings_count": 0,
+      "note": "Contrato definido; investigação profunda será implementada em sprint futura."
+    }
+  ],
+  "contracts": [
+    {
+      "domain": "engineering",
+      "title": "Engenharia e arquitetura",
+      "agent": "atlas-explorer",
+      "qwen_card": ".qwen/agents/atlas-explorer.md",
+      "atlas_card": ".atlas-autonomous/agents/coordinator.md",
+      "status": "pending",
+      "inputs": [
+        "src/**",
+        "scripts/**",
+        "package.json",
+        "tsconfig.json",
+        "docs/**"
+      ],
+      "outputs": [
+        "duplicação",
+        "acoplamento",
+        "código morto",
+        "pontos únicos de falha"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "calculators",
+      "title": "Calculadoras e integridade matemática",
+      "agent": "atlas-medical-auditor",
+      "qwen_card": ".qwen/agents/atlas-medical-auditor.md",
+      "atlas_card": ".atlas-autonomous/agents/medical-researcher.md",
+      "status": "pending",
+      "inputs": [
+        "src/lib/calc-engine/**",
+        "src/lib/clinical-fields/**"
+      ],
+      "outputs": [
+        "fórmula divergente",
+        "limite ausente",
+        "unidade inconsistente",
+        "oráculo independente ausente"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "idg",
+      "title": "IDG e segurança do raciocínio clínico",
+      "agent": "atlas-medical-auditor",
+      "qwen_card": ".qwen/agents/atlas-medical-auditor.md",
+      "atlas_card": ".atlas-autonomous/agents/medical-researcher.md",
+      "status": "pending",
+      "inputs": [
+        "src/lib/idg/**"
+      ],
+      "outputs": [
+        "falso negativo perigoso",
+        "fechamento prematuro",
+        "ausência interpretada como negativo",
+        "triggerMode inadequado"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "evidence",
+      "title": "Evidências científicas",
+      "agent": "atlas-medical-auditor",
+      "qwen_card": ".qwen/agents/atlas-medical-auditor.md",
+      "atlas_card": ".atlas-autonomous/agents/medical-researcher.md",
+      "status": "pending",
+      "inputs": [
+        "src/lib/clinical-governance/**",
+        "docs/**"
+      ],
+      "outputs": [
+        "referência ausente",
+        "referência não rastreável",
+        "versão desatualizada"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "medical_content",
+      "title": "Conteúdo médico",
+      "agent": "atlas-medical-auditor",
+      "qwen_card": ".qwen/agents/atlas-medical-auditor.md",
+      "atlas_card": ".atlas-autonomous/agents/medical-researcher.md",
+      "status": "pending",
+      "inputs": [
+        "src/content/**"
+      ],
+      "outputs": [
+        "unidade inconsistente",
+        "contraindicação ausente",
+        "recomendação categórica sem referência"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "ux_accessibility",
+      "title": "UX, acessibilidade e responsividade",
+      "agent": "atlas-developer",
+      "qwen_card": ".qwen/agents/atlas-developer.md",
+      "atlas_card": ".atlas-autonomous/agents/developer.md",
+      "status": "pending",
+      "inputs": [
+        "src/pages/**",
+        "src/components/**",
+        "src/assets/**"
+      ],
+      "outputs": [
+        "overflow",
+        "alvo de toque pequeno",
+        "navegação por teclado quebrada",
+        "estado de foco ausente"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "pediatrics_obstetrics",
+      "title": "Pediatria e gestação",
+      "agent": "atlas-medical-auditor",
+      "qwen_card": ".qwen/agents/atlas-medical-auditor.md",
+      "atlas_card": ".atlas-autonomous/agents/medical-researcher.md",
+      "status": "pending",
+      "inputs": [
+        "src/lib/pediatrics/**",
+        "src/pages/calculadora/crianca.astro",
+        "src/pages/calculadora/gestacao.astro",
+        "docs/pediatria/**"
+      ],
+      "outputs": [
+        "faixa etária inadequada",
+        "curva OMS divergente",
+        "limite gestacional ausente"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "security_privacy",
+      "title": "Segurança e privacidade",
+      "agent": "atlas-security-auditor",
+      "qwen_card": ".qwen/agents/atlas-security-auditor.md",
+      "atlas_card": ".atlas-autonomous/agents/security-auditor.md",
+      "status": "pending",
+      "inputs": [
+        "src/**",
+        "astro.config.mjs",
+        ".github/workflows/**"
+      ],
+      "outputs": [
+        "XSS",
+        "segredo exposto",
+        "dado clínico transmitido",
+        "permissão excessiva"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "design_system",
+      "title": "Design system e consistência visual",
+      "agent": "atlas-developer",
+      "qwen_card": ".qwen/agents/atlas-developer.md",
+      "atlas_card": ".atlas-autonomous/agents/developer.md",
+      "status": "implemented",
+      "auditor": "hardcoded_colors",
+      "inputs": [
+        "src/assets/custom.css",
+        "src/pages/**",
+        "src/components/**"
+      ],
+      "outputs": [
+        "cor fora de token",
+        "raio inconsistente",
+        "peso tipográfico excessivo"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "readability_contrast",
+      "title": "Legibilidade e contraste",
+      "agent": "atlas-developer",
+      "qwen_card": ".qwen/agents/atlas-developer.md",
+      "atlas_card": ".atlas-autonomous/agents/developer.md",
+      "status": "implemented",
+      "auditor": "contrast",
+      "inputs": [
+        "src/assets/custom.css",
+        "src/pages/**",
+        "src/components/**"
+      ],
+      "outputs": [
+        "par text/fundo abaixo de WCAG AA",
+        "token de tema invertido usado como texto",
+        "alerta clínico ilegível"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    },
+    {
+      "domain": "forms_components",
+      "title": "Formulários e componentes interativos",
+      "agent": "atlas-developer",
+      "qwen_card": ".qwen/agents/atlas-developer.md",
+      "atlas_card": ".atlas-autonomous/agents/developer.md",
+      "status": "pending",
+      "inputs": [
+        "src/pages/calculadora/**"
+      ],
+      "outputs": [
+        "campo sem label",
+        "erro não associado",
+        "botão sem funcionalidade",
+        "dado perdido"
+      ],
+      "forbidden": [
+        "editar arquivos de produção",
+        "executar comandos no repositório",
+        "fazer commit, push ou abrir PR",
+        "ampliar allowlists ou permissões",
+        "publicar conteúdo clínico",
+        "acessar dados reais de pacientes",
+        "incluir PII/PHI em relatórios",
+        "fazer merge"
+      ],
+      "output_schema": {
+        "domain": "str",
+        "status": "ok | not_implemented | failed",
+        "findings": "list[Finding]",
+        "note": "str"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "NS-CON-156bea24",
+      "fingerprint": "156bea24a6684ac90b4d784f9be94797b11ea24f20d129e2235416f9dde9498c",
+      "domain": "readability_contrast",
+      "rule": "inverted-surface-token-as-text",
+      "title": "Token de superfície usado como texto: --sl-color-white em alerta clínico (src/pages/calculadora/idg.astro)",
+      "description": "1 uso(s) de --sl-color-white como cor de texto em 'alerta clínico'. Esse token não representa a cor de texto e se inverte entre temas.",
+      "evidence": "src/pages/calculadora/idg.astro: linhas 1175",
+      "files": [
+        {
+          "path": "src/pages/calculadora/idg.astro",
+          "line": 1175
+        }
+      ],
+      "severity": "high",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página nos temas claro e escuro e inspecionar a cor computada do elemento.",
+      "acceptance": [
+        "Substituir por --sl-color-text ou token semântico de texto.",
+        "Adicionar teste de contraste do componente."
+      ],
+      "page": "idg.astro",
+      "component": "alerta clínico",
+      "theme": "light+dark",
+      "viewport": null,
+      "state": null,
+      "text_color": null,
+      "background_color": null,
+      "contrast_ratio": null,
+      "wcag": "1.4.3 Contraste (mínimo)",
+      "root_cause": "O Starlight inverte --sl-color-white entre temas: branco no claro e quase preto no escuro. Usá-lo como texto produz branco sobre superfície clara no tema claro e escuro sobre fundo escuro no escuro.",
+      "regression_extent": "Afeta todos os componentes que reutilizam o mesmo seletor/token.",
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-164ce7b0",
+      "fingerprint": "164ce7b0daec1d3e28195bce07e91711d1edaaac3350620cf50a95f3288e9be4",
+      "domain": "readability_contrast",
+      "rule": "inverted-surface-token-as-text",
+      "title": "Token de superfície usado como texto: --sl-color-gray-1 em alerta clínico (src/pages/calculadora/psiquiatria.astro)",
+      "description": "1 uso(s) de --sl-color-gray-1 como cor de texto em 'alerta clínico'. Esse token não representa a cor de texto e se inverte entre temas.",
+      "evidence": "src/pages/calculadora/psiquiatria.astro: linhas 1245",
+      "files": [
+        {
+          "path": "src/pages/calculadora/psiquiatria.astro",
+          "line": 1245
+        }
+      ],
+      "severity": "high",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página nos temas claro e escuro e inspecionar a cor computada do elemento.",
+      "acceptance": [
+        "Substituir por --sl-color-text ou token semântico de texto.",
+        "Adicionar teste de contraste do componente."
+      ],
+      "page": "psiquiatria.astro",
+      "component": "alerta clínico",
+      "theme": "light+dark",
+      "viewport": null,
+      "state": null,
+      "text_color": null,
+      "background_color": null,
+      "contrast_ratio": null,
+      "wcag": "1.4.3 Contraste (mínimo)",
+      "root_cause": "--sl-color-gray-1 é um token de SUPERFÍCIE, não de texto. No tema claro é quase branco e no escuro é quase preto, invertendo a legibilidade do conteúdo.",
+      "regression_extent": "Afeta todos os componentes que reutilizam o mesmo seletor/token.",
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-1708f61d",
+      "fingerprint": "1708f61d0bfdcd4b6bf64bca11609614804d80ccc6e25ca656fa9b46414c5e68",
+      "domain": "readability_contrast",
+      "rule": "inverted-surface-token-as-text",
+      "title": "Token de superfície usado como texto: --sl-color-gray-1 em alerta clínico (src/pages/calculadora/idg.astro)",
+      "description": "1 uso(s) de --sl-color-gray-1 como cor de texto em 'alerta clínico'. Esse token não representa a cor de texto e se inverte entre temas.",
+      "evidence": "src/pages/calculadora/idg.astro: linhas 1164",
+      "files": [
+        {
+          "path": "src/pages/calculadora/idg.astro",
+          "line": 1164
+        }
+      ],
+      "severity": "high",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página nos temas claro e escuro e inspecionar a cor computada do elemento.",
+      "acceptance": [
+        "Substituir por --sl-color-text ou token semântico de texto.",
+        "Adicionar teste de contraste do componente."
+      ],
+      "page": "idg.astro",
+      "component": "alerta clínico",
+      "theme": "light+dark",
+      "viewport": null,
+      "state": null,
+      "text_color": null,
+      "background_color": null,
+      "contrast_ratio": null,
+      "wcag": "1.4.3 Contraste (mínimo)",
+      "root_cause": "--sl-color-gray-1 é um token de SUPERFÍCIE, não de texto. No tema claro é quase branco e no escuro é quase preto, invertendo a legibilidade do conteúdo.",
+      "regression_extent": "Afeta todos os componentes que reutilizam o mesmo seletor/token.",
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-1b2b2e0e",
+      "fingerprint": "1b2b2e0e520656d38c5928cea9e433c41b8d933aafb381baf556002ad13363e9",
+      "domain": "readability_contrast",
+      "rule": "contrast-token-pair",
+      "title": "Contraste insuficiente: Alerta crítico (tema dark)",
+      "description": "--atlas-critical sobre --atlas-critical-soft = 4.20:1 (mínimo 4.5:1).",
+      "evidence": "--atlas-critical=#e5484d ; --atlas-critical-soft=#2e1a1a ; razão=4.20",
+      "files": [
+        {
+          "path": "src/assets/custom.css",
+          "line": null
+        }
+      ],
+      "severity": "high",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Calcular contraste de --atlas-critical sobre --atlas-critical-soft no tema dark.",
+      "acceptance": [
+        "Razão >= 4.5:1 no tema dark.",
+        "Teste automatizado cobre o par."
+      ],
+      "page": null,
+      "component": null,
+      "theme": "dark",
+      "viewport": null,
+      "state": null,
+      "text_color": "#e5484d",
+      "background_color": "#2e1a1a",
+      "contrast_ratio": 4.2,
+      "wcag": "1.4.3 Contraste (mínimo)",
+      "root_cause": "Combinação de tokens sem verificação de contraste.",
+      "regression_extent": null,
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-54cfc954",
+      "fingerprint": "54cfc954eb7f1635613a0d485dbd567340e7968dea06b683d53e7578a69c481c",
+      "domain": "readability_contrast",
+      "rule": "inverted-surface-token-as-text",
+      "title": "Token de superfície usado como texto: --sl-color-white em SOAP (src/pages/calculadora/idg.astro)",
+      "description": "2 uso(s) de --sl-color-white como cor de texto em 'SOAP'. Esse token não representa a cor de texto e se inverte entre temas.",
+      "evidence": "src/pages/calculadora/idg.astro: linhas 1852, 1860",
+      "files": [
+        {
+          "path": "src/pages/calculadora/idg.astro",
+          "line": 1852
+        }
+      ],
+      "severity": "high",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página nos temas claro e escuro e inspecionar a cor computada do elemento.",
+      "acceptance": [
+        "Substituir por --sl-color-text ou token semântico de texto.",
+        "Adicionar teste de contraste do componente."
+      ],
+      "page": "idg.astro",
+      "component": "SOAP",
+      "theme": "light+dark",
+      "viewport": null,
+      "state": null,
+      "text_color": null,
+      "background_color": null,
+      "contrast_ratio": null,
+      "wcag": "1.4.3 Contraste (mínimo)",
+      "root_cause": "O Starlight inverte --sl-color-white entre temas: branco no claro e quase preto no escuro. Usá-lo como texto produz branco sobre superfície clara no tema claro e escuro sobre fundo escuro no escuro.",
+      "regression_extent": "Afeta todos os componentes que reutilizam o mesmo seletor/token.",
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-9d017dcc",
+      "fingerprint": "9d017dcc3ee412304d68d89a4e82e4b9ef4e9f5f43fb88792c7c109fa1013dc0",
+      "domain": "readability_contrast",
+      "rule": "contrast-component-pair",
+      "title": "Contraste insuficiente: Alerta de segurança cognitiva: parágrafo (tema light)",
+      "description": "Texto #efe9df sobre fundo #f2e8d9 = 1.00:1.",
+      "evidence": "Alerta de segurança cognitiva: parágrafo: texto=#efe9df fundo=#f2e8d9 razão=1.00",
+      "files": [
+        {
+          "path": "src/pages/calculadora/idg.astro",
+          "line": null
+        }
+      ],
+      "severity": "high",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página IDG no tema indicado e inspecionar o componente.",
+      "acceptance": [
+        "Razão >= 4.5:1 no tema.",
+        "Teste de regressão de contraste."
+      ],
+      "page": "IDG",
+      "component": "Alerta de segurança cognitiva: parágrafo",
+      "theme": "light",
+      "viewport": null,
+      "state": null,
+      "text_color": "#efe9df",
+      "background_color": "#f2e8d9",
+      "contrast_ratio": 1.0,
+      "wcag": "1.4.3",
+      "root_cause": "Token de superfície/texto invertido entre temas.",
+      "regression_extent": null,
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-b346c52a",
+      "fingerprint": "b346c52a84b5901910c55895186bdcd238ee693f183873d8bc9d68579fe8461d",
+      "domain": "readability_contrast",
+      "rule": "inverted-surface-token-as-text",
+      "title": "Token de superfície usado como texto: --sl-color-gray-1 em alerta cognitivo (src/pages/calculadora/idg.astro)",
+      "description": "1 uso(s) de --sl-color-gray-1 como cor de texto em 'alerta cognitivo'. Esse token não representa a cor de texto e se inverte entre temas.",
+      "evidence": "src/pages/calculadora/idg.astro: linhas 1209",
+      "files": [
+        {
+          "path": "src/pages/calculadora/idg.astro",
+          "line": 1209
+        }
+      ],
+      "severity": "high",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página nos temas claro e escuro e inspecionar a cor computada do elemento.",
+      "acceptance": [
+        "Substituir por --sl-color-text ou token semântico de texto.",
+        "Adicionar teste de contraste do componente."
+      ],
+      "page": "idg.astro",
+      "component": "alerta cognitivo",
+      "theme": "light+dark",
+      "viewport": null,
+      "state": null,
+      "text_color": null,
+      "background_color": null,
+      "contrast_ratio": null,
+      "wcag": "1.4.3 Contraste (mínimo)",
+      "root_cause": "--sl-color-gray-1 é um token de SUPERFÍCIE, não de texto. No tema claro é quase branco e no escuro é quase preto, invertendo a legibilidade do conteúdo.",
+      "regression_extent": "Afeta todos os componentes que reutilizam o mesmo seletor/token.",
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-e415fd9d",
+      "fingerprint": "e415fd9d74cdcefcca32d8c91886a0f0de6bfcea3975e903fbbd3806e307a158",
+      "domain": "readability_contrast",
+      "rule": "contrast-component-pair",
+      "title": "Contraste insuficiente: Alerta de segurança cognitiva: parágrafo (tema dark)",
+      "description": "Texto #262421 sobre fundo #362a16 = 1.10:1.",
+      "evidence": "Alerta de segurança cognitiva: parágrafo: texto=#262421 fundo=#362a16 razão=1.10",
+      "files": [
+        {
+          "path": "src/pages/calculadora/idg.astro",
+          "line": null
+        }
+      ],
+      "severity": "high",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página IDG no tema indicado e inspecionar o componente.",
+      "acceptance": [
+        "Razão >= 4.5:1 no tema.",
+        "Teste de regressão de contraste."
+      ],
+      "page": "IDG",
+      "component": "Alerta de segurança cognitiva: parágrafo",
+      "theme": "dark",
+      "viewport": null,
+      "state": null,
+      "text_color": "#262421",
+      "background_color": "#362a16",
+      "contrast_ratio": 1.1,
+      "wcag": "1.4.3",
+      "root_cause": "Token de superfície/texto invertido entre temas.",
+      "regression_extent": null,
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-06f653af",
+      "fingerprint": "06f653afc65664e50a19b049e2c5aed5ded7a5405f5a1f3f6e7e875d066c58b2",
+      "domain": "readability_contrast",
+      "rule": "inverted-surface-token-as-text",
+      "title": "Token de superfície usado como texto: --sl-color-gray-1 em geral (src/pages/calculadora/condicao-atual.astro)",
+      "description": "6 uso(s) de --sl-color-gray-1 como cor de texto em 'geral'. Esse token não representa a cor de texto e se inverte entre temas.",
+      "evidence": "src/pages/calculadora/condicao-atual.astro: linhas 1702, 1789, 1916, 1945…",
+      "files": [
+        {
+          "path": "src/pages/calculadora/condicao-atual.astro",
+          "line": 1702
+        }
+      ],
+      "severity": "medium",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página nos temas claro e escuro e inspecionar a cor computada do elemento.",
+      "acceptance": [
+        "Substituir por --sl-color-text ou token semântico de texto.",
+        "Adicionar teste de contraste do componente."
+      ],
+      "page": "condicao-atual.astro",
+      "component": "geral",
+      "theme": "light+dark",
+      "viewport": null,
+      "state": null,
+      "text_color": null,
+      "background_color": null,
+      "contrast_ratio": null,
+      "wcag": "1.4.3 Contraste (mínimo)",
+      "root_cause": "--sl-color-gray-1 é um token de SUPERFÍCIE, não de texto. No tema claro é quase branco e no escuro é quase preto, invertendo a legibilidade do conteúdo.",
+      "regression_extent": "Afeta todos os componentes que reutilizam o mesmo seletor/token.",
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-1896e65e",
+      "fingerprint": "1896e65e0b47e7862080693b067ebba497b334f75dd3414df6b04c2e25fd4610",
+      "domain": "readability_contrast",
+      "rule": "inverted-surface-token-as-text",
+      "title": "Token de superfície usado como texto: --sl-color-white em geral (src/pages/calculadora/condicao-atual.astro)",
+      "description": "11 uso(s) de --sl-color-white como cor de texto em 'geral'. Esse token não representa a cor de texto e se inverte entre temas.",
+      "evidence": "src/pages/calculadora/condicao-atual.astro: linhas 1523, 1543, 1616, 1628…",
+      "files": [
+        {
+          "path": "src/pages/calculadora/condicao-atual.astro",
+          "line": 1523
+        }
+      ],
+      "severity": "medium",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página nos temas claro e escuro e inspecionar a cor computada do elemento.",
+      "acceptance": [
+        "Substituir por --sl-color-text ou token semântico de texto.",
+        "Adicionar teste de contraste do componente."
+      ],
+      "page": "condicao-atual.astro",
+      "component": "geral",
+      "theme": "light+dark",
+      "viewport": null,
+      "state": null,
+      "text_color": null,
+      "background_color": null,
+      "contrast_ratio": null,
+      "wcag": "1.4.3 Contraste (mínimo)",
+      "root_cause": "O Starlight inverte --sl-color-white entre temas: branco no claro e quase preto no escuro. Usá-lo como texto produz branco sobre superfície clara no tema claro e escuro sobre fundo escuro no escuro.",
+      "regression_extent": "Afeta todos os componentes que reutilizam o mesmo seletor/token.",
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-49507d05",
+      "fingerprint": "49507d053e6c94ea7ac18635f3bbbfeb00e344028bca45481516cfcaf673a841",
+      "domain": "readability_contrast",
+      "rule": "inverted-surface-token-as-text",
+      "title": "Token de superfície usado como texto: --sl-color-gray-1 em geral (src/pages/calculadora/psiquiatria.astro)",
+      "description": "1 uso(s) de --sl-color-gray-1 como cor de texto em 'geral'. Esse token não representa a cor de texto e se inverte entre temas.",
+      "evidence": "src/pages/calculadora/psiquiatria.astro: linhas 1235",
+      "files": [
+        {
+          "path": "src/pages/calculadora/psiquiatria.astro",
+          "line": 1235
+        }
+      ],
+      "severity": "medium",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página nos temas claro e escuro e inspecionar a cor computada do elemento.",
+      "acceptance": [
+        "Substituir por --sl-color-text ou token semântico de texto.",
+        "Adicionar teste de contraste do componente."
+      ],
+      "page": "psiquiatria.astro",
+      "component": "geral",
+      "theme": "light+dark",
+      "viewport": null,
+      "state": null,
+      "text_color": null,
+      "background_color": null,
+      "contrast_ratio": null,
+      "wcag": "1.4.3 Contraste (mínimo)",
+      "root_cause": "--sl-color-gray-1 é um token de SUPERFÍCIE, não de texto. No tema claro é quase branco e no escuro é quase preto, invertendo a legibilidade do conteúdo.",
+      "regression_extent": "Afeta todos os componentes que reutilizam o mesmo seletor/token.",
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-669f700c",
+      "fingerprint": "669f700c3bf4c93ff3423b67425545d223cefc5cef7d62586481174000f93eb4",
+      "domain": "readability_contrast",
+      "rule": "contrast-component-pair",
+      "title": "Contraste insuficiente: SOAP: cabeçalho e letra da seção (tema dark)",
+      "description": "Texto #17181c sobre fundo #1c1a18 = 1.02:1.",
+      "evidence": "SOAP: cabeçalho e letra da seção: texto=#17181c fundo=#1c1a18 razão=1.02",
+      "files": [
+        {
+          "path": "src/pages/calculadora/idg.astro",
+          "line": null
+        }
+      ],
+      "severity": "medium",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página IDG no tema indicado e inspecionar o componente.",
+      "acceptance": [
+        "Razão >= 4.5:1 no tema.",
+        "Teste de regressão de contraste."
+      ],
+      "page": "IDG",
+      "component": "SOAP: cabeçalho e letra da seção",
+      "theme": "dark",
+      "viewport": null,
+      "state": null,
+      "text_color": "#17181c",
+      "background_color": "#1c1a18",
+      "contrast_ratio": 1.02,
+      "wcag": "1.4.3",
+      "root_cause": "Token de superfície/texto invertido entre temas.",
+      "regression_extent": null,
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-95b2f8b7",
+      "fingerprint": "95b2f8b7d3a5c4006cd5c784253d373b76046892579110c74e96a71807c4a42e",
+      "domain": "readability_contrast",
+      "rule": "inverted-surface-token-as-text",
+      "title": "Token de superfície usado como texto: --sl-color-white em geral (src/pages/calculadora/crianca.astro)",
+      "description": "1 uso(s) de --sl-color-white como cor de texto em 'geral'. Esse token não representa a cor de texto e se inverte entre temas.",
+      "evidence": "src/pages/calculadora/crianca.astro: linhas 818",
+      "files": [
+        {
+          "path": "src/pages/calculadora/crianca.astro",
+          "line": 818
+        }
+      ],
+      "severity": "medium",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página nos temas claro e escuro e inspecionar a cor computada do elemento.",
+      "acceptance": [
+        "Substituir por --sl-color-text ou token semântico de texto.",
+        "Adicionar teste de contraste do componente."
+      ],
+      "page": "crianca.astro",
+      "component": "geral",
+      "theme": "light+dark",
+      "viewport": null,
+      "state": null,
+      "text_color": null,
+      "background_color": null,
+      "contrast_ratio": null,
+      "wcag": "1.4.3 Contraste (mínimo)",
+      "root_cause": "O Starlight inverte --sl-color-white entre temas: branco no claro e quase preto no escuro. Usá-lo como texto produz branco sobre superfície clara no tema claro e escuro sobre fundo escuro no escuro.",
+      "regression_extent": "Afeta todos os componentes que reutilizam o mesmo seletor/token.",
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-97058b9f",
+      "fingerprint": "97058b9fe6e3c0d1a18a0a1d88171c3e63035a933ec334581c7dad0e11fb41a8",
+      "domain": "readability_contrast",
+      "rule": "inverted-surface-token-as-text",
+      "title": "Token de superfície usado como texto: --sl-color-white em geral (src/pages/calculadora/index.astro)",
+      "description": "2 uso(s) de --sl-color-white como cor de texto em 'geral'. Esse token não representa a cor de texto e se inverte entre temas.",
+      "evidence": "src/pages/calculadora/index.astro: linhas 150, 305",
+      "files": [
+        {
+          "path": "src/pages/calculadora/index.astro",
+          "line": 150
+        }
+      ],
+      "severity": "medium",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página nos temas claro e escuro e inspecionar a cor computada do elemento.",
+      "acceptance": [
+        "Substituir por --sl-color-text ou token semântico de texto.",
+        "Adicionar teste de contraste do componente."
+      ],
+      "page": "index.astro",
+      "component": "geral",
+      "theme": "light+dark",
+      "viewport": null,
+      "state": null,
+      "text_color": null,
+      "background_color": null,
+      "contrast_ratio": null,
+      "wcag": "1.4.3 Contraste (mínimo)",
+      "root_cause": "O Starlight inverte --sl-color-white entre temas: branco no claro e quase preto no escuro. Usá-lo como texto produz branco sobre superfície clara no tema claro e escuro sobre fundo escuro no escuro.",
+      "regression_extent": "Afeta todos os componentes que reutilizam o mesmo seletor/token.",
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-a407653a",
+      "fingerprint": "a407653a7099c900614c5b8e6f462403b37f769963b10514d50361766c74f326",
+      "domain": "readability_contrast",
+      "rule": "inverted-surface-token-as-text",
+      "title": "Token de superfície usado como texto: --sl-color-gray-1 em geral (src/pages/calculadora/idg.astro)",
+      "description": "1 uso(s) de --sl-color-gray-1 como cor de texto em 'geral'. Esse token não representa a cor de texto e se inverte entre temas.",
+      "evidence": "src/pages/calculadora/idg.astro: linhas 1815",
+      "files": [
+        {
+          "path": "src/pages/calculadora/idg.astro",
+          "line": 1815
+        }
+      ],
+      "severity": "medium",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página nos temas claro e escuro e inspecionar a cor computada do elemento.",
+      "acceptance": [
+        "Substituir por --sl-color-text ou token semântico de texto.",
+        "Adicionar teste de contraste do componente."
+      ],
+      "page": "idg.astro",
+      "component": "geral",
+      "theme": "light+dark",
+      "viewport": null,
+      "state": null,
+      "text_color": null,
+      "background_color": null,
+      "contrast_ratio": null,
+      "wcag": "1.4.3 Contraste (mínimo)",
+      "root_cause": "--sl-color-gray-1 é um token de SUPERFÍCIE, não de texto. No tema claro é quase branco e no escuro é quase preto, invertendo a legibilidade do conteúdo.",
+      "regression_extent": "Afeta todos os componentes que reutilizam o mesmo seletor/token.",
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-b42fa42c",
+      "fingerprint": "b42fa42c3f4fb3ac4cbbe6d914bb438ecea44775639f47ec24e6bdf96f661012",
+      "domain": "readability_contrast",
+      "rule": "contrast-component-pair",
+      "title": "Contraste insuficiente: SOAP: cabeçalho e letra da seção (tema light)",
+      "description": "Texto #ffffff sobre fundo #fdfbf7 = 1.03:1.",
+      "evidence": "SOAP: cabeçalho e letra da seção: texto=#ffffff fundo=#fdfbf7 razão=1.03",
+      "files": [
+        {
+          "path": "src/pages/calculadora/idg.astro",
+          "line": null
+        }
+      ],
+      "severity": "medium",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página IDG no tema indicado e inspecionar o componente.",
+      "acceptance": [
+        "Razão >= 4.5:1 no tema.",
+        "Teste de regressão de contraste."
+      ],
+      "page": "IDG",
+      "component": "SOAP: cabeçalho e letra da seção",
+      "theme": "light",
+      "viewport": null,
+      "state": null,
+      "text_color": "#ffffff",
+      "background_color": "#fdfbf7",
+      "contrast_ratio": 1.03,
+      "wcag": "1.4.3",
+      "root_cause": "Token de superfície/texto invertido entre temas.",
+      "regression_extent": null,
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-e754d238",
+      "fingerprint": "e754d238ec84cb980a3e1d379ba5b9dd980fb8725e4b00a5259c99b668b5141c",
+      "domain": "readability_contrast",
+      "rule": "inverted-surface-token-as-text",
+      "title": "Token de superfície usado como texto: --sl-color-white em geral (src/pages/calculadora/idg.astro)",
+      "description": "11 uso(s) de --sl-color-white como cor de texto em 'geral'. Esse token não representa a cor de texto e se inverte entre temas.",
+      "evidence": "src/pages/calculadora/idg.astro: linhas 1058, 1112, 1252, 1298…",
+      "files": [
+        {
+          "path": "src/pages/calculadora/idg.astro",
+          "line": 1058
+        }
+      ],
+      "severity": "medium",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página nos temas claro e escuro e inspecionar a cor computada do elemento.",
+      "acceptance": [
+        "Substituir por --sl-color-text ou token semântico de texto.",
+        "Adicionar teste de contraste do componente."
+      ],
+      "page": "idg.astro",
+      "component": "geral",
+      "theme": "light+dark",
+      "viewport": null,
+      "state": null,
+      "text_color": null,
+      "background_color": null,
+      "contrast_ratio": null,
+      "wcag": "1.4.3 Contraste (mínimo)",
+      "root_cause": "O Starlight inverte --sl-color-white entre temas: branco no claro e quase preto no escuro. Usá-lo como texto produz branco sobre superfície clara no tema claro e escuro sobre fundo escuro no escuro.",
+      "regression_extent": "Afeta todos os componentes que reutilizam o mesmo seletor/token.",
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-ee087dd2",
+      "fingerprint": "ee087dd20bbca5d2ce570a8250deb18307a1cb08767b188c3b7277d2459a8aa0",
+      "domain": "readability_contrast",
+      "rule": "inverted-surface-token-as-text",
+      "title": "Token de superfície usado como texto: --sl-color-white em geral (src/pages/calculadora/psiquiatria.astro)",
+      "description": "11 uso(s) de --sl-color-white como cor de texto em 'geral'. Esse token não representa a cor de texto e se inverte entre temas.",
+      "evidence": "src/pages/calculadora/psiquiatria.astro: linhas 1189, 1194, 1200, 1203…",
+      "files": [
+        {
+          "path": "src/pages/calculadora/psiquiatria.astro",
+          "line": 1189
+        }
+      ],
+      "severity": "medium",
+      "confidence": "confirmed",
+      "impact": "accessibility",
+      "effort": "small",
+      "agent": "atlas-developer",
+      "classification": "confirmed",
+      "reproduction": "Abrir a página nos temas claro e escuro e inspecionar a cor computada do elemento.",
+      "acceptance": [
+        "Substituir por --sl-color-text ou token semântico de texto.",
+        "Adicionar teste de contraste do componente."
+      ],
+      "page": "psiquiatria.astro",
+      "component": "geral",
+      "theme": "light+dark",
+      "viewport": null,
+      "state": null,
+      "text_color": null,
+      "background_color": null,
+      "contrast_ratio": null,
+      "wcag": "1.4.3 Contraste (mínimo)",
+      "root_cause": "O Starlight inverte --sl-color-white entre temas: branco no claro e quase preto no escuro. Usá-lo como texto produz branco sobre superfície clara no tema claro e escuro sobre fundo escuro no escuro.",
+      "regression_extent": "Afeta todos os componentes que reutilizam o mesmo seletor/token.",
+      "priority": 240,
+      "priority_label": "P1"
+    }
+  ],
+  "backlog": [
+    {
+      "id": "NS-CON-156bea24",
+      "title": "Token de superfície usado como texto: --sl-color-white em alerta clínico (src/pages/calculadora/idg.astro)",
+      "domain": "readability_contrast",
+      "severity": "high",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-164ce7b0",
+      "title": "Token de superfície usado como texto: --sl-color-gray-1 em alerta clínico (src/pages/calculadora/psiquiatria.astro)",
+      "domain": "readability_contrast",
+      "severity": "high",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-1708f61d",
+      "title": "Token de superfície usado como texto: --sl-color-gray-1 em alerta clínico (src/pages/calculadora/idg.astro)",
+      "domain": "readability_contrast",
+      "severity": "high",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-1b2b2e0e",
+      "title": "Contraste insuficiente: Alerta crítico (tema dark)",
+      "domain": "readability_contrast",
+      "severity": "high",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-54cfc954",
+      "title": "Token de superfície usado como texto: --sl-color-white em SOAP (src/pages/calculadora/idg.astro)",
+      "domain": "readability_contrast",
+      "severity": "high",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-9d017dcc",
+      "title": "Contraste insuficiente: Alerta de segurança cognitiva: parágrafo (tema light)",
+      "domain": "readability_contrast",
+      "severity": "high",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-b346c52a",
+      "title": "Token de superfície usado como texto: --sl-color-gray-1 em alerta cognitivo (src/pages/calculadora/idg.astro)",
+      "domain": "readability_contrast",
+      "severity": "high",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-e415fd9d",
+      "title": "Contraste insuficiente: Alerta de segurança cognitiva: parágrafo (tema dark)",
+      "domain": "readability_contrast",
+      "severity": "high",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 320,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-06f653af",
+      "title": "Token de superfície usado como texto: --sl-color-gray-1 em geral (src/pages/calculadora/condicao-atual.astro)",
+      "domain": "readability_contrast",
+      "severity": "medium",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-1896e65e",
+      "title": "Token de superfície usado como texto: --sl-color-white em geral (src/pages/calculadora/condicao-atual.astro)",
+      "domain": "readability_contrast",
+      "severity": "medium",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-49507d05",
+      "title": "Token de superfície usado como texto: --sl-color-gray-1 em geral (src/pages/calculadora/psiquiatria.astro)",
+      "domain": "readability_contrast",
+      "severity": "medium",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-669f700c",
+      "title": "Contraste insuficiente: SOAP: cabeçalho e letra da seção (tema dark)",
+      "domain": "readability_contrast",
+      "severity": "medium",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-95b2f8b7",
+      "title": "Token de superfície usado como texto: --sl-color-white em geral (src/pages/calculadora/crianca.astro)",
+      "domain": "readability_contrast",
+      "severity": "medium",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-97058b9f",
+      "title": "Token de superfície usado como texto: --sl-color-white em geral (src/pages/calculadora/index.astro)",
+      "domain": "readability_contrast",
+      "severity": "medium",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-a407653a",
+      "title": "Token de superfície usado como texto: --sl-color-gray-1 em geral (src/pages/calculadora/idg.astro)",
+      "domain": "readability_contrast",
+      "severity": "medium",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-b42fa42c",
+      "title": "Contraste insuficiente: SOAP: cabeçalho e letra da seção (tema light)",
+      "domain": "readability_contrast",
+      "severity": "medium",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-e754d238",
+      "title": "Token de superfície usado como texto: --sl-color-white em geral (src/pages/calculadora/idg.astro)",
+      "domain": "readability_contrast",
+      "severity": "medium",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 240,
+      "priority_label": "P1"
+    },
+    {
+      "id": "NS-CON-ee087dd2",
+      "title": "Token de superfície usado como texto: --sl-color-white em geral (src/pages/calculadora/psiquiatria.astro)",
+      "domain": "readability_contrast",
+      "severity": "medium",
+      "confidence": "confirmed",
+      "effort": "small",
+      "priority": 240,
+      "priority_label": "P1"
+    }
+  ],
+  "limitations": [
+    "Validação em navegador (Playwright/axe-core) não executada neste ambiente; a verificação de contraste é programática a partir de tokens e CSS.",
+    "Cores com transparência, gradientes ou overlays não resolvíveis estaticamente são marcadas como não verificáveis, nunca aprovadas.",
+    "Os domínios marcados como pending não foram investigados e não devem ser lidos como 'sem findings'.",
+    "O Night Shift não altera código de produção nesta sprint; findings são registros, não correções."
+  ]
+}
