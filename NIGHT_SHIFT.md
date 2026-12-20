@@ -114,13 +114,14 @@
 | Momento | Arquivos | Testes | Build |
 |---|---|---|---|
 | Inicial (origin/main) | 50 | 523 | OK |
-| Checkpoint atual | 66 | **780** | OK (17 páginas) |
+| Checkpoint atual | 67 | **804** | OK (17 páginas) |
 
 Executados: `npm test`, `npm run build`, `npx vitest run` por suíte.
 
 Cobertura (`npm run test:coverage`, v8): **84,31% statements / 78,19% branches** de base.
-O IMC passou de 54% para **100%** (fronteiras OMS + validação). Arquivos críticos ainda
-abaixo de 70%: análise gasométrica, SOFA-2, composer do resumo clínico.
+O IMC passou de 54% para **100%** (fronteiras OMS + validação) e a análise
+gasométrica de ~68% para **82,5%** (cenários de Winter, compensações, mistos,
+oxigenação e lactato). Ainda abaixo de 70%: SOFA-2 e composer do resumo clínico.
 
 ## 8. Decisões
 
