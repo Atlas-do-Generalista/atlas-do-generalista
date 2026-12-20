@@ -9,7 +9,8 @@
     "preview": "node run-astro.mjs preview",
     "test": "vitest run",
     "astro": "node run-astro.mjs",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "smoke": "node scripts/smoke-built-site.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

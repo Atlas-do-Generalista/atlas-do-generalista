@@ -116,7 +116,7 @@
 | Inicial (origin/main) | 50 | 523 | OK |
 | Checkpoint atual | 70 | **844** | OK (17 páginas) |
 
-Executados: `npm test`, `npm run build`, `npx vitest run` por suíte.
+Executados: `npm test`, `npm run build`, `npm run smoke` (18 HTML verificados), `npx vitest run` por suíte.
 
 Cobertura (`npm run test:coverage`, v8): **84,31% statements / 78,19% branches** de base.
 O IMC passou de 54% para **100%** (fronteiras OMS + validação) e a análise

@@ -38,3 +38,6 @@ jobs:
 
       - name: Build production site
         run: npm run build
+
+      - name: Smoke test do site construído
+        run: npm run smoke

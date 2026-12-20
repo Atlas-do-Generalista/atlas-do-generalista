@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+/**
+ * Smoke test do site estático já construído (`dist/`).
+ *
+ * Uso: npm run build && npm run smoke
+ *
+ * Verifica, sem navegador:
+ * - todas as páginas HTML têm documento e título;
+ * - nenhum texto renderizado contém "undefined", "NaN" ou template literal cru;
+ * - a rota reservada redireciona para o índice do motor respeitando o BASE_URL.
+ */
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+const DIST = 'dist';
+
+if (!existsSync(DIST)) {
+  console.error('dist/ ausente: execute `npm run build` antes do smoke test.');
+  process.exit(1);
+}
+
+function htmlFiles(dir) {
+  const result = [];
+  for (const entry of readdirSync(dir)) {
+    const path = join(dir, entry);
+    if (statSync(path).isDirectory()) result.push(...htmlFiles(path));
+    else if (path.endsWith('.html')) result.push(path);
+  }
+  return result;
+}
+
+const problems = [];
+const pages = htmlFiles(DIST);
+
+for (const page of pages) {
+  const html = readFileSync(page, 'utf8');
+  const label = relative(DIST, page);
+  // Arquivos de verificação de domínio (ex.: googleXXXX.html) não são páginas.
+  if (/^google[0-9a-f]+\.html$/i.test(label)) continue;
+  const isRedirect = /http-equiv="refresh"/i.test(html);
+  if (!isRedirect && !/<html[\s>]/i.test(html)) problems.push(`${label}: sem elemento <html>`);
+  if (!/<title>[^<]+<\/title>/i.test(html)) problems.push(`${label}: sem <title> não vazio`);
+  // Texto visível não deve expor valores não resolvidos.
+  const visible = html
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<[^>]+>/g, ' ');
+  for (const token of ['undefined', 'NaN', '${']) {
+    if (visible.includes(token)) problems.push(`${label}: texto visível contém "${token}"`);
+  }
+}
+
+const redirect = join(DIST, 'calculadora', 'quadro-especifico', 'index.html');
+if (!existsSync(redirect)) {
+  problems.push('calculadora/quadro-especifico: página de redirecionamento ausente');
+} else {
+  const html = readFileSync(redirect, 'utf8');
+  if (!/http-equiv="refresh"/i.test(html)) problems.push('quadro-especifico: sem meta refresh');
+  const destino = /content="[^"]*url=([^"]+)"/i.exec(html)?.[1] ?? '';
+  if (!/\/calculadora\/$/.test(destino)) problems.push(`quadro-especifico: destino inesperado (${destino})`);
+}
+
+if (problems.length > 0) {
+  console.error(`Smoke test falhou (${problems.length}):`);
+  for (const problem of problems) console.error(' - ' + problem);
+  process.exit(1);
+}
+
+console.log(`Smoke test OK: ${pages.length} página(s) HTML verificada(s).`);
