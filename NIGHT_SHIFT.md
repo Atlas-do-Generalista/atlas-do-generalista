@@ -1,0 +1,136 @@
+# ATLAS NIGHT SHIFT — REGISTRO PERSISTENTE
+
+> Missão original preservada em `docs/night-shift/MISSION-PROMPT.md`.
+> Este arquivo é o checklist de progresso (fonte de verdade para retomada).
+
+## 1. Estado inicial (checkpoint 2026-12-20)
+
+| Item | Valor |
+|---|---|
+| SHA de referência (`origin/main`) | `51317e3` (PR #68 mergeada) |
+| Branch de trabalho | `night-shift/continuous-improvement` |
+| Worktrees presentes | `atlas-do-generalista` (esta), `bronzed-pan` (kilo pool, detached 147eee8), `brave-sailor` (open code, detached ad14fd5) |
+| PR #68 | **MERGED** (ECG, palpitações, síncope) |
+| PRs abertas | nenhuma |
+| Testes iniciais | 50 arquivos / **523 testes passando** |
+| Build inicial | `npm run build` OK (17 páginas) |
+| Dados não commitados | `NIGHT_SHIFT.md`, `opencode.json` (untracked, preservados) |
+| Módulos IDG funcionais | 7/13: dor torácica, dor vertebral, dor abdominal, febre, obstipação (via abdominal), palpitações, síncope |
+
+## 2. Legenda de estado
+
+`pending` · `investigating` · `in_progress` · `testing` · `independent_review` · `blocked` · `resolved` (implementado + testado) · `verified` (evidência reproduzível + revisão independente) · `deferred_with_justification`
+
+## 3. Findings históricos (docs/auditoria/09 - MATRIZ-DE-ACHADOS.md)
+
+| ID | Severidade | Descrição curta | Estado | Evidência |
+|---|---|---|---|---|
+| AUD-01 | P1 | Déficit de água livre presume idade=40 | **verified** (resolvido em #65) | `audit-diagnostico.test.ts` D1 exige `idade`; coeficiente ACT 0,5/0,6 |
+| AUD-02 | P1 | qSOFA infere GCS de `consciencia` | **verified** (removido em #65) | calculadora `qsofa` ausente do registry |
+| AUD-03 | P2 | `innerHTML` sem escape em alertas IDG | **resolved** | todos os campos dinâmicos de alertas/hipóteses/exames/escores usam `escapeHtml` |
+| AUD-04 | P2 | `(x as number) <= 0` aceita `undefined` | **verified** | `isPositiveClinicalNumber`/`isNonNegativeClinicalNumber`; `validacao-numerica.test.ts` |
+| AUD-05 | P2 | Peso ideal/predito sem altura mínima | **verified** | altura 120–250 cm + aviso <152,4 cm; `validacao-numerica.test.ts` |
+| AUD-06 | P2 | Sem oráculos matemáticos independentes | **in_progress** | PBW ARDSNet com valor externo esperado; demais calculadoras pendentes |
+| AUD-07 | P2 | Governança clínica pendente | **blocked** | exige revisor clínico nomeado (humano) |
+| AUD-08 | P2 | Sexo inferido de texto livre remove hipóteses | **verified** | supressão só com contexto estruturado; `patient-sex-filter.test.ts` |
+| AUD-09 | P2 | Apresentações IDG sem fluxo funcional | **in_progress** | 9/13 funcionais (`choque` e `dispneia` adicionados); faltam alteração de consciência, déficit neurológico, sangramento, cefaleia |
+| AUD-10 | P2 | Sem testes automatizados de UI/axe | **pending** | teste estático de contraste adicionado; falta axe/Playwright |
+| AUD-11 | P3 | Rota `quadro-especifico` vazia | **resolved** | redireciona para `/calculadora/` respeitando `BASE_URL`; verificado no build |
+| AUD-12 | P3 | `actionlint` baixado por curl no CI | **deferred_with_justification** | infraestrutura fora do escopo clínico |
+| AUD-13 | P3 | Sem arquivo LICENSE | **blocked** | escolha de licença exige decisão humana |
+| AUD-14 | P3 | Sem `prefers-reduced-motion` | **verified** | `custom.css` |
+| AUD-15 | P3 | Viewports não testados | **pending** | requer teste dinâmico no navegador |
+| AUD-16 | P3 | `dompurify` instalada e não usada | **resolved** | dependência removida; build OK |
+| AUD-17 | P3 | Sem varredura automatizada de dependências | **in_progress** | `npm audit --omit=dev`: 6 moderate (astro→svgo→css-select/css-what); correção exige upgrade maior |
+| AUD-18 | P3 | Exportação psiquiátrica sem aviso técnico | **pending** | próximo ciclo |
+| AUD-19 | P4 | Sem CSS de impressão | **deferred_with_justification** | refinamento P4 |
+| AUD-20 | P4 | Sem notificação explícita no CI | **deferred_with_justification** | infraestrutura |
+| AUD-21 | P4 | Nenhum dado clínico sai do navegador | **verified** | `privacy.test.ts` do IDG |
+
+## 4. Findings novos deste ciclo
+
+| ID | Severidade | Descrição | Estado | Evidência |
+|---|---|---|---|---|
+| NS-001 | P1 | Texto branco sobre superfícies semânticas no tema escuro (warning 2,15:1; positive 2,22:1; critical 3,91:1) | **resolved** | tokens `--atlas-on-*`; `contrast.test.ts` exige ≥4,5:1 |
+| NS-002 | P1 | `--sl-color-white`/`--sl-color-gray-1` como cor de texto (1,03:1 em ambos os temas) | **resolved** | substituídos por `--atlas-text`; teste estático |
+| NS-003 | P2 | `--atlas-text-muted` claro com 4,31:1 | **resolved** | `#766d61` (4,63:1) |
+| NS-004 | P2 | 6 vulnerabilidades moderate em dependências de build | **pending** | `npm audit --omit=dev` |
+| NS-005 | P1 | Módulos IDG novos sem validação clínica independente | **independent_review** | `pendente_revisao` em `choque.ts` e `dispneia.ts` |
+| NS-006 | P3 | ID de exame duplicado entre módulos (`lactato_gasometria`) | **resolved** | renomeado para `lactato_gasometria_sepse`; teste de unicidade |
+| NS-007 | P2 | Dezenas de referências a perguntas/exames inexistentes nos módulos legados | **pending** | ex.: `q_carater_dor_aperto`, `hemograma_leucograma`; exige conteúdo clínico revisado |
+| NS-008 | P2 | Alertas de segurança com gatilhos impossíveis de coletar pela UI | **resolved** | perguntas adicionadas (dor torácica, vertebral, abdominal, infecção); teste de alcançabilidade |
+| NS-009 | P2 | Apresentações legadas referenciam hipóteses perigosas inexistentes (`endocardite_infecciosa`, `avc_*`, `hemorragia_subaracnoidea`, `arritmia_grave`, etc.) | **pending** | exige módulos clínicos dedicados |
+| NS-010 | P2 | `mielite_aguda` listada como perigosa primária sem hipótese correspondente | **resolved** | hipótese adicionada ao módulo vertebral |
+| NS-011 | P2 | Log de erro de `JSON.parse` podia expor trecho de dados clínicos | **resolved** | registra apenas `error.name` em `session-store.ts` e `condicao-atual.astro` |
+
+## 5. Missões
+
+| ID | Frente | Missão | Prioridade | Estado | Dependência |
+|---|---|---|---|---|---|
+| NS-M01 | C | Corrigir tokens de cor ilegíveis (claro/escuro) | P1 | **verified** | revisão UI independente |
+| NS-M02 | A/B | Contratos numéricos das calculadoras | P2 | **verified** | — |
+| NS-M03 | A/B | Altura e limites em peso ideal/predito | P2 | **verified** | — |
+| NS-M04 | A | Escape de `innerHTML` na IDG | P2 | **resolved** | revisão independente |
+| NS-M05 | A | Sexo estruturado para supressão de hipóteses | P2 | **verified** | — |
+| NS-M06 | B | Módulo IDG de **Choque** | P2 | **independent_review** | validação clínica humana |
+| NS-M07 | B | Módulo IDG de **Dispneia** | P2 | **independent_review** | validação clínica humana |
+| NS-M08 | B | Módulo IDG de **Alteração de consciência** | P2 | **pending** | padrão de NS-M06 |
+| NS-M09 | B | Módulo IDG de **Déficit neurológico focal** | P2 | **pending** | padrão de NS-M06 |
+| NS-M10 | B | Módulo IDG de **Sangramento** | P2 | **pending** | padrão de NS-M06 |
+| NS-M11 | B | Módulo IDG de **Cefaleia aguda** | P2 | **pending** | padrão de NS-M06 |
+| NS-M12 | D/E | Oráculos independentes para calculadoras críticas | P2 | **pending** | fontes primárias |
+| NS-M13 | C | Testes de acessibilidade automatizados (axe/Playwright) | P2 | **pending** | dependência de dev |
+| NS-M14 | E | Aviso técnico na exportação psiquiátrica | P3 | **pending** | — |
+| NS-M15 | D | Revisão clínica independente de módulos `pendente_revisao` | P1 | **blocked** | revisor humano |
+| NS-M16 | D | Resolver referências órfãs dos módulos legados (NS-007) | P2 | **pending** | conteúdo clínico |
+| NS-M17 | B | Completar hipóteses perigosas das apresentações legadas (NS-009) | P2 | **pending** | NS-M16 |
+
+## 6. Arquivos afetados neste ciclo
+
+- `src/assets/custom.css` (tokens de contraste e tinta semântica)
+- `src/pages/calculadora/{idg,index,psiquiatria,condicao-atual,crianca}.astro`
+- `src/lib/clinical-fields/contracts.ts`
+- `src/lib/calc-engine/calculadoras/{delta-gap,albi,fena,feureia,anion-gap-albumina,child-pugh,peso-ideal,peso-predito}.ts`
+- `src/lib/idg/engine/{differentials,evaluator}.ts`
+- `src/lib/idg/knowledge/registry.ts`
+- `src/lib/idg/knowledge/modules/{choque,dispneia}.ts` (novos)
+- `src/lib/idg/knowledge/modules/{dor-toracica,dor-vertebral,dor-abdominal,suspeita-infeccao}.ts`
+- `src/lib/patient-state/session-store.ts`
+- `src/lib/design-system/{contrast.ts,__tests__/contrast.test.ts}`
+- `src/lib/calc-engine/__tests__/validacao-numerica.test.ts`
+- `src/lib/idg/__tests__/{choque.test.ts,registry-integrity.test.ts,patient-sex-filter.test.ts,sprint16-presentations.test.ts}`
+- `src/pages/calculadora/quadro-especifico.astro`
+- `package.json` / `package-lock.json` (remoção de `dompurify`)
+
+## 7. Testes
+
+| Momento | Arquivos | Testes | Build |
+|---|---|---|---|
+| Inicial (origin/main) | 50 | 523 | OK |
+| Checkpoint atual | 54 | **589** | OK (17 páginas) |
+
+Executados: `npm test`, `npm run build`, `npx vitest run` por suíte.
+
+## 8. Decisões
+
+- Não alterar fórmulas clínicas; apenas contratos, limites de plausibilidade e avisos.
+- Não escolher licença sem decisão humana.
+- Não fazer upgrade forçado de dependências.
+- Novos módulos IDG entram como `pendente_revisao`.
+- Supressão por sexo só com dado estruturado.
+- Dívida legada de referências órfãs é registrada, não apagada em massa (preserva intenção clínica para revisão).
+
+## 9. Riscos residuais
+
+- 4 apresentações do IDG sem módulo próprio.
+- Referências órfãs e hipóteses perigosas ausentes em apresentações legadas (NS-007/NS-009).
+- Calculadoras sem oráculos externos além do PBW.
+- Sem testes de acessibilidade dinâmicos.
+- 6 vulnerabilidades moderate em dependências de build.
+- Módulos clínicos aguardando revisão médica humana (NS-005/NS-M15).
+
+## 10. Continuidade / prompt de retomada
+
+> Retome o Night Shift no repositório `atlas-do-generalista`, branch `night-shift/continuous-improvement`. Leia `NIGHT_SHIFT.md` e `docs/night-shift/MISSION-PROMPT.md`. Antes de começar: `npm test`, `npm run build`, `git status`.
+> Próximas missões executáveis, em ordem: NS-M08 (módulo IDG de Alteração de consciência), NS-M09 (Déficit neurológico focal), NS-M10 (Sangramento), NS-M11 (Cefaleia aguda) — todas seguindo o padrão de `src/lib/idg/knowledge/modules/dispneia.ts`, registradas no `registry.ts`, com teste próprio e `statusRevisao: 'pendente_revisao'`. Depois: NS-M12 (oráculos matemáticos), NS-M13 (axe/Playwright), NS-M14 (aviso de exportação).
+> Bloqueios que exigem humano: NS-M15 (revisão clínica), AUD-13 (licença), AUD-07 (governança).
