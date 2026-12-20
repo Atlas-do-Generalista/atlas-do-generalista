@@ -16,7 +16,7 @@
   --atlas-hairline: rgb(31 27 22 / 0.1);
   --atlas-text: #1f1b16;
   --atlas-text-secondary: #5e554a;
-  --atlas-text-muted: #7b7266;
+  --atlas-text-muted: #766d61;
 
   /* Accent único: petróleo de instrumento */
   --atlas-accent: #0f6b63;
@@ -30,6 +30,16 @@
   --atlas-warning-soft: #fbf1e3;
   --atlas-positive: #166534;
   --atlas-positive-soft: #e8f3ec;
+
+  /* Cor de texto sobre cada superfície semântica (WCAG AA) */
+  --atlas-on-accent: #ffffff;
+  --atlas-on-critical: #ffffff;
+  --atlas-on-warning: #ffffff;
+  --atlas-on-positive: #ffffff;
+  /* Texto semântico sobre superfície suave (--atlas-*-soft) */
+  --atlas-critical-ink: #b42318;
+  --atlas-warning-ink: #a15c00;
+  --atlas-positive-ink: #166534;
 
   /* Grade de 4px */
   --space-1: 4px;
@@ -101,6 +111,16 @@
   --atlas-warning-soft: #2b2316;
   --atlas-positive: #4cc38a;
   --atlas-positive-soft: #17281f;
+
+  /* No tema escuro as superfícies semânticas são claras: texto escuro. */
+  --atlas-on-accent: #10201e;
+  --atlas-on-critical: #14110e;
+  --atlas-on-warning: #14110e;
+  --atlas-on-positive: #14110e;
+  /* Texto semântico precisa clarear para contrastar com a superfície suave escura. */
+  --atlas-critical-ink: #ff8f92;
+  --atlas-warning-ink: #ffc061;
+  --atlas-positive-ink: #7fe0b0;
 
   --sl-color-accent-low: var(--atlas-accent-soft);
   --sl-color-accent: var(--atlas-accent);

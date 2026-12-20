@@ -787,15 +787,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
       <!-- FILTRO DE DOMÍNIOS CLÍNICOS -->
       <div class="domain-filter-bar" role="tablist" aria-label="Filtro de calculadoras por domínio">
-        <button type="button" class="domain-tab active" data-domain="todos">Todos (<span id="count-todos">0</span>)</button>
-        <button type="button" class="domain-tab" data-domain="gravidade">Gravidade (<span id="count-gravidade">0</span>)</button>
-        <button type="button" class="domain-tab" data-domain="cardiovascular">Cardiovascular (<span id="count-cardiovascular">0</span>)</button>
-        <button type="button" class="domain-tab" data-domain="gasometria">Gasometria (<span id="count-gasometria">0</span>)</button>
-        <button type="button" class="domain-tab" data-domain="renal">Renal (<span id="count-renal">0</span>)</button>
-        <button type="button" class="domain-tab" data-domain="hepatica">Hepática (<span id="count-hepatica">0</span>)</button>
-        <button type="button" class="domain-tab" data-domain="metabolismo">Metabolismo (<span id="count-metabolismo">0</span>)</button>
-        <button type="button" class="domain-tab" data-domain="antropometria">Antropometria (<span id="count-antropometria">0</span>)</button>
-        <button type="button" class="domain-tab" data-domain="risco">Risco (<span id="count-risco">0</span>)</button>
+        <button type="button" class="domain-tab active" data-domain="todos" role="tab" aria-selected="true">Todos (<span id="count-todos">0</span>)</button>
+        <button type="button" class="domain-tab" data-domain="gravidade" role="tab" aria-selected="false">Gravidade (<span id="count-gravidade">0</span>)</button>
+        <button type="button" class="domain-tab" data-domain="cardiovascular" role="tab" aria-selected="false">Cardiovascular (<span id="count-cardiovascular">0</span>)</button>
+        <button type="button" class="domain-tab" data-domain="gasometria" role="tab" aria-selected="false">Gasometria (<span id="count-gasometria">0</span>)</button>
+        <button type="button" class="domain-tab" data-domain="renal" role="tab" aria-selected="false">Renal (<span id="count-renal">0</span>)</button>
+        <button type="button" class="domain-tab" data-domain="hepatica" role="tab" aria-selected="false">Hepática (<span id="count-hepatica">0</span>)</button>
+        <button type="button" class="domain-tab" data-domain="metabolismo" role="tab" aria-selected="false">Metabolismo (<span id="count-metabolismo">0</span>)</button>
+        <button type="button" class="domain-tab" data-domain="antropometria" role="tab" aria-selected="false">Antropometria (<span id="count-antropometria">0</span>)</button>
+        <button type="button" class="domain-tab" data-domain="risco" role="tab" aria-selected="false">Risco (<span id="count-risco">0</span>)</button>
       </div>
 
       <!-- LISTA DE CARDS CALCULADOS -->
@@ -1069,7 +1069,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         }
       }
     } catch (err) {
-      console.warn('[Atlas] Erro ao recuperar sessão do paciente:', err);
+      // A mensagem de JSON.parse pode conter trecho dos dados clínicos: registrar só o tipo.
+      console.warn('[Atlas] Sessão do paciente inválida:', err instanceof Error ? err.name : 'erro desconhecido');
     }
   }
 
@@ -1440,8 +1441,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const tabs = document.querySelectorAll<HTMLButtonElement>('.domain-tab');
     tabs.forEach((tab) => {
       tab.addEventListener('click', () => {
-        tabs.forEach((t) => t.classList.remove('active'));
+        tabs.forEach((t) => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
         tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
         activeDomain = tab.dataset.domain ?? 'todos';
         renderFilteredCards(resultsGrid, cachedCalculatedItems, activeDomain);
       });
@@ -1520,7 +1525,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
 
   .back-link:hover {
-    color: var(--sl-color-white);
+    color: var(--atlas-text);
   }
 
   .btn-clear {
@@ -1540,7 +1545,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   .btn-clear:hover {
     background: var(--sl-color-gray-5);
-    color: var(--sl-color-white);
+    color: var(--atlas-text);
     border-color: var(--sl-color-gray-4);
   }
 
@@ -1613,7 +1618,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   .jump-pill:hover {
     background: var(--sl-color-gray-5);
-    color: var(--sl-color-white);
+    color: var(--atlas-text);
   }
 
   .jump-pill-results {
@@ -1625,7 +1630,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   .jump-pill-results:hover {
     background: color-mix(in srgb, var(--sl-color-accent) 30%, transparent);
-    color: var(--sl-color-white);
+    color: var(--atlas-text);
   }
 
   .clinical-form {
@@ -1699,7 +1704,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .field span {
     font-size: 0.85rem;
     font-weight: 650;
-    color: var(--sl-color-gray-1);
+    color: var(--atlas-text);
   }
 
   .field small {
@@ -1716,7 +1721,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     border: 1px solid var(--sl-color-gray-5);
     border-radius: 10px;
     background: var(--sl-color-bg);
-    color: var(--sl-color-white);
+    color: var(--atlas-text);
     font: inherit;
     font-size: 0.92rem;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -1786,7 +1791,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .system-block h3 {
     margin: 0;
     font-size: 0.96rem;
-    color: var(--sl-color-gray-1);
+    color: var(--atlas-text);
   }
 
   .accordion-block {
@@ -1809,7 +1814,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   .accordion-block summary:hover {
     background: var(--sl-color-gray-6);
-    color: var(--sl-color-white);
+    color: var(--atlas-text);
   }
 
   .subsection-content {
@@ -1900,20 +1905,20 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   .btn-copy:hover {
     background: var(--sl-color-accent);
-    color: #fff;
+    color: var(--atlas-on-accent);
   }
 
   .btn-copy.copied {
     background: var(--atlas-positive);
     border-color: var(--atlas-positive);
-    color: #fff;
+    color: var(--atlas-on-positive);
   }
 
   .summary-tokens-bar {
     padding: 10px 14px;
     border-radius: 10px;
     background: var(--sl-color-gray-6);
-    color: var(--sl-color-gray-1);
+    color: var(--atlas-text);
     font-family: var(--sl-font-system-mono, monospace);
     font-size: 0.84rem;
     line-height: 1.5;
@@ -1942,7 +1947,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
 
   .summary-para-text {
-    color: var(--sl-color-gray-1);
+    color: var(--atlas-text);
   }
 
   /* BARRA DE FILTROS DE DOMÍNIO */
@@ -1969,12 +1974,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   .domain-tab:hover {
     background: var(--sl-color-gray-6);
-    color: var(--sl-color-white);
+    color: var(--atlas-text);
   }
 
   .domain-tab.active {
     background: var(--sl-color-accent);
-    color: #fff;
+    color: var(--atlas-on-accent);
     border-color: var(--sl-color-accent);
   }
 
@@ -2057,23 +2062,23 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
 
   .badge-gravity.badge-normal {
-    background: color-mix(in srgb, var(--atlas-positive) 15%, transparent);
-    color: var(--atlas-positive);
+    background: var(--atlas-positive-soft);
+    color: var(--atlas-positive-ink);
   }
 
   .badge-gravity.badge-atencao {
-    background: color-mix(in srgb, var(--atlas-warning) 15%, transparent);
-    color: var(--atlas-warning);
+    background: var(--atlas-warning-soft);
+    color: var(--atlas-warning-ink);
   }
 
   .badge-gravity.badge-alerta {
-    background: color-mix(in srgb, var(--atlas-warning) 18%, transparent);
-    color: var(--atlas-warning);
+    background: var(--atlas-warning-soft);
+    color: var(--atlas-warning-ink);
   }
 
   .badge-gravity.badge-critico {
-    background: color-mix(in srgb, var(--atlas-critical) 20%, transparent);
-    color: var(--atlas-critical);
+    background: var(--atlas-critical-soft);
+    color: var(--atlas-critical-ink);
   }
 
   .result-value-box {
@@ -2087,7 +2092,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     font-size: 1.65rem;
     font-weight: 600;
     line-height: 1;
-    color: var(--sl-color-white);
+    color: var(--atlas-text);
   }
 
   .result-unit {
@@ -2100,7 +2105,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     margin: 0 0 10px;
     font-size: 1.05rem;
     font-weight: 600;
-    color: var(--sl-color-white);
+    color: var(--atlas-text);
   }
 
   .result-interpretation {
@@ -2128,7 +2133,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
 
   .breakdown-details summary:hover {
-    color: var(--sl-color-white);
+    color: var(--atlas-text);
   }
 
   .breakdown {
@@ -2158,7 +2163,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
 
   .breakdown-value {
-    color: var(--sl-color-white);
+    color: var(--atlas-text);
     font-weight: 600;
   }
 
@@ -2245,15 +2250,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
 
   .incomplete-name strong {
-    color: var(--sl-color-gray-1);
+    color: var(--atlas-text);
   }
 
   .category-pill {
     font-size: 0.68rem;
     padding: 2px 6px;
     border-radius: 4px;
-    background: var(--sl-color-gray-6);
-    color: var(--sl-color-gray-3);
+    background: var(--atlas-raised);
+    color: var(--atlas-text-secondary);
   }
 
   .missing-pills {
@@ -2315,7 +2320,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
 
   .disclaimer strong {
-    color: var(--sl-color-gray-1);
+    color: var(--atlas-text);
   }
 
   @media (max-width: 950px) {
