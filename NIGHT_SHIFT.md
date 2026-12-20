@@ -57,7 +57,7 @@
 | NS-004 | P2 | 6 vulnerabilidades moderate em dependências de build | **pending** | `npm audit --omit=dev` |
 | NS-005 | P1 | Módulos IDG novos sem validação clínica independente | **independent_review** | `pendente_revisao` em `choque.ts` e `dispneia.ts` |
 | NS-006 | P3 | ID de exame duplicado entre módulos (`lactato_gasometria`) | **resolved** | renomeado para `lactato_gasometria_sepse`; teste de unicidade |
-| NS-007 | P2 | Dezenas de referências a perguntas/exames inexistentes nos módulos legados | **pending** | ex.: `q_carater_dor_aperto`, `hemograma_leucograma`; exige conteúdo clínico revisado |
+| NS-007 | P2 | Dezenas de referências a perguntas/exames inexistentes nos módulos legados | **resolved** | referências de perguntas removidas (achados já coletáveis), 24 exames faltantes implementados; teste global de integridade |
 | NS-008 | P2 | Alertas de segurança com gatilhos impossíveis de coletar pela UI | **resolved** | perguntas adicionadas (dor torácica, vertebral, abdominal, infecção); teste de alcançabilidade |
 | NS-009 | P2 | Apresentações legadas referenciam hipóteses perigosas inexistentes | **resolved** | `endocardite_infecciosa` implementada; catálogo de síncope corrigido para ids reais; teste global de hipóteses perigosas primárias |
 | NS-010 | P2 | `mielite_aguda` listada como perigosa primária sem hipótese correspondente | **resolved** | hipótese adicionada ao módulo vertebral |
@@ -88,7 +88,7 @@
 | NS-M13 | C | Testes de acessibilidade automatizados (axe/Playwright) | P2 | **pending** | exige browser; invariantes de contrato adicionados enquanto isso |
 | NS-M14 | E | Aviso técnico na exportação psiquiátrica | P3 | **pending** | — |
 | NS-M15 | D | Revisão clínica independente de módulos `pendente_revisao` | P1 | **blocked** | revisor humano |
-| NS-M16 | D | Resolver referências órfãs dos módulos legados (NS-007) | P2 | **in_progress** | achados órfãos: 49 → 34; síncope, palpitações, infecção e vertebral completos |
+| NS-M16 | D | Resolver referências órfãs dos módulos legados (NS-007) | P2 | **resolved** | achados órfãos: 49 → 0; referências de pergunta/exame: 68 → 0 |
 | NS-M17 | B | Completar hipóteses perigosas das apresentações legadas (NS-009) | P2 | **resolved** | teste de integridade global |
 
 ## 6. Arquivos afetados neste ciclo
@@ -113,7 +113,7 @@
 | Momento | Arquivos | Testes | Build |
 |---|---|---|---|
 | Inicial (origin/main) | 50 | 523 | OK |
-| Checkpoint atual | 61 | **731** | OK (17 páginas) |
+| Checkpoint atual | 61 | **732** | OK (17 páginas) |
 
 Executados: `npm test`, `npm run build`, `npx vitest run` por suíte.
 
