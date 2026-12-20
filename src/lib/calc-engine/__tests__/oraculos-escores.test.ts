@@ -116,4 +116,42 @@ describe('Oráculos de escores clínicos', () => {
     });
     expect(valor).toBe(8);
   });
+
+  // NEWS2 (Royal College of Physicians, 2017), SpO2 escala 1.
+  function news2Esperado(v: {
+    fr: number; spo2: number; pas: number; fc: number; temperatura: number;
+    consciencia: 'alerta' | 'confusao' | 'rebaixamento'; o2: boolean;
+  }): number {
+    const ponto = (x: number, faixas: Array<[number | null, number | null, number]>) => {
+      for (const [min, max, pontos] of faixas) {
+        if ((min === null || x >= min) && (max === null || x <= max)) return pontos;
+      }
+      throw new Error(`valor fora das faixas: ${x}`);
+    };
+    const fr = ponto(v.fr, [[null, 8, 3], [9, 11, 1], [12, 20, 0], [21, 24, 2], [25, null, 3]]);
+    const spo2 = ponto(v.spo2, [[null, 91, 3], [92, 93, 2], [94, 95, 1], [96, null, 0]]);
+    const pas = ponto(v.pas, [[null, 90, 3], [91, 100, 2], [101, 110, 1], [111, 219, 0], [220, null, 3]]);
+    const fc = ponto(v.fc, [[null, 40, 3], [41, 50, 1], [51, 90, 0], [91, 110, 1], [111, 130, 2], [131, null, 3]]);
+    const temp = ponto(v.temperatura, [[null, 35, 3], [35.1, 36, 1], [36.1, 38, 0], [38.1, 39, 1], [39.1, null, 2]]);
+    const consciencia = v.consciencia === 'alerta' ? 0 : 3;
+    return fr + spo2 + pas + fc + temp + consciencia + (v.o2 ? 2 : 0);
+  }
+
+  it.each([
+    { fr: 16, spo2: 98, pas: 130, fc: 70, temperatura: 37, consciencia: 'alerta' as const, o2: false },
+    { fr: 30, spo2: 90, pas: 85, fc: 140, temperatura: 35, consciencia: 'confusao' as const, o2: true },
+    { fr: 10, spo2: 95, pas: 105, fc: 100, temperatura: 38.5, consciencia: 'alerta' as const, o2: false },
+    { fr: 22, spo2: 93, pas: 95, fc: 120, temperatura: 40, consciencia: 'rebaixamento' as const, o2: true },
+  ])('NEWS2 confere com a tabela publicada: %o', (cenario) => {
+    const { valor } = find('news2').calcular({
+      fr: cenario.fr,
+      spo2: cenario.spo2,
+      pas: cenario.pas,
+      fc: cenario.fc,
+      temperatura: cenario.temperatura,
+      consciencia: cenario.consciencia,
+      o2_suplementar: cenario.o2,
+    });
+    expect(valor).toBe(news2Esperado(cenario));
+  });
 });
