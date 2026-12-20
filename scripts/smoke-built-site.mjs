@@ -66,4 +66,28 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-console.log(`Smoke test OK: ${pages.length} página(s) HTML verificada(s).`);
+// Links internos devem apontar para algo realmente construído.
+const BASE = '/atlas-do-generalista';
+for (const page of pages) {
+  const html = readFileSync(page, 'utf8');
+  const label = relative(DIST, page);
+  for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    const url = match[1].split('#')[0].split('?')[0];
+    if (!url.startsWith(BASE + '/') && url !== BASE && url !== BASE + '/') continue;
+    const rel = url.slice(BASE.length).replace(/^\//, '');
+    const candidatos = rel === '' || rel.endsWith('/')
+      ? [join(DIST, rel, 'index.html')]
+      : [join(DIST, rel), join(DIST, rel, 'index.html')];
+    if (!candidatos.some((c) => existsSync(c))) {
+      problems.push(`${label}: link interno quebrado -> ${url}`);
+    }
+  }
+}
+
+if (problems.length > 0) {
+  console.error(`Smoke test falhou (${problems.length}):`);
+  for (const problem of problems) console.error(' - ' + problem);
+  process.exit(1);
+}
+
+console.log(`Smoke test OK: ${pages.length} página(s) HTML verificadas.`);
