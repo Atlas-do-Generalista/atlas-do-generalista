@@ -423,6 +423,7 @@ const fieldGroups = [
   import type { ClinicalPresentationId, FindingStatus, IDGEvaluation, IDGState } from '../../lib/idg/types';
   import type { PatientSessionState } from '../../lib/patient-state';
   import type { ContextoPaciente } from '../../lib/calc-engine/types';
+  import { escapeHtml } from '../../lib/sanitize';
 
   const form = document.getElementById('patient-form') as HTMLFormElement | null;
   const chiefComplaint = document.getElementById('chief-complaint-input') as HTMLTextAreaElement | null;
@@ -495,19 +496,6 @@ const fieldGroups = [
     return value.filter(
       (item): item is ClinicalPresentationId => typeof item === 'string' && isClinicalPresentationId(item),
     );
-  }
-
-  function escapeHtml(value: unknown): string {
-    return String(value ?? '').replace(/[&<>"']/g, (character) => {
-      const entities: Record<string, string> = {
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-      };
-      return entities[character];
-    });
   }
 
   function samePresentations(left: ClinicalPresentationId[], right: ClinicalPresentationId[]): boolean {

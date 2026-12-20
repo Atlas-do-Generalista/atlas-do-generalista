@@ -77,8 +77,12 @@ export const imc: Calculadora = {
   ultimaRevisao: '2026-09-22',
   validar: (dados) => {
     const erros: string[] = [];
-    if ((dados.peso as number) <= 0) erros.push('Peso deve ser maior que zero.');
-    if ((dados.altura as number) <= 0) erros.push('Altura deve ser maior que zero.');
+    if (typeof dados.peso !== 'number' || !Number.isFinite(dados.peso) || dados.peso <= 0) {
+      erros.push('Peso deve ser numérico, finito e maior que zero.');
+    }
+    if (typeof dados.altura !== 'number' || !Number.isFinite(dados.altura) || dados.altura <= 0) {
+      erros.push('Altura deve ser numérica, finita e maior que zero.');
+    }
     return erros;
   },
 };

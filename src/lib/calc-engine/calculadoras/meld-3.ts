@@ -83,10 +83,13 @@ export const meld3: Calculadora = {
   ultimaRevisao: '2026-11-14',
   validar: (d) => {
     const e: string[] = [];
-    if (typeof d.idade !== 'number' || d.idade < 18) e.push('O MELD 3.0 adulto deve ser calculado apenas para idade ≥18 anos; para menores, use a via pediátrica apropriada.');
+    if (typeof d.idade !== 'number' || !Number.isFinite(d.idade) || d.idade < 18) e.push('O MELD 3.0 adulto deve ser calculado apenas para idade ≥18 anos; para menores, use a via pediátrica apropriada.');
     if (d.sexo !== 'feminino' && d.sexo !== 'masculino') e.push('Selecione sexo masculino ou feminino para o MELD 3.0 adulto.');
-    if ((d.bilirrubina as number) <= 0 || (d.inr as number) <= 0 || (d.creatinina as number) <= 0 || (d.sodio as number) <= 0 || (d.albumina as number) <= 0) {
-      e.push('Todos os parâmetros laboratoriais do MELD 3.0 devem ser positivos.');
+    for (const campo of ['bilirrubina', 'inr', 'creatinina', 'sodio', 'albumina'] as const) {
+      const valor = d[campo];
+      if (typeof valor !== 'number' || !Number.isFinite(valor) || valor <= 0) {
+        e.push(`O campo ${campo} deve ser numérico, finito e positivo.`);
+      }
     }
     return e;
   },

@@ -513,6 +513,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     scorePhq9,
   } from '../../lib/clinical-assessment/psychiatry';
   import { getPatientSession, updateSpecificAssessment } from '../../lib/patient-state/session-store';
+  import { escapeHtml } from '../../lib/sanitize';
 
   type ScoreRecord = {
     answered: number;
@@ -557,9 +558,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector);
   const $$ = <T extends HTMLElement>(selector: string) => Array.from(document.querySelectorAll<T>(selector));
-  const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  })[char] || char);
 
   function isPatientIdentity(value: unknown): value is PatientIdentity {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return false;

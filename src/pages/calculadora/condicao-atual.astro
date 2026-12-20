@@ -842,6 +842,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   } from '../../lib/patient-state';
   import { deriveGlasgow } from '../../lib/clinical-assessment';
   import { composeClinicalSummary, type ItemCalculado } from '../../lib/clinical-summary';
+  import { escapeHtml } from '../../lib/sanitize';
 
   type Campo = HTMLInputElement | HTMLSelectElement;
 
@@ -1008,15 +1009,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     if (data.terapia_renal_substitutiva !== undefined) data.sofa2_trs = data.terapia_renal_substitutiva;
 
     return data;
-  }
-
-  function escapeHtml(value: unknown): string {
-    return String(value ?? '')
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&var(--atlas-accent);');
   }
 
   function formatNumber(value: unknown, digits = 1): string {

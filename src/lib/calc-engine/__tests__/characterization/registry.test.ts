@@ -2,14 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { registry } from '../../registry';
 
 describe('Registro Central do Motor de Decisão Clínica', () => {
-  it('deve conter exatamente 33 calculadoras registradas', () => {
-    expect(registry).toHaveLength(33);
+  it('deve conter exatamente 32 calculadoras registradas', () => {
+    expect(registry).toHaveLength(32);
   });
 
   it('deve ter identificadores únicos para todas as calculadoras', () => {
     const ids = registry.map((calc) => calc.id);
     const uniqueIds = new Set(ids);
-    expect(uniqueIds.size).toBe(33);
+    expect(uniqueIds.size).toBe(32);
   });
 
   it('deve preservar a ordem canônica estabelecida no registry', () => {
@@ -20,9 +20,8 @@ describe('Registro Central do Motor de Decisão Clínica', () => {
       'peso-ideal',
       'peso-ajustado',
       'peso-predito',
-      // Sinais vitais, gravidade geral e hemodinâmica (7)
+      // Sinais vitais, gravidade geral e hemodinâmica (6)
       'news2',
-      'qsofa',
       'sofa-2',
       'apache-ii',
       'pam',

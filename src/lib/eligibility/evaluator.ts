@@ -19,12 +19,6 @@ export const INVENTARIO_ELEGIBILIDADE: Record<string, CriterioElegibilidadeFerra
     excluirGestacao: true,
     fonteCientifica: 'Royal College of Physicians — NEWS2 (2017)',
   },
-  qsofa: {
-    ferramentaId: 'qsofa',
-    populacaoValidada: 'Adultos (>= 18 anos) com suspeita de infecção',
-    idadeMinAnos: 18,
-    fonteCientifica: 'Sepsis-3 (Singer et al., JAMA 2016)',
-  },
   sofa2: {
     ferramentaId: 'sofa2',
     populacaoValidada: 'Adultos (>= 18 anos) em cuidados intensivos',

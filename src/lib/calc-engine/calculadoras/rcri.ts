@@ -73,7 +73,21 @@ export const rcri: Calculadora = {
   ultimaRevisao: '2026-09-22',
   validar: (dados) => {
     const erros: string[] = [];
-    if ((dados.creatinina as number) < 0) erros.push('Creatinina não pode ser negativa.');
+    if (typeof dados.creatinina !== 'number' || !Number.isFinite(dados.creatinina) || dados.creatinina < 0) {
+      erros.push('Creatinina deve ser numérica, finita e não negativa.');
+    }
+    for (const campo of [
+      'rcri_cirurgia_alto_risco',
+      'rcri_doenca_isquemica',
+      'rcri_insuficiencia_cardiaca',
+      'rcri_doenca_cerebrovascular',
+      'rcri_diabetes_insulina',
+    ] as const) {
+      const valor = dados[campo];
+      if (valor !== undefined && typeof valor !== 'boolean') {
+        erros.push(`${campo} deve ser booleano (true/false) quando informado.`);
+      }
+    }
     return erros;
   },
 };

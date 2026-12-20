@@ -25,7 +25,6 @@ export function evaluateIntegratedScores(
   if (hasPresentation('febre') || hasPresentation('choque') || hasHypothesis('sepse_choque_septico')) {
     relevantCalcIds.add('news2');
     relevantCalcIds.add('sofa-2');
-    relevantCalcIds.add('qsofa');
     relevantCalcIds.add('shock-index');
   }
 

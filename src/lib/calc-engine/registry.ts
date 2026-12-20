@@ -7,7 +7,6 @@ import { pesoPredito } from './calculadoras/peso-predito';
 import { pam } from './calculadoras/pam';
 import { pressaoPulso } from './calculadoras/pressao-pulso';
 import { shockIndex } from './calculadoras/shock-index';
-import { qsofa } from './calculadoras/qsofa';
 import { news2 } from './calculadoras/news2';
 import { sofa2 } from './calculadoras/sofa-2';
 import { apache2 } from './calculadoras/apache2';
@@ -57,7 +56,6 @@ export const registry: readonly Calculadora[] = [
 
   // Sinais vitais, gravidade geral e hemodinâmica
   news2,
-  qsofa,
   sofa2,
   apache2,
   pam,

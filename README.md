@@ -62,7 +62,7 @@ O Motor reúne calculadoras e ferramentas estruturadas de apoio à decisão, exe
 | Domínio | Ferramentas |
 |---|---|
 | Antropometria (5) | IMC, superfície corporal, peso ideal, peso ajustado e peso predito |
-| Gravidade e hemodinâmica (7) | NEWS2, qSOFA, SOFA-2, APACHE II, PAM, pressão de pulso e Shock Index |
+| Gravidade e hemodinâmica (6) | NEWS2, SOFA-2, APACHE II, PAM, pressão de pulso e Shock Index |
 | Função renal (4) | CKD-EPI 2021, Cockcroft–Gault, FeNa e FeUreia |
 | Função hepática (3) | Child-Pugh, MELD 3.0 e ALBI |
 | Gasometria e ácido-base (1) | Análise de gasometria arterial |

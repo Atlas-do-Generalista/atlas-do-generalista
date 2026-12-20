@@ -24,11 +24,11 @@ describe('Segurança Clínica — Hotfixes e Abstenção Sustentada', () => {
     }
   });
 
-  it('2. distingue valor 0 de campo ausente (ex.: qSOFA com pas=0 não é tratado como ausente)', () => {
-    const qsofa = registry.find((c) => c.id === 'qsofa');
-    expect(qsofa).toBeDefined();
-    const [res] = calcularDisponiveis({ fr: 22, pas: 0, gcs: 15 }, [qsofa!]);
-    // pas=0 não é ausente; deve ser barrado por validação de limite fisiológico (status 'erro'), nunca 'incompleto'
+  it('2. distingue valor 0 de campo ausente (ex.: IMC com peso=0 não é tratado como ausente)', () => {
+    const imc = registry.find((c) => c.id === 'imc');
+    expect(imc).toBeDefined();
+    const [res] = calcularDisponiveis({ peso: 0, altura: 170 }, [imc!]);
+    // peso=0 não é ausente; deve ser barrado por validação de limite fisiológico (status 'erro'), nunca 'incompleto'
     expect(res.status).toBe('erro');
   });
 

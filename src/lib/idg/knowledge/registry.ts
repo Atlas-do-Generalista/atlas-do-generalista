@@ -146,7 +146,10 @@ export class IDGKnowledgeRegistry {
   static hasFunctionalFlow(presentationId: string): boolean {
     if (!Object.prototype.hasOwnProperty.call(this.presentations, presentationId)) return false;
 
-    const hypotheses = this.getHypothesesForPresentations([presentationId as ClinicalPresentationId]);
+    // Fluxo funcional exige base de conhecimento PRÓPRIA da apresentação.
+    // Hipóteses perigosas compartilhadas de outros módulos (via
+    // primaryDangerousHypothesisIds) não caracterizam fluxo completo.
+    const hypotheses = this.hypotheses.filter((h) => h.presentationId === presentationId);
     if (hypotheses.length === 0) return false;
 
     const hypothesisIds = hypotheses.map((hypothesis) => hypothesis.id);

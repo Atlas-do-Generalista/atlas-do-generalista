@@ -14,7 +14,7 @@ describe('Elegibilidade Estruturada das Ferramentas (Etapa 4)', () => {
     expect(calcularIdadeRealAnos(undefined).valida).toBe(false);
     expect(calcularIdadeRealAnos('data-invalida').valida).toBe(false);
 
-    const res = avaliarElegibilidade('qsofa', {});
+    const res = avaliarElegibilidade('padua', {});
     expect(res.estado).toBe('dados_insuficientes');
   });
 
@@ -43,12 +43,12 @@ describe('Elegibilidade Estruturada das Ferramentas (Etapa 4)', () => {
   });
 
   it('retorna dados_insuficientes quando campos obrigatórios estão ausentes', () => {
-    const res = avaliarElegibilidade('qsofa', {
+    const res = avaliarElegibilidade('news2', {
       idadeAnos: 45,
-      camposPresentes: { fr: 22, pas: 100 }, // falta gcs
+      camposPresentes: { fr: 22, pas: 100 }, // falta spo2 e demais parâmetros
     });
     expect(res.estado).toBe('dados_insuficientes');
-    expect(res.camposFaltantes).toContain('gcs');
+    expect(res.camposFaltantes).toContain('spo2');
   });
 
   it('retorna elegibilidade_indeterminada para ferramentas sem critério formal documentado', () => {
