@@ -231,9 +231,6 @@ export function composeClinicalSummary(
   const news2Res = mapRes.get('news2');
   if (news2Res) partesScores.push(`NEWS2: ${news2Res.valor} ponto(s) — ${news2Res.resumo ?? ''}`);
 
-  const qsofaRes = mapRes.get('qsofa');
-  if (qsofaRes) partesScores.push(`qSOFA: ${qsofaRes.valor} ponto(s) — ${qsofaRes.resumo ?? ''}`);
-
   const sofaRes = mapRes.get('sofa-2');
   if (sofaRes) partesScores.push(`SOFA-2: ${sofaRes.valor} ponto(s) — ${sofaRes.resumo ?? ''}`);
 
@@ -257,7 +254,6 @@ export function composeClinicalSummary(
   // Linha concisa de tokens de scores
   const scoreTokens: string[] = [];
   if (news2Res) scoreTokens.push(`NEWS2 ${news2Res.valor}`);
-  if (qsofaRes) scoreTokens.push(`qSOFA ${qsofaRes.valor}`);
   if (sofaRes) scoreTokens.push(`SOFA-2 ${sofaRes.valor}`);
   if (apacheRes) scoreTokens.push(`APACHE II ${apacheRes.valor}`);
   if (pamRes) scoreTokens.push(`PAM ${fmtNum(pamRes.valor, 0)}`);

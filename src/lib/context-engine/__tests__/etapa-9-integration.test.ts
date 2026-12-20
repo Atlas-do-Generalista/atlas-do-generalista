@@ -15,8 +15,15 @@ describe('Etapa 9 — Integração Clínica Ponta a Ponta', () => {
       idade: 52,
       sexo: 'masculino',
       pas: 90,
+      pad: 60,
       fr: 24,
       gcs: 14,
+      creatinina: 1.2,
+      rcri_cirurgia_alto_risco: false,
+      rcri_doenca_isquemica: false,
+      rcri_insuficiencia_cardiaca: false,
+      rcri_doenca_cerebrovascular: false,
+      rcri_diabetes_insulina: false,
     };
     const timestamp = '2026-12-01T10:00:00.000Z';
     session.general = {
@@ -36,9 +43,9 @@ describe('Etapa 9 — Integração Clínica Ponta a Ponta', () => {
     };
 
     const modulos = avaliarModulosEspecializados(session);
-    const qsofa = modulos.resumoMotor.elegiveisCalculadas.find((f) => f.ferramentaId === 'qsofa');
-    expect(qsofa).toBeDefined();
-    expect(qsofa!.resultado?.status).toBe('ok');
+    const rcri = modulos.resumoMotor.elegiveisCalculadas.find((f) => f.ferramentaId === 'rcri');
+    expect(rcri).toBeDefined();
+    expect(rcri!.resultado?.status).toBe('ok');
     const { data: importedPatientContext, metadata: importedPatientContextMetadata } =
       getValidatedGeneralContext(session);
 

@@ -142,7 +142,7 @@ A interface não compacta as hipóteses em uma lista linear única. O sistema su
 - **Diferencial:** Sepse/choque séptico de focos diversos (pulmão, urinário, abdominal, cutâneo, neurológico, corrente sanguínea), pneumonia comunitária, meningite bacteriana, fasciite necrotizante, e mimetizadores (anafilaxia, embolia pulmonar maciça).
 - **Regras Críticas:**
   - **Separação entre Infecção e Gravidade/Sepse:** Pelo Sepsis-3, a definição operacional de sepse requer infecção suspeita ou comprovada associada a aumento agudo de pelo menos 2 pontos no SOFA. NEWS2 e SIRS podem apoiar reconhecimento e triagem, mas não substituem esse critério.
-  - **qSOFA não é ferramenta isolada de triagem:** Devido à sensibilidade de apenas 50-60%, sua negatividade não afasta sepse. O sistema prioriza NEWS2 e SIRS para rastreio precoce.
+  - **qSOFA foi removido do catálogo operacional:** Devido à sensibilidade de apenas 50-60%, sua negatividade não afasta sepse. A Surviving Sepsis Campaign 2026 recomenda NEWS/NEWS2, MEWS ou SIRS em preferência ao qSOFA como ferramenta isolada de triagem; o Atlas prioriza NEWS2 e SOFA-2 no rastreio precoce. A menção permanece apenas como registro científico histórico.
   - Alerta imediato da Hora de Ouro (Golden Hour) para coleta de hemoculturas, dosagem de lactato e antibiótico na 1ª hora na presença de choque ou disfunção.
 
 ### Apresentações combinadas e cobertura incremental

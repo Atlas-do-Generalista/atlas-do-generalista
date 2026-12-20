@@ -59,8 +59,12 @@ export const osmolaridadeEfetiva: Calculadora = {
   ultimaRevisao: '2026-09-22',
   validar: (dados) => {
     const erros: string[] = [];
-    if ((dados.sodio as number) <= 0) erros.push('Sódio deve ser maior que zero.');
-    if ((dados.glicemia as number) < 0) erros.push('Glicemia não pode ser negativa.');
+    if (typeof dados.sodio !== 'number' || !Number.isFinite(dados.sodio) || dados.sodio <= 0) {
+      erros.push('Sódio deve ser numérico, finito e maior que zero.');
+    }
+    if (typeof dados.glicemia !== 'number' || !Number.isFinite(dados.glicemia) || dados.glicemia < 0) {
+      erros.push('Glicemia deve ser numérica, finita e não negativa.');
+    }
     return erros;
   },
 };

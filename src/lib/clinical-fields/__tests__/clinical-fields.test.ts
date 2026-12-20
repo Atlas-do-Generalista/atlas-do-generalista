@@ -41,7 +41,7 @@ describe('Clinical Fields — Catálogo, Contratos e Dependências', () => {
     expect(pas).toBeDefined();
     expect(pas!.unidade).toBe('mmHg');
     expect(pas!.papel).toBe('primario');
-    expect(pas!.consumidores).toContain('qsofa');
+    expect(pas!.consumidores).toContain('news2');
 
     const gcs = getFieldDefinition('gcs');
     expect(gcs).toBeDefined();

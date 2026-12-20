@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pressaoPulso } from '../../calculadoras/pressao-pulso';
 import { pesoPredito } from '../../calculadoras/peso-predito';
-import { qsofa } from '../../calculadoras/qsofa';
 import { calcioCorrigido } from '../../calculadoras/calcio-corrigido';
 import { deficitAguaLivre } from '../../calculadoras/deficit-agua-livre';
 
@@ -47,22 +46,6 @@ describe('Novas Ferramentas Clínicas do Motor de Decisão', () => {
       expect(res.valor).toBe(52.4);
       const v6 = res.detalhamento?.find((d) => d.campo === 'vt_6');
       expect(v6?.valor).toBe(314);
-    });
-  });
-
-  describe('qSOFA (Sepsis-3)', () => {
-    it('calcula pontuação 0 para paciente estável', () => {
-      const res = qsofa.calcular({ fr: 16, pas: 120, gcs: 15 });
-      expect(res.valor).toBe(0);
-      expect(res.nivelGravidade).toBe('normal');
-      expect(res.resumo).toContain('Baixo risco');
-    });
-
-    it('calcula pontuação positiva (>=2) para paciente com suspeita de deterioração / sepse', () => {
-      const res = qsofa.calcular({ fr: 24, pas: 90, gcs: 13 });
-      expect(res.valor).toBe(3);
-      expect(res.nivelGravidade).toBe('critico');
-      expect(res.resumo).toContain('Alto risco');
     });
   });
 

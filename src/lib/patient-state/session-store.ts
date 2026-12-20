@@ -420,7 +420,7 @@ function categorizeGeneralField(field: string): ClinicalTimelineRecord['category
     'bilirrubina', 'albumina', 'inr', 'ast', 'alt', 'fosfatase_alcalina', 'ggt',
     'ph', 'pao2', 'paco2', 'hco3', 'excesso_base', 'lactato',
   ]);
-  const scores = new Set(['news2', 'qsofa', 'sofa2', 'apache2', 'rcri', 'padua', 'ciwa', 'cows', 'hiss']);
+  const scores = new Set(['news2', 'sofa2', 'apache2', 'rcri', 'padua', 'ciwa', 'cows', 'hiss']);
 
   if (vitalSigns.has(field)) return 'vital_sign';
   if (laboratory.has(field)) return 'laboratory';

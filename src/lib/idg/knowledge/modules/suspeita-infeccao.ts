@@ -15,7 +15,7 @@ export const HYPOTHESES_SUSPEITA_INFECCAO: ClinicalHypothesisDef[] = [
     isTimeSensitive: true,
     timeWindowDescription: 'Hora de Ouro (Golden Hour): antibioticoterapia de amplo espectro e ressuscitação volêmica na 1ª hora após identificação.',
     summaryRationale:
-      'Disfunção orgânica potencialmente fatal causada por resposta desregulada do hospedeiro à infecção (conforme Sepsis-3). DISTINÇÃO CRUCIAL: A definição operacional de sepse requer infecção suspeita ou comprovada associada a aumento agudo de pelo menos 2 pontos no escore SOFA. NEWS2 e SIRS podem apoiar reconhecimento e triagem, mas não substituem esse critério. Choque séptico requer vasopressores para manter PAM >= 65 mmHg e lactato > 2 mmol/L a despeito de ressuscitação volêmica adequada. O qSOFA NÃO deve ser usado como ferramenta única de rastreamento devido à baixa sensibilidade (< 60%).',
+      'Disfunção orgânica potencialmente fatal causada por resposta desregulada do hospedeiro à infecção (conforme Sepsis-3). DISTINÇÃO CRUCIAL: A definição operacional de sepse requer infecção suspeita ou comprovada associada a aumento agudo de pelo menos 2 pontos no escore SOFA. NEWS2 e SIRS podem apoiar reconhecimento e triagem, mas não substituem esse critério. Choque séptico requer vasopressores para manter PAM >= 65 mmHg e lactato > 2 mmol/L a despeito de ressuscitação volêmica adequada. O qSOFA não integra mais o catálogo operacional do Atlas: a Surviving Sepsis Campaign 2026 recomenda NEWS/NEWS2, MEWS ou SIRS em preferência a ele como ferramenta isolada de rastreamento.',
     riskFactors: [
       'Idade > 65 anos ou neonatos/lactentes',
       'Imunossupressão (quimioterapia, corticoides, transplante, HIV/AIDS)',
@@ -96,7 +96,7 @@ export const HYPOTHESES_SUSPEITA_INFECCAO: ClinicalHypothesisDef[] = [
     version: '1.0.0',
     lastReviewed: '2026-09-22',
     reviewer: 'Comitê Clínico de Terapia Intensiva e Infectologia — Atlas do Generalista',
-    knownLimitations: 'qSOFA tem sensibilidade baixa (~50-60%) e sua negatividade NÃO descarta sepse; deve-se preferir NEWS2 ou SIRS associado a exames laboratoriais.',
+    knownLimitations: 'O qSOFA (removido do catálogo operacional) tinha sensibilidade baixa (~50-60%) e sua negatividade NÃO descarta sepse; deve-se preferir NEWS2 ou SIRS associado a exames laboratoriais.',
   },
   {
     id: 'pneumonia_adquirida_comunidade',
