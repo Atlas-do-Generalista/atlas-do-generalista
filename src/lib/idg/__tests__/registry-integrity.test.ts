@@ -18,14 +18,10 @@ describe('IDG — integridade do registro de conhecimento', () => {
     expect([...new Set(duplicates)]).toEqual([]);
   });
 
-  it('módulos novos referenciam perguntas e exames existentes', () => {
+  it('toda hipótese referencia perguntas e exames existentes', () => {
     const questionIds = new Set(IDGKnowledgeRegistry.getAllQuestions().map((q) => q.id));
     const testIds = new Set(IDGKnowledgeRegistry.getAllTests().map((t) => t.id));
-    const hypotheses = IDGKnowledgeRegistry.getAllHypotheses().filter((h) =>
-      ['choque', 'dispneia', 'alteracao_consciencia', 'deficit_neurologico', 'sangramento', 'cefaleia_aguda'].includes(h.presentationId),
-    );
-    expect(hypotheses.length).toBeGreaterThan(0);
-    for (const hypothesis of hypotheses) {
+    for (const hypothesis of IDGKnowledgeRegistry.getAllHypotheses()) {
       for (const id of hypothesis.relevantQuestionIds) {
         expect(questionIds.has(id), `${hypothesis.id}: pergunta ausente ${id}`).toBe(true);
       }
@@ -33,6 +29,17 @@ describe('IDG — integridade do registro de conhecimento', () => {
         expect(testIds.has(id), `${hypothesis.id}: exame ausente ${id}`).toBe(true);
       }
     }
+  });
+
+  it('todo achado de hipótese é coletável por alguma pergunta', () => {
+    const collectable = new Set(IDGKnowledgeRegistry.getAllQuestions().map((q) => q.targetFindingId));
+    const orphans = IDGKnowledgeRegistry.getAllHypotheses().flatMap((h) =>
+      [...h.favorableFindings, ...h.contraryFindings]
+        .map((f) => f.findingId)
+        .filter((id) => !collectable.has(id))
+        .map((id) => `${h.id} → ${id}`),
+    );
+    expect(orphans).toEqual([]);
   });
 
   it('todo achado que dispara alerta de segurança é alcançável pela UI', () => {

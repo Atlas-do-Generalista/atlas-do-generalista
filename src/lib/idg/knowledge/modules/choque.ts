@@ -73,13 +73,7 @@ export const HYPOTHESES_CHOQUE: ClinicalHypothesisDef[] = [
       },
     ],
     exclusionCriteria: [],
-    relevantQuestionIds: [
-      'q_choque_perfusao',
-      'q_choque_vasodilatacao',
-      'q_choque_foco_infeccioso',
-      'q_choque_lactato',
-      'q_choque_exame_cardiovascular',
-    ],
+    relevantQuestionIds: ['q_choque_perfusao', 'q_choque_vasodilatacao', 'q_choque_foco_infeccioso', 'q_choque_lactato', 'q_choque_exame_cardiovascular'],
     relevantTestIds: ['lactato_gasometria_choque', 'culturas_antibiotico_choque', 'pocus_choque'],
     clinicalReferences: [
       'Evans L, et al. Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021. Intensive Care Med. 2021;47(11):1181-1247.',
@@ -144,13 +138,7 @@ export const HYPOTHESES_CHOQUE: ClinicalHypothesisDef[] = [
       },
     ],
     exclusionCriteria: [],
-    relevantQuestionIds: [
-      'q_choque_exame_cardiovascular',
-      'q_choque_dor_toracica_dispneia',
-      'q_choque_ecg',
-      'q_choque_perfusao',
-      'q_choque_dor_toracica',
-    ],
+    relevantQuestionIds: ['q_choque_exame_cardiovascular', 'q_choque_dor_toracica_dispneia', 'q_choque_ecg', 'q_choque_perfusao', 'q_choque_dor_toracica'],
     relevantTestIds: ['ecg_choque', 'pocus_choque', 'lactato_gasometria_choque', 'troponina_bnp_choque'],
     clinicalReferences: [
       'McDonagh TA, et al. 2023 Focused Update of the 2021 ESC Guidelines for the diagnosis and treatment of acute and chronic heart failure. Eur Heart J. 2023;44(37):3627-3639.',
