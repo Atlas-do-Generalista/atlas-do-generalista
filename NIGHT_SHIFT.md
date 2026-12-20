@@ -85,7 +85,7 @@
 | NS-M09 | B | Módulo IDG de **Déficit neurológico focal** | P2 | **independent_review** | validação clínica humana |
 | NS-M10 | B | Módulo IDG de **Sangramento** | P2 | **independent_review** | validação clínica humana |
 | NS-M11 | B | Módulo IDG de **Cefaleia aguda** | P2 | **independent_review** | validação clínica humana |
-| NS-M12 | D/E | Oráculos independentes para calculadoras críticas | P2 | **in_progress** | 6 calculadoras, CKD-EPI, Padua, Child-Pugh, NEWS2, MELD 3.0, APACHE II (com 3 bugs corrigidos) e 4 oráculos bayesianos; resta SOFA-2 |
+| NS-M12 | D/E | Oráculos independentes para calculadoras críticas | P2 | **deferred_with_justification** | 6 calculadoras, CKD-EPI, Padua, Child-Pugh, NEWS2, MELD 3.0, APACHE II (3 bugs corrigidos) e 4 oráculos bayesianos; SOFA-2 exige o texto primário do consenso, inacessível neste ambiente (JAMA paywall) |
 | NS-M13 | C | Testes de acessibilidade automatizados (axe/Playwright) | P2 | **in_progress** | 5 verificações estáticas (controles, alt, botões, tabindex, tabs); axe/Playwright exige browser |
 | NS-M14 | E | Aviso técnico na exportação psiquiátrica | P3 | **pending** | — |
 | NS-M15 | D | Revisão clínica independente de módulos `pendente_revisao` | P1 | **blocked** | revisor humano |
