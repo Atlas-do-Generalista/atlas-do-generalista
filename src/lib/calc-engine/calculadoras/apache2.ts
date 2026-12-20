@@ -122,6 +122,7 @@ function pontuarPotassio(k: number): number {
   if (k >= 3.5) return 0;
   if (k >= 3) return 1;
   if (k >= 2.5) return 2;
+  if (k >= 2) return 3;
   return 4;
 }
 
@@ -139,15 +140,16 @@ function pontuarHematocrito(ht: number): number {
   if (ht >= 50) return 2;
   if (ht >= 46) return 1;
   if (ht >= 30) return 0;
-  if (ht >= 20) return 2;
+  if (ht >= 20) return 1;
   return 4;
 }
 
 function pontuarLeucocitos(wbc: number): number {
   if (wbc >= 40) return 4;
+  if (wbc >= 20) return 2;
   if (wbc >= 15) return 1;
   if (wbc >= 3) return 0;
-  if (wbc >= 1) return 2;
+  if (wbc >= 1) return 1;
   return 4;
 }
 

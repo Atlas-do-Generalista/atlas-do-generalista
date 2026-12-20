@@ -68,6 +68,7 @@
 | NS-015 | P3 | Referências clínicas trocadas/incertas e ID com acento | **resolved** | HDA (Laine 2021), TVC (Ferro 2017), antídotos (Ann Emerg Med 2009), `alerta_cefaleia_disseccao` |
 | NS-016 | P3 | Achados compostos e modelo de tempo binário (sem timestamp) no IDG | **deferred_with_justification** | exige mudança de schema do Patient State / revisão clínica |
 | NS-017 | P4 | `lastReviewed` preenchido mesmo com revisor pendente | **deferred_with_justification** | campo obrigatório no tipo; convenção a revisar com governança |
+| NS-018 | P2 | APACHE II pontuava errado 3 faixas (leucócitos 20–39,9; hematócrito 20–29,9; potássio 2,0–2,4) | **resolved** | corrigido contra Knaus 1985 Tabela 1; oráculo independente `oraculos-apache2.test.ts` |
 
 ## 5. Missões
 
@@ -84,7 +85,7 @@
 | NS-M09 | B | Módulo IDG de **Déficit neurológico focal** | P2 | **independent_review** | validação clínica humana |
 | NS-M10 | B | Módulo IDG de **Sangramento** | P2 | **independent_review** | validação clínica humana |
 | NS-M11 | B | Módulo IDG de **Cefaleia aguda** | P2 | **independent_review** | validação clínica humana |
-| NS-M12 | D/E | Oráculos independentes para calculadoras críticas | P2 | **in_progress** | 6 calculadoras, CKD-EPI, Padua, Child-Pugh, NEWS2, MELD 3.0 (fórmula publicada) e 4 oráculos bayesianos; restam SOFA-2/APACHE II |
+| NS-M12 | D/E | Oráculos independentes para calculadoras críticas | P2 | **in_progress** | 6 calculadoras, CKD-EPI, Padua, Child-Pugh, NEWS2, MELD 3.0, APACHE II (com 3 bugs corrigidos) e 4 oráculos bayesianos; resta SOFA-2 |
 | NS-M13 | C | Testes de acessibilidade automatizados (axe/Playwright) | P2 | **in_progress** | 5 verificações estáticas (controles, alt, botões, tabindex, tabs); axe/Playwright exige browser |
 | NS-M14 | E | Aviso técnico na exportação psiquiátrica | P3 | **pending** | — |
 | NS-M15 | D | Revisão clínica independente de módulos `pendente_revisao` | P1 | **blocked** | revisor humano |
@@ -113,7 +114,7 @@
 | Momento | Arquivos | Testes | Build |
 |---|---|---|---|
 | Inicial (origin/main) | 50 | 523 | OK |
-| Checkpoint atual | 63 | **741** | OK (17 páginas) |
+| Checkpoint atual | 65 | **768** | OK (17 páginas) |
 
 Executados: `npm test`, `npm run build`, `npx vitest run` por suíte.
 
