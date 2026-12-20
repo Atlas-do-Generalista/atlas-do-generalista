@@ -45,14 +45,14 @@ export const HYPOTHESES_CEFALEIA_AGUDA: ClinicalHypothesisDef[] = [
       },
       {
         findingId: 'cefaleia_rigidez_nuca',
-        findingLabel: 'Rigidez de nuca, vômitos ou fotofobia',
+        findingLabel: 'Rigidez de nuca ou sinais meníngeos',
         expectedState: 'presente',
         impact: 'moderado_favoravel',
         rationale: 'Irritação meníngea.',
       },
       {
         findingId: 'cefaleia_deficit_focal',
-        findingLabel: 'Déficit focal ou rebaixamento',
+        findingLabel: 'Déficit focal',
         expectedState: 'presente',
         impact: 'moderado_favoravel',
         rationale: 'Sugere complicação (vasoespasmo, hematoma).',
@@ -255,7 +255,7 @@ export const HYPOTHESES_CEFALEIA_AGUDA: ClinicalHypothesisDef[] = [
       },
       {
         findingId: 'cefaleia_rigidez_nuca',
-        findingLabel: 'Rigidez de nuca ou febre',
+        findingLabel: 'Rigidez de nuca ou sinais meníngeos',
         expectedState: 'presente',
         impact: 'forte_contrario',
         rationale: 'Aponta HSA/meningite.',
@@ -288,7 +288,7 @@ export const QUESTIONS_CEFALEIA_AGUDA: DiagnosticQuestionDef[] = [
   },
   {
     id: 'q_cefaleia_meningismo',
-    text: 'Há rigidez de nuca, febre ou fotofobia?',
+    text: 'Há rigidez de nuca ou sinais meníngeos (Kernig/Brudzinski)?',
     targetFindingId: 'cefaleia_rigidez_nuca',
     clinicalUtility: 'Sugere HSA ou meningite.',
     discriminatesBetween: ['hemorragia_subaracnoidea', 'cefaleia_primaria_migranea_tensional'],
@@ -382,8 +382,8 @@ export const TESTS_CEFALEIA_AGUDA: DiagnosticTestDef[] = [
     limitations: 'Invasiva; exige ausência de efeito de massa.',
     falseNegativeRisk: 'Baixo se feita após 12h com xantocromia.',
     contraindications: 'Efeito de massa/herniação, coagulopatia grave.',
-    canExclude: true,
-    exclusionRationale: 'Xantocromia negativa com líquor claro afasta HSA recente com alta confiabilidade.',
+    canExclude: false,
+    exclusionRationale: 'Xantocromia só é confiável após ~12h e pode ser falsamente negativa; não afasta HSA precocemente.',
     priority: 'emergencial',
     reference: 'Edlow JA, et al. Ann Emerg Med. 2019;74(2):e41-e74.',
   },
@@ -462,7 +462,8 @@ export const SAFETY_ALERTS_CEFALEIA_AGUDA: ClinicalSafetyAlert[] = [
     description: 'Cefaleia de início súbito máxima com meningismo exige TC imediata e, se negativa, punção lombar.',
     relatedHypothesisId: 'hemorragia_subaracnoidea',
     triggeredByFindings: ['cefaleia_trovoada_subita', 'cefaleia_rigidez_nuca'],
-    triggerMode: 'all',
+    // Trovoada isolada já é red flag (sentinela): disparar com qualquer um.
+    triggerMode: 'any',
     immediateActionRequired:
       'TC de crânio imediata +/- angioTC, repouso e analgesia, controle pressórico; se TC negativa e suspeita alta, LP após 12h com xantocromia. Evitar Valsalva.',
     ruleReference: 'AHA/ASA 2023 HSA / Edlow 2019.',
@@ -482,7 +483,7 @@ export const SAFETY_ALERTS_CEFALEIA_AGUDA: ClinicalSafetyAlert[] = [
     statusRevisao: 'pendente_revisao',
   },
   {
-    id: 'alerta_cefaleia_dissecção',
+    id: 'alerta_cefaleia_disseccao',
     severity: 'critica',
     title: 'ALERTA: Suspeita de dissecção arterial cervical',
     description: 'Dor cervical/occipital com déficit focal ou Horner após trauma/manipulação.',

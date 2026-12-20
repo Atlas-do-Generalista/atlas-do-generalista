@@ -56,4 +56,9 @@ describe('IDG — Cefaleia aguda', () => {
     expect(primaria!.status).not.toBe('confirmada');
     expect(primaria!.matchedContraryFindings.length).toBeGreaterThan(0);
   });
+
+  it('trovoada isolada já dispara alerta de HSA (sangramento sentinela)', () => {
+    const evaluation = evaluateIDGState(state({ cefaleia_trovoada_subita: 'presente' }));
+    expect(evaluation.activeSafetyAlerts.some((a) => a.id === 'alerta_cefaleia_trovoada_hsa')).toBe(true);
+  });
 });

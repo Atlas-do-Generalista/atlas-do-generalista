@@ -112,7 +112,7 @@ export const HYPOTHESES_SANGRAMENTO: ClinicalHypothesisDef[] = [
     relevantQuestionIds: ['q_sangramento_digestivo_alto', 'q_sangramento_portal', 'q_sangramento_aines'],
     relevantTestIds: ['hemograma_coagulograma_tipagem', 'eda_urgente', 'lactato_sangramento'],
     clinicalReferences: [
-      'Barkun AN, et al. Management of Patients With Acute Lower Gastrointestinal Bleeding: ACG 2021. Am J Gastroenterol. 2021;116(5):899-917.',
+      'Laine L, et al. ACG Clinical Guideline: Upper Gastrointestinal and Ulcer Bleeding. Am J Gastroenterol. 2021;116(5):899-917.',
       'Garcia-Tsao G, et al. Management of varices and variceal hemorrhage in cirrhosis. N Engl J Med. 2010;362(9):823-832.',
     ],
     version: '1.0.0',
@@ -173,7 +173,7 @@ export const HYPOTHESES_SANGRAMENTO: ClinicalHypothesisDef[] = [
     timeWindowDescription: 'Acionar obstetrícia imediatamente; uterotônico e reposição.',
     summaryRationale:
       'Sangramento vaginal volumoso em gestação (ectópica, aborto, placenta prévia, descolamento, pós-parto) ou em idade fértil. A gravidez ectópica rota é compartilhada com dor abdominal.',
-    riskFactors: ['Gestação conhecida ou possível', 'Parto recente', 'Cesárea prévia', 'Placenta prévia', 'Mioma/polifização'],
+    riskFactors: ['Gestação conhecida ou possível', 'Parto recente', 'Cesárea prévia', 'Placenta prévia', 'Mioma/pólipo'],
     redFlags: ['Sangramento volumoso', 'Dor pélvica', 'Hipotensão', 'Útero contraído/atônico pós-parto', 'Beta-hCG positivo'],
     favorableFindings: [
       {
@@ -541,7 +541,8 @@ export const SAFETY_ALERTS_SANGRAMENTO: ClinicalSafetyAlert[] = [
     description: 'Sangramento com hipoperfusão: controle de foco e reposição imediatos.',
     relatedHypothesisId: 'choque_hemorragico',
     triggeredByFindings: ['sangramento_instabilidade', 'sangramento_visivel_volumoso'],
-    triggerMode: 'all',
+    // Instabilidade com sangramento (mesmo oculto) já é choque até prova em contrário.
+    triggerMode: 'any',
     immediateActionRequired:
       'Acesso venoso calibroso, tipagem, protocolo de transfusão maciça se necessário, controle cirúrgico/endoscópico, reversão de anticoagulação, aquecer e corrigir coagulopatia.',
     ruleReference: 'ATLS 10th ed. / European Trauma Guideline 2023.',

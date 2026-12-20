@@ -328,7 +328,7 @@ export class IDGKnowledgeRegistry {
         version: '1.0.0',
         reviewer: 'Pendente de revisão clínica independente',
         reviewedAt: '2026-12-20',
-        referencesCount: 10,
+        referencesCount: new Set(HYPOTHESES_CHOQUE.flatMap((h) => h.clinicalReferences)).size,
       },
       {
         id: 'dispneia',
@@ -337,7 +337,7 @@ export class IDGKnowledgeRegistry {
         version: '1.0.0',
         reviewer: 'Pendente de revisão clínica independente',
         reviewedAt: '2026-12-20',
-        referencesCount: 12,
+        referencesCount: new Set(HYPOTHESES_DISPNEIA.flatMap((h) => h.clinicalReferences)).size,
       },
       {
         id: 'alteracao-consciencia',
@@ -346,7 +346,7 @@ export class IDGKnowledgeRegistry {
         version: '1.0.0',
         reviewer: 'Pendente de revisão clínica independente',
         reviewedAt: '2026-12-20',
-        referencesCount: 14,
+        referencesCount: new Set(HYPOTHESES_ALTERACAO_CONSCIENCIA.flatMap((h) => h.clinicalReferences)).size,
       },
       {
         id: 'deficit-neurologico',
@@ -355,7 +355,7 @@ export class IDGKnowledgeRegistry {
         version: '1.0.0',
         reviewer: 'Pendente de revisão clínica independente',
         reviewedAt: '2026-12-20',
-        referencesCount: 9,
+        referencesCount: new Set(HYPOTHESES_DEFICIT_NEUROLOGICO.flatMap((h) => h.clinicalReferences)).size,
       },
       {
         id: 'sangramento',
@@ -364,7 +364,7 @@ export class IDGKnowledgeRegistry {
         version: '1.0.0',
         reviewer: 'Pendente de revisão clínica independente',
         reviewedAt: '2026-12-20',
-        referencesCount: 10,
+        referencesCount: new Set(HYPOTHESES_SANGRAMENTO.flatMap((h) => h.clinicalReferences)).size,
       },
       {
         id: 'cefaleia-aguda',
@@ -373,7 +373,7 @@ export class IDGKnowledgeRegistry {
         version: '1.0.0',
         reviewer: 'Pendente de revisão clínica independente',
         reviewedAt: '2026-12-20',
-        referencesCount: 12,
+        referencesCount: new Set(HYPOTHESES_CEFALEIA_AGUDA.flatMap((h) => h.clinicalReferences)).size,
       },
     ];
   }

@@ -163,7 +163,7 @@ export const HYPOTHESES_DEFICIT_NEUROLOGICO: ClinicalHypothesisDef[] = [
     relevantTestIds: ['rm_deficit', 'coagulograma_deficit', 'tc_cranio_deficit'],
     clinicalReferences: [
       'Saposnik G, et al. Diagnosis and management of cerebral venous thrombosis: AHA/ASA scientific statement. Stroke. 2011;42(4):1158-1192.',
-      'Ferraresi M, et al. European Stroke Organization guideline for the diagnosis and treatment of cerebral venous thrombosis. Eur J Neurol. 2024.',
+      'Ferro JM, et al. European Stroke Organization guideline for the diagnosis and treatment of cerebral venous thrombosis. Eur J Neurol. 2017;24(10):1203-1213.',
     ],
     version: '1.0.0',
     lastReviewed: '2026-12-20',
@@ -186,7 +186,7 @@ export const HYPOTHESES_DEFICIT_NEUROLOGICO: ClinicalHypothesisDef[] = [
     favorableFindings: [
       {
         findingId: 'deficit_hipoglicemia',
-        findingLabel: 'Glicemia baixa',
+        findingLabel: 'Glicemia capilar baixa (< 70 mg/dL)',
         expectedState: 'presente',
         impact: 'forte_favoravel',
         rationale: 'Explica potencialmente todo o déficit.',
@@ -343,7 +343,7 @@ export const QUESTIONS_DEFICIT_NEUROLOGICO: DiagnosticQuestionDef[] = [
   },
   {
     id: 'q_deficit_motor_linguagem',
-    text: 'Há fraqueza de face/braço/perna, alteração de fala, negligência ou perda visual?',
+    text: 'Há fraqueza de braço/perna (padrão central), alteração de fala, negligência ou perda visual?',
     targetFindingId: 'deficit_focal_motor_linguagem',
     clinicalUtility: 'Caracteriza síndrome vascular focal.',
     discriminatesBetween: ['avc_isquemico_agudo', 'avc_hemorragico', 'deficit_paralisia_periferica'],
@@ -352,7 +352,7 @@ export const QUESTIONS_DEFICIT_NEUROLOGICO: DiagnosticQuestionDef[] = [
   },
   {
     id: 'q_deficit_glicemia',
-    text: 'A glicemia capilar está baixa ou houve melhora após glicose?',
+    text: 'A glicemia capilar está baixa (< 70 mg/dL)?',
     targetFindingId: 'deficit_hipoglicemia',
     clinicalUtility: 'Hipoglicemia é o principal mimetizador tratável.',
     discriminatesBetween: ['deficit_hipoglicemia_focal', 'avc_isquemico_agudo'],
@@ -558,7 +558,8 @@ export const SAFETY_ALERTS_DEFICIT_NEUROLOGICO: ClinicalSafetyAlert[] = [
       'Déficit focal de início súbito: tratar como AVC até prova em contrário. Tempo é cérebro.',
     relatedHypothesisId: 'avc_isquemico_agudo',
     triggeredByFindings: ['deficit_inicio_subito_horario', 'deficit_focal_motor_linguagem'],
-    triggerMode: 'all',
+    // AVC ao despertar / horário desconhecido não pode silenciar o alerta.
+    triggerMode: 'any',
     immediateActionRequired:
       'Protocolo de AVC: glicemia imediata, TC de crânio, NIHSS, não atrasar avaliação para trombólise/trombectomia. Controle de PA conforme elegibilidade e suporte de via aérea.',
     ruleReference: 'AHA/ASA 2019/2024.',

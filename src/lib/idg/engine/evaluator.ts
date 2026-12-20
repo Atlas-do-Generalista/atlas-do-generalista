@@ -17,13 +17,26 @@ export function evaluateIDGState(state: IDGState): IDGEvaluation {
   // 3. Avalia alertas críticos de segurança imediatos
   // Supressão por sexo usa apenas contexto estruturado; texto livre não elimina achados.
   const patientSex = structuredPatientSex(state);
-  const activeSafetyAlerts = evaluateSafetyAlerts(state).filter((alert) =>
-    !(patientSex === 'masculino' && alert.relatedHypothesisId === 'gravidez_ectopica_rota'),
+  const hipotesesExclusivasGestacao = new Set([
+    'gravidez_ectopica_rota',
+    'hemorragia_obstetrica_grave',
+  ]);
+  const achadosExclusivosGestacao = new Set([
+    'sangramento_vaginal_com_dor_pelvica',
+    'sangramento_vaginal_volumoso',
+    'sangramento_gestacao_possivel',
+  ]);
+  const activeSafetyAlerts = evaluateSafetyAlerts(state).filter(
+    (alert) => !(
+      patientSex === 'masculino' &&
+      alert.relatedHypothesisId !== undefined &&
+      hipotesesExclusivasGestacao.has(alert.relatedHypothesisId)
+    ),
   );
 
   // 4. Seleciona perguntas adaptativas discriminatórias
-  const suggestedQuestions = selectAdaptiveQuestions(state, axis1Probable, axis2Critical).filter((question) =>
-    !(patientSex === 'masculino' && question.targetFindingId === 'sangramento_vaginal_com_dor_pelvica'),
+  const suggestedQuestions = selectAdaptiveQuestions(state, axis1Probable, axis2Critical).filter(
+    (question) => !(patientSex === 'masculino' && achadosExclusivosGestacao.has(question.targetFindingId)),
   );
 
   // 5. Recomenda exames com limitações e especificidades

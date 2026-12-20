@@ -18,11 +18,11 @@ describe('IDG — integridade do registro de conhecimento', () => {
     expect([...new Set(duplicates)]).toEqual([]);
   });
 
-  it('módulos novos (choque, dispneia) referenciam perguntas e exames existentes', () => {
+  it('módulos novos referenciam perguntas e exames existentes', () => {
     const questionIds = new Set(IDGKnowledgeRegistry.getAllQuestions().map((q) => q.id));
     const testIds = new Set(IDGKnowledgeRegistry.getAllTests().map((t) => t.id));
     const hypotheses = IDGKnowledgeRegistry.getAllHypotheses().filter((h) =>
-      ['choque', 'dispneia'].includes(h.presentationId),
+      ['choque', 'dispneia', 'alteracao_consciencia', 'deficit_neurologico', 'sangramento', 'cefaleia_aguda'].includes(h.presentationId),
     );
     expect(hypotheses.length).toBeGreaterThan(0);
     for (const hypothesis of hypotheses) {
@@ -50,7 +50,7 @@ describe('IDG — integridade do registro de conhecimento', () => {
   // ausentes (registrado em NIGHT_SHIFT.md). Módulos novos são exigidos íntegros.
   it('hipóteses perigosas primárias de choque e dispneia existem no registro', () => {
     for (const presentation of IDGKnowledgeRegistry.getAllPresentations().filter((p) =>
-      ['choque', 'dispneia'].includes(p.id),
+      ['choque', 'dispneia', 'alteracao_consciencia', 'deficit_neurologico', 'sangramento', 'cefaleia_aguda'].includes(p.id),
     )) {
       for (const hypothesisId of presentation.primaryDangerousHypothesisIds) {
         expect(
@@ -59,5 +59,19 @@ describe('IDG — integridade do registro de conhecimento', () => {
         ).toBeDefined();
       }
     }
+  });
+
+  it('todo achado das hipóteses novas é coletável por alguma pergunta', () => {
+    const collectable = new Set(IDGKnowledgeRegistry.getAllQuestions().map((q) => q.targetFindingId));
+    const hypotheses = IDGKnowledgeRegistry.getAllHypotheses().filter((h) =>
+      ['choque', 'dispneia', 'alteracao_consciencia', 'deficit_neurologico', 'sangramento', 'cefaleia_aguda'].includes(h.presentationId),
+    );
+    const orphans = hypotheses.flatMap((h) =>
+      [...h.favorableFindings, ...h.contraryFindings]
+        .map((f) => f.findingId)
+        .filter((id) => !collectable.has(id))
+        .map((id) => `${h.id} → ${id}`),
+    );
+    expect(orphans).toEqual([]);
   });
 });

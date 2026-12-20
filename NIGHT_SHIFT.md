@@ -62,6 +62,12 @@
 | NS-009 | P2 | Apresentações legadas referenciam hipóteses perigosas inexistentes (`endocardite_infecciosa`, `avc_*`, `hemorragia_subaracnoidea`, `arritmia_grave`, etc.) | **pending** | exige módulos clínicos dedicados |
 | NS-010 | P2 | `mielite_aguda` listada como perigosa primária sem hipótese correspondente | **resolved** | hipótese adicionada ao módulo vertebral |
 | NS-011 | P2 | Log de erro de `JSON.parse` podia expor trecho de dados clínicos | **resolved** | registra apenas `error.name` em `session-store.ts` e `condicao-atual.astro` |
+| NS-012 | P2 | Alertas críticos em `triggerMode: all` silenciavam com o segundo achado não coletado | **resolved** | sinal cardinal usa `any` (HSA, hipoglicemia, herniação, choque, tempo-cérebro) + testes de red flag isolada |
+| NS-013 | P2 | Perguntas/hipótese obstétricas disponíveis para sexo masculino estruturado | **resolved** | supressão ampliada em `evaluator.ts`/`differentials.ts`; teste |
+| NS-014 | P3 | Punção lombar podia "afastar" HSA precocemente (`canExclude: true`) | **resolved** | `canExclude: false` com justificativa de janela de xantocromia |
+| NS-015 | P3 | Referências clínicas trocadas/incertas e ID com acento | **resolved** | HDA (Laine 2021), TVC (Ferro 2017), antídotos (Ann Emerg Med 2009), `alerta_cefaleia_disseccao` |
+| NS-016 | P3 | Achados compostos e modelo de tempo binário (sem timestamp) no IDG | **deferred_with_justification** | exige mudança de schema do Patient State / revisão clínica |
+| NS-017 | P4 | `lastReviewed` preenchido mesmo com revisor pendente | **deferred_with_justification** | campo obrigatório no tipo; convenção a revisar com governança |
 
 ## 5. Missões
 
@@ -107,7 +113,7 @@
 | Momento | Arquivos | Testes | Build |
 |---|---|---|---|
 | Inicial (origin/main) | 50 | 523 | OK |
-| Checkpoint atual | 58 | **619** | OK (17 páginas) |
+| Checkpoint atual | 58 | **626** | OK (17 páginas) |
 
 Executados: `npm test`, `npm run build`, `npx vitest run` por suíte.
 

@@ -75,6 +75,7 @@ export const HYPOTHESES_CHOQUE: ClinicalHypothesisDef[] = [
     exclusionCriteria: [],
     relevantQuestionIds: [
       'q_choque_perfusao',
+      'q_choque_vasodilatacao',
       'q_choque_foco_infeccioso',
       'q_choque_lactato',
       'q_choque_exame_cardiovascular',
@@ -145,6 +146,7 @@ export const HYPOTHESES_CHOQUE: ClinicalHypothesisDef[] = [
     exclusionCriteria: [],
     relevantQuestionIds: [
       'q_choque_exame_cardiovascular',
+      'q_choque_dor_toracica_dispneia',
       'q_choque_ecg',
       'q_choque_perfusao',
       'q_choque_dor_toracica',
@@ -337,6 +339,24 @@ export const QUESTIONS_CHOQUE: DiagnosticQuestionDef[] = [
     discriminatesBetween: ['choque_septico', 'choque_cardiogenico', 'choque_hipovolemico_hemorragico', 'choque_anafilatico'],
     category: 'sinal_alarme',
     priority: 'critica',
+  },
+  {
+    id: 'q_choque_vasodilatacao',
+    text: 'As extremidades estão quentes, com enchimento capilar rápido e vasodilatação?',
+    targetFindingId: 'choque_pele_quente_vasodilatacao',
+    clinicalUtility: 'Sugere padrão distributivo (sem excluir outros mecanismos).',
+    discriminatesBetween: ['choque_septico', 'choque_anafilatico'],
+    category: 'exame_fisico',
+    priority: 'moderada',
+  },
+  {
+    id: 'q_choque_dor_toracica_dispneia',
+    text: 'Há dor torácica ou dispneia associadas?',
+    targetFindingId: 'choque_dor_toracica_dispneia',
+    clinicalUtility: 'Sugere SCA, TEP, tamponamento ou dissecção.',
+    discriminatesBetween: ['choque_cardiogenico', 'choque_obstrutivo_tep_tamponamento'],
+    category: 'sintoma',
+    priority: 'alta',
   },
   {
     id: 'q_choque_foco_infeccioso',

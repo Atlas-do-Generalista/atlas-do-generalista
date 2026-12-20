@@ -36,7 +36,7 @@ export const HYPOTHESES_ALTERACAO_CONSCIENCIA: ClinicalHypothesisDef[] = [
     favorableFindings: [
       {
         findingId: 'consciencia_hipoglicemia',
-        findingLabel: 'Glicemia capilar baixa (< 70 mg/dL ou sintomática)',
+        findingLabel: 'Glicemia capilar baixa (< 70 mg/dL)',
         expectedState: 'presente',
         impact: 'forte_favoravel',
         rationale: 'Confirma o mecanismo reversível.',
@@ -199,7 +199,7 @@ export const HYPOTHESES_ALTERACAO_CONSCIENCIA: ClinicalHypothesisDef[] = [
     relevantTestIds: ['glicemia_consciencia', 'gasometria_consciencia', 'tox_screening_consciencia'],
     clinicalReferences: [
       'Gummin DD, et al. 2023 Annual Report of the National Poison Data System (NPDS). Clin Toxicol. 2024;62(10):615-726.',
-      'Dart RC, et al. Expert consensus guidelines for stocking of antidotes in hospitals. J Toxicol Clin Toxicol. 2009;47(4):279-296.',
+      'Dart RC, et al. Expert consensus guidelines for stocking of antidotes in hospitals that provide emergency care. Ann Emerg Med. 2009;54(3):386-394.',
     ],
     version: '1.0.0',
     lastReviewed: '2026-12-20',
@@ -350,7 +350,7 @@ export const HYPOTHESES_ALTERACAO_CONSCIENCIA: ClinicalHypothesisDef[] = [
 export const QUESTIONS_ALTERACAO_CONSCIENCIA: DiagnosticQuestionDef[] = [
   {
     id: 'q_consciencia_glicemia',
-    text: 'A glicemia capilar está baixa (< 70 mg/dL) ou há diabetes com insulina/sulfonilureia?',
+    text: 'A glicemia capilar está baixa (< 70 mg/dL)?',
     targetFindingId: 'consciencia_hipoglicemia',
     clinicalUtility: 'Causa mais rapidamente reversível de rebaixamento.',
     discriminatesBetween: ['hipoglicemia_grave', 'crise_convulsiva_pos_ictal'],
@@ -578,7 +578,8 @@ export const SAFETY_ALERTS_ALTERACAO_CONSCIENCIA: ClinicalSafetyAlert[] = [
     description: 'Rebaixamento com glicemia baixa: tratar imediatamente e reavaliar.',
     relatedHypothesisId: 'hipoglicemia_grave',
     triggeredByFindings: ['consciencia_hipoglicemia', 'consciencia_glasgow_rebaixado'],
-    triggerMode: 'all',
+    // Glicemia baixa por si só exige tratamento imediato.
+    triggerMode: 'any',
     immediateActionRequired:
       'Glicose IV (ou glucagon IM se sem acesso). Reavaliar em minutos; investigar causa e risco de recorrência (sulfonilureia exige observação prolongada).',
     ruleReference: 'ADA Standards of Care 2024 / Endocrine Society 2009.',
@@ -592,7 +593,8 @@ export const SAFETY_ALERTS_ALTERACAO_CONSCIENCIA: ClinicalSafetyAlert[] = [
       'Rebaixamento com anisocoria, postura anormal ou déficit focal: risco de herniação. Elevar cabeceira e acionar TC/neurocirurgia.',
     relatedHypothesisId: 'hemorragia_intracraniana',
     triggeredByFindings: ['consciencia_deficit_focal_pupila', 'consciencia_glasgow_rebaixado'],
-    triggerMode: 'all',
+    // Anisocoria/postura anormal isolada já sugere herniação iminente.
+    triggerMode: 'any',
     immediateActionRequired:
       'Proteger via aérea, cabeceira 30°, evitar hipotensão/hipoxemia, manitol ou salina hipertônica conforme protocolo local, TC de crânio imediata e neurocirurgia.',
     ruleReference: 'AHA/ASA 2022 intracerebral hemorrhage guideline.',

@@ -51,8 +51,13 @@ export function evaluateHypotheses(state: IDGState): {
     state.userInitialHypotheses || [],
   );
   const patientSex = structuredPatientSex(state);
+  // Hipóteses exclusivas de gestação só são suprimidas com sexo masculino ESTRUTURADO.
+  const inaplicaveisAoSexoMasculino = new Set([
+    'gravidez_ectopica_rota',
+    'hemorragia_obstetrica_grave',
+  ]);
   const clinicallyApplicableDefs = patientSex === 'masculino'
-    ? candidateDefs.filter((def) => def.id !== 'gravidez_ectopica_rota')
+    ? candidateDefs.filter((def) => !inaplicaveisAoSexoMasculino.has(def.id))
     : candidateDefs;
 
   const evaluated: EvaluatedHypothesis[] = clinicallyApplicableDefs.map((def) => {

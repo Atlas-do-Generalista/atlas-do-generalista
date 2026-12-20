@@ -71,4 +71,9 @@ describe('IDG — Déficit neurológico focal', () => {
     expect(avc!.status).not.toBe('confirmada');
     expect(avc!.matchedContraryFindings.length).toBeGreaterThan(0);
   });
+
+  it('déficit focal isolado dispara alerta tempo-cérebro (AVC ao despertar)', () => {
+    const evaluation = evaluateIDGState(state({ deficit_focal_motor_linguagem: 'presente' }));
+    expect(evaluation.activeSafetyAlerts.some((a) => a.id === 'alerta_deficit_tempo_cerebro')).toBe(true);
+  });
 });

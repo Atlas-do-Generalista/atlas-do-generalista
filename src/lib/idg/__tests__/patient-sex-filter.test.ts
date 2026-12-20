@@ -70,4 +70,16 @@ describe('IDG — filtro de hipóteses por sexo informado', () => {
     expect(store.getState().importedPatientContextMetadata?.idade).toBeUndefined();
     expect(store.getState().importedPatientContext.idade).toBeUndefined();
   });
+
+  it('suprime hemorragia obstétrica apenas com sexo masculino estruturado', () => {
+    const store = new InMemoryIDGStore(['sangramento']);
+    store.setPatientDemographics({ sexo: 'masculino' });
+    store.setFinding('sangramento_vaginal_volumoso', 'presente');
+    store.setFinding('sangramento_gestacao_possivel', 'presente');
+
+    const evaluation = store.getEvaluation();
+    const hypotheses = [...evaluation.axis1Probable, ...evaluation.axis2Critical];
+    expect(hypotheses.some((h) => h.def.id === 'hemorragia_obstetrica_grave')).toBe(false);
+    expect(evaluation.suggestedQuestions.some((q) => q.targetFindingId === 'sangramento_vaginal_volumoso')).toBe(false);
+  });
 });

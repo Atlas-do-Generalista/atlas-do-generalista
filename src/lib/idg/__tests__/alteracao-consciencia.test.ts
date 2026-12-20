@@ -74,4 +74,14 @@ describe('IDG — Alteração de consciência', () => {
     expect(hipoglicemia!.status).not.toBe('confirmada');
     expect(['evidencia_favoravel', 'indeterminada']).toContain(hipoglicemia!.status);
   });
+
+  it('hipoglicemia isolada dispara alerta imediato', () => {
+    const evaluation = evaluateIDGState(state({ consciencia_hipoglicemia: 'presente' }));
+    expect(evaluation.activeSafetyAlerts.some((a) => a.id === 'alerta_consciencia_hipoglicemia')).toBe(true);
+  });
+
+  it('anisocoria isolada dispara alerta de herniação', () => {
+    const evaluation = evaluateIDGState(state({ consciencia_deficit_focal_pupila: 'presente' }));
+    expect(evaluation.activeSafetyAlerts.some((a) => a.id === 'alerta_consciencia_herniacao')).toBe(true);
+  });
 });

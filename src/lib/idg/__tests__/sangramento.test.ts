@@ -58,4 +58,9 @@ describe('IDG — Sangramento', () => {
     );
     expect(evaluation.activeSafetyAlerts.some((a) => a.id === 'alerta_sangramento_via_aerea')).toBe(true);
   });
+
+  it('instabilidade isolada com sangramento suspeito dispara alerta de choque', () => {
+    const evaluation = evaluateIDGState(state({ sangramento_instabilidade: 'presente' }));
+    expect(evaluation.activeSafetyAlerts.some((a) => a.id === 'alerta_sangramento_choque')).toBe(true);
+  });
 });
