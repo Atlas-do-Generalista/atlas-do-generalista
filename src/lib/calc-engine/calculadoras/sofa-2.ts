@@ -1,5 +1,5 @@
 import type { Calculadora, ContextoPaciente, DetalheCalculo, ResultadoCalculadora } from '../types';
-import { isAbsentClinicalValue } from '../../clinical-fields/contracts';
+import { isAbsentClinicalValue, isNonNegativeClinicalNumber } from '../../clinical-fields/contracts';
 
 function campoVazio(v: unknown): boolean {
   return isAbsentClinicalValue(v);
@@ -49,7 +49,7 @@ function scoreResp(d: ContextoPaciente): ScoreRespResult {
   }
 
   const fio2 = resolverFiO2(d);
-  if (typeof fio2 !== 'number' || fio2 < 0.21 || fio2 > 1.0) {
+  if (!isNonNegativeClinicalNumber(fio2) || fio2 < 0.21 || fio2 > 1.0) {
     return {
       pontos: undefined,
       descricao: 'FiO₂ ausente ou inválida para cálculo do domínio respiratório',

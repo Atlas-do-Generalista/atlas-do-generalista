@@ -70,6 +70,7 @@
 | NS-017 | P4 | `lastReviewed` preenchido mesmo com revisor pendente | **deferred_with_justification** | campo obrigatório no tipo; convenção a revisar com governança |
 | NS-018 | P2 | APACHE II pontuava errado 3 faixas (leucócitos 20–39,9; hematócrito 20–29,9; potássio 2,0–2,4) | **resolved** | corrigido contra Knaus 1985 Tabela 1; oráculo independente `oraculos-apache2.test.ts` |
 | NS-019 | P1 | Critérios de elegibilidade não aplicados a SOFA-2, APACHE II, CKD-EPI e Cockcroft-Gault (chaves divergentes do registry) | **resolved** | chaves alinhadas; teste de inventário + cenários pediátrico/adulto/sexo |
+| NS-020 | P2 | 9 calculadoras aceitavam NaN/Infinity na validação (`typeof number` + comparação) | **resolved** | migradas para `isValid/isPositive/isNonNegativeClinicalNumber`; `validacao-calculadoras.test.ts` |
 
 ## 5. Missões
 
@@ -115,7 +116,7 @@
 | Momento | Arquivos | Testes | Build |
 |---|---|---|---|
 | Inicial (origin/main) | 50 | 523 | OK |
-| Checkpoint atual | 76 | **945** | OK (17 páginas) |
+| Checkpoint atual | 77 | **985** | OK (17 páginas) |
 
 Executados: `npm test`, `npm run build`, `npm run smoke` (18 HTML verificados), `npx vitest run` por suíte.
 

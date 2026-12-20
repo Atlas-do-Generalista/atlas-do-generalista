@@ -1,4 +1,5 @@
 import type { Calculadora, ContextoPaciente, DetalheCalculo, ResultadoCalculadora } from '../types';
+import { isPositiveClinicalNumber, isNonNegativeClinicalNumber } from '../../clinical-fields/contracts';
 
 function pontuarFR(fr: number): number {
   if (fr <= 8) return 3;
@@ -151,10 +152,10 @@ export const news2: Calculadora = {
   ultimaRevisao: '2026-11-14',
   validar: (dados) => {
     const erros: string[] = [];
-    if (typeof dados.fr !== 'number' || dados.fr < 0) erros.push('FR não pode ser negativa.');
-    if (typeof dados.spo2 !== 'number' || dados.spo2 < 0 || dados.spo2 > 100) erros.push('SpO₂ deve estar entre 0% e 100%.');
-    if (typeof dados.pas !== 'number' || dados.pas <= 0) erros.push('PAS deve ser maior que zero.');
-    if (typeof dados.fc !== 'number' || dados.fc < 0) erros.push('FC não pode ser negativa.');
+    if (!isNonNegativeClinicalNumber(dados.fr)) erros.push('FR não pode ser negativa.');
+    if (!isNonNegativeClinicalNumber(dados.spo2) || dados.spo2 > 100) erros.push('SpO₂ deve estar entre 0% e 100%.');
+    if (!isPositiveClinicalNumber(dados.pas)) erros.push('PAS deve ser maior que zero.');
+    if (!isNonNegativeClinicalNumber(dados.fc)) erros.push('FC não pode ser negativa.');
     if (typeof dados.temperatura !== 'number' || dados.temperatura < 25 || dados.temperatura > 45) erros.push('Temperatura fora do intervalo plausível.');
     return erros;
   },

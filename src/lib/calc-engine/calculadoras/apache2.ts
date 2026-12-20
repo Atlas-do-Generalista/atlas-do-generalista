@@ -4,6 +4,7 @@ import type {
   DetalheCalculo,
   ResultadoCalculadora,
 } from '../types';
+import { isPositiveClinicalNumber, isNonNegativeClinicalNumber } from '../../clinical-fields/contracts';
 
 /**
  * Temperatura corporal (°C) no APACHE II (Knaus et al., 1985, Tabela 1).
@@ -338,18 +339,18 @@ export const apache2: Calculadora = {
   validar: (dados) => {
     const erros: string[] = [];
     if (typeof dados.gcs !== 'number' || dados.gcs < 3 || dados.gcs > 15) erros.push('GCS deve estar entre 3 e 15.');
-    if (typeof dados.fio2 !== 'number' || dados.fio2 < 0.21 || dados.fio2 > 1) erros.push('FiO₂ deve estar entre 0,21 e 1,00.');
+    if (!isNonNegativeClinicalNumber(dados.fio2) || dados.fio2 < 0.21 || dados.fio2 > 1) erros.push('FiO₂ deve estar entre 0,21 e 1,00.');
     if (
       typeof dados.temperatura !== 'number' ||
       !Number.isFinite(dados.temperatura) ||
       dados.temperatura < 25 ||
       dados.temperatura > 45
     ) erros.push('Temperatura deve ser numérica, finita e estar entre 25 e 45 °C.');
-    if (typeof dados.hematocrito !== 'number' || dados.hematocrito < 0) erros.push('Hematócrito não pode ser negativo.');
-    if (typeof dados.leucocitos !== 'number' || dados.leucocitos < 0) erros.push('Leucócitos não podem ser negativos.');
-    if (typeof dados.creatinina !== 'number' || dados.creatinina <= 0) erros.push('Creatinina deve ser maior que zero.');
-    if (typeof dados.sodio !== 'number' || dados.sodio <= 0) erros.push('Sódio deve ser maior que zero.');
-    if (typeof dados.potassio !== 'number' || dados.potassio <= 0) erros.push('Potássio deve ser maior que zero.');
+    if (!isNonNegativeClinicalNumber(dados.hematocrito)) erros.push('Hematócrito não pode ser negativo.');
+    if (!isNonNegativeClinicalNumber(dados.leucocitos)) erros.push('Leucócitos não podem ser negativos.');
+    if (!isPositiveClinicalNumber(dados.creatinina)) erros.push('Creatinina deve ser maior que zero.');
+    if (!isPositiveClinicalNumber(dados.sodio)) erros.push('Sódio deve ser maior que zero.');
+    if (!isPositiveClinicalNumber(dados.potassio)) erros.push('Potássio deve ser maior que zero.');
     if (typeof dados.ph === 'number' && (dados.ph < 6.5 || dados.ph > 8.0)) erros.push('pH arterial fora da faixa biológica plausível (6,50 a 8,00).');
     if (typeof dados.hco3 === 'number' && (dados.hco3 < 1 || dados.hco3 > 80)) erros.push('HCO₃⁻ fora da faixa aceitável (1 a 80 mEq/L).');
     return erros;

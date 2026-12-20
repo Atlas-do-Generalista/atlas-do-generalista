@@ -1,4 +1,5 @@
 import type { Calculadora, ContextoPaciente, ResultadoCalculadora } from '../types';
+import { isPositiveClinicalNumber, isValidClinicalNumber } from '../../clinical-fields/contracts';
 
 /** CKD-EPI 2021 baseada em creatinina, sem coeficiente racial (Inker et al., NEJM 2021). */
 export const ckdEpi2021: Calculadora = {
@@ -105,8 +106,8 @@ export const ckdEpi2021: Calculadora = {
     const idade = dados.idade as number;
     const creatinina = dados.creatinina as number;
 
-    if (idade < 18) erros.push('CKD-EPI 2021 de creatinina não deve ser calculada por esta implementação em menores de 18 anos.');
-    if (creatinina <= 0) erros.push('Creatinina deve ser maior que zero.');
+    if (!isValidClinicalNumber(idade) || idade < 18) erros.push('CKD-EPI 2021 de creatinina não deve ser calculada por esta implementação em menores de 18 anos.');
+    if (!isPositiveClinicalNumber(creatinina)) erros.push('Creatinina deve ser maior que zero.');
     if (dados.sexo !== 'feminino' && dados.sexo !== 'masculino') {
       erros.push('Selecione feminino ou masculino para esta equação.');
     }
