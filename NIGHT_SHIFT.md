@@ -59,7 +59,7 @@
 | NS-006 | P3 | ID de exame duplicado entre módulos (`lactato_gasometria`) | **resolved** | renomeado para `lactato_gasometria_sepse`; teste de unicidade |
 | NS-007 | P2 | Dezenas de referências a perguntas/exames inexistentes nos módulos legados | **pending** | ex.: `q_carater_dor_aperto`, `hemograma_leucograma`; exige conteúdo clínico revisado |
 | NS-008 | P2 | Alertas de segurança com gatilhos impossíveis de coletar pela UI | **resolved** | perguntas adicionadas (dor torácica, vertebral, abdominal, infecção); teste de alcançabilidade |
-| NS-009 | P2 | Apresentações legadas referenciam hipóteses perigosas inexistentes (`endocardite_infecciosa`, `avc_*`, `hemorragia_subaracnoidea`, `arritmia_grave`, etc.) | **pending** | exige módulos clínicos dedicados |
+| NS-009 | P2 | Apresentações legadas referenciam hipóteses perigosas inexistentes | **resolved** | `endocardite_infecciosa` implementada; catálogo de síncope corrigido para ids reais; teste global de hipóteses perigosas primárias |
 | NS-010 | P2 | `mielite_aguda` listada como perigosa primária sem hipótese correspondente | **resolved** | hipótese adicionada ao módulo vertebral |
 | NS-011 | P2 | Log de erro de `JSON.parse` podia expor trecho de dados clínicos | **resolved** | registra apenas `error.name` em `session-store.ts` e `condicao-atual.astro` |
 | NS-012 | P2 | Alertas críticos em `triggerMode: all` silenciavam com o segundo achado não coletado | **resolved** | sinal cardinal usa `any` (HSA, hipoglicemia, herniação, choque, tempo-cérebro) + testes de red flag isolada |
@@ -89,7 +89,7 @@
 | NS-M14 | E | Aviso técnico na exportação psiquiátrica | P3 | **pending** | — |
 | NS-M15 | D | Revisão clínica independente de módulos `pendente_revisao` | P1 | **blocked** | revisor humano |
 | NS-M16 | D | Resolver referências órfãs dos módulos legados (NS-007) | P2 | **pending** | conteúdo clínico |
-| NS-M17 | B | Completar hipóteses perigosas das apresentações legadas (NS-009) | P2 | **pending** | NS-M16 |
+| NS-M17 | B | Completar hipóteses perigosas das apresentações legadas (NS-009) | P2 | **resolved** | teste de integridade global |
 
 ## 6. Arquivos afetados neste ciclo
 
@@ -113,7 +113,7 @@
 | Momento | Arquivos | Testes | Build |
 |---|---|---|---|
 | Inicial (origin/main) | 50 | 523 | OK |
-| Checkpoint atual | 60 | **728** | OK (17 páginas) |
+| Checkpoint atual | 61 | **731** | OK (17 páginas) |
 
 Executados: `npm test`, `npm run build`, `npx vitest run` por suíte.
 

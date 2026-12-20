@@ -46,12 +46,8 @@ describe('IDG — integridade do registro de conhecimento', () => {
     expect(unreachable).toEqual([]);
   });
 
-  // Dívida legada conhecida: outras apresentações ainda referenciam hipóteses
-  // ausentes (registrado em NIGHT_SHIFT.md). Módulos novos são exigidos íntegros.
-  it('hipóteses perigosas primárias de choque e dispneia existem no registro', () => {
-    for (const presentation of IDGKnowledgeRegistry.getAllPresentations().filter((p) =>
-      ['choque', 'dispneia', 'alteracao_consciencia', 'deficit_neurologico', 'sangramento', 'cefaleia_aguda'].includes(p.id),
-    )) {
+  it('toda hipótese perigosa primária de toda apresentação existe no registro', () => {
+    for (const presentation of IDGKnowledgeRegistry.getAllPresentations()) {
       for (const hypothesisId of presentation.primaryDangerousHypothesisIds) {
         expect(
           IDGKnowledgeRegistry.getHypothesisById(hypothesisId),

@@ -306,6 +306,56 @@ export const HYPOTHESES_SUSPEITA_INFECCAO: ClinicalHypothesisDef[] = [
     reviewer: 'Comitê Clínico de Alergologia e Emergência — Atlas do Generalista',
     knownLimitations: 'Em 10-20% dos choques anafiláticos graves as manifestações cutâneas podem tardar ou estar ausentes devido à hipotensão profunda.',
   },
+  {
+    id: 'endocardite_infecciosa',
+    name: 'Endocardite Infecciosa',
+    presentationId: 'febre',
+    category: 'condicao_grave',
+    dangerLevel: 'critico',
+    isTimeSensitive: true,
+    timeWindowDescription: 'Hemoculturas e ecocardiograma precoces; antibiótico empírico após culturas.',
+    summaryRationale:
+      'Infecção do endocárdio valvar ou de dispositivo com febre, sopro novo, fenômenos embólicos e bacteremia persistente. Pode se apresentar como febre de origem indeterminada ou sepse.',
+    riskFactors: ['Prótese valvar', 'Uso de drogas injetáveis', 'Cateter venoso central', 'Endocardite prévia', 'Hemodiálise'],
+    redFlags: ['Sopro novo', 'Fenômenos embólicos', 'Bacteremia persistente', 'Drogas injetáveis', 'Prótese valvar'],
+    favorableFindings: [
+      {
+        findingId: 'endocardite_sopro_novo',
+        findingLabel: 'Sopro cardíaco novo ou regurgitação',
+        expectedState: 'presente',
+        impact: 'forte_favoravel',
+        rationale: 'Marcador maior de acometimento valvar.',
+      },
+      {
+        findingId: 'endocardite_fatores_risco',
+        findingLabel: 'Prótese valvar, drogas injetáveis, cateter ou endocardite prévia',
+        expectedState: 'presente',
+        impact: 'forte_favoravel',
+        rationale: 'Aumenta muito a probabilidade pré-teste.',
+      },
+      {
+        findingId: 'endocardite_fenomenos_embolicos',
+        findingLabel: 'Petéquias, Janeway, embolia, esplenomegalia',
+        expectedState: 'presente',
+        impact: 'moderado_favoravel',
+        rationale: 'Sugere vegetação com embolização.',
+      },
+    ],
+    contraryFindings: [],
+    exclusionCriteria: [],
+    relevantQuestionIds: ['q_endocardite_sopro', 'q_endocardite_risco', 'q_endocardite_embolos'],
+    relevantTestIds: ['hemoculturas_seriadas_endocardite', 'ecocardiograma_endocardite'],
+    clinicalReferences: [
+      'Delgado V, et al. 2023 ESC Guidelines for the management of endocarditis. Eur Heart J. 2023;44(39):3948-4042.',
+      'Baddour LM, et al. Infective Endocarditis in Adults: AHA Scientific Statement. Circulation. 2015;132(15):1435-1486.',
+    ],
+    version: '1.0.0',
+    lastReviewed: '2026-12-20',
+    reviewer: 'Pendente de revisão clínica independente',
+    knownLimitations:
+      'Ecocardiograma inicial pode ser negativo; repetir se suspeita. Diagnóstico usa critérios de Duke modificados e exige hemoculturas antes do antibiótico quando possível.',
+    statusRevisao: 'pendente_revisao',
+  },
 ];
 
 export const QUESTIONS_SUSPEITA_INFECCAO: DiagnosticQuestionDef[] = [
@@ -372,6 +422,33 @@ export const QUESTIONS_SUSPEITA_INFECCAO: DiagnosticQuestionDef[] = [
     category: 'sinal_alarme',
     priority: 'critica',
   },
+  {
+    id: 'q_endocardite_sopro',
+    text: 'Há sopro cardíaco novo ou piora de sopro conhecido?',
+    targetFindingId: 'endocardite_sopro_novo',
+    clinicalUtility: 'Sopro novo é marcador maior de endocardite.',
+    discriminatesBetween: ['endocardite_infecciosa'],
+    category: 'exame_fisico',
+    priority: 'critica',
+  },
+  {
+    id: 'q_endocardite_risco',
+    text: 'Há prótese valvar, uso de drogas injetáveis, cateter venoso central ou endocardite prévia?',
+    targetFindingId: 'endocardite_fatores_risco',
+    clinicalUtility: 'Identifica população de alto risco que exige ecocardiograma precoce.',
+    discriminatesBetween: ['endocardite_infecciosa'],
+    category: 'antecedente',
+    priority: 'alta',
+  },
+  {
+    id: 'q_endocardite_embolos',
+    text: 'Há petéquias, lesões de Janeway, embolia sistêmica ou esplenomegalia?',
+    targetFindingId: 'endocardite_fenomenos_embolicos',
+    clinicalUtility: 'Sugere vegetação com embolização.',
+    discriminatesBetween: ['endocardite_infecciosa'],
+    category: 'exame_fisico',
+    priority: 'alta',
+  },
 ];
 
 export const TESTS_SUSPEITA_INFECCAO: DiagnosticTestDef[] = [
@@ -426,6 +503,32 @@ export const TESTS_SUSPEITA_INFECCAO: DiagnosticTestDef[] = [
     exclusionRationale: 'RX normal em paciente com clínica exuberante de pneumonia indica necessidade de TC de tórax.',
     priority: 'emergencial',
     reference: 'ATS/IDSA Community-Acquired Pneumonia Guidelines 2019.',
+  },
+  {
+    id: 'hemoculturas_seriadas_endocardite',
+    name: 'Hemoculturas seriadas (3 conjuntos, antes do antibiótico quando possível)',
+    targetHypothesisIds: ['endocardite_infecciosa'],
+    relevantFindingsProvided: ['endocardite_fatores_risco'],
+    limitations: 'Sensibilidade cai com antibiótico prévio.',
+    falseNegativeRisk: 'Moderado se culturas prévias.',
+    contraindications: 'Nenhuma.',
+    canExclude: false,
+    exclusionRationale: 'Negativas não excluem endocardite.',
+    priority: 'emergencial',
+    reference: 'Delgado V, et al. Eur Heart J. 2023;44(39):3948-4042.',
+  },
+  {
+    id: 'ecocardiograma_endocardite',
+    name: 'Ecocardiograma transtorácico e, se necessário, transesofágico',
+    targetHypothesisIds: ['endocardite_infecciosa'],
+    relevantFindingsProvided: ['endocardite_sopro_novo'],
+    limitations: 'TTE pode não ver vegetações pequenas ou próteses.',
+    falseNegativeRisk: 'Moderado; repetir se necessário.',
+    contraindications: 'Nenhuma absoluta para TTE.',
+    canExclude: false,
+    exclusionRationale: 'Eco negativo inicial não exclui endocardite.',
+    priority: 'urgente',
+    reference: 'Delgado V, et al. Eur Heart J. 2023;44(39):3948-4042.',
   },
 ];
 

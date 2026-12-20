@@ -127,10 +127,10 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
     icon: 'clock',
     description: 'Perda transitória da consciência com recuperação espontânea completa.',
     primaryDangerousHypothesisIds: [
-      'arritmia_grave',
+      'arritmia_grave_sincope',
       'disseccao_aorta',
       'tep',
-      'hemorragia_digestiva_oculta',
+      'sincope_hemorragica_hipovolemica',
       'tamponamento_cardiaco',
     ],
   },
