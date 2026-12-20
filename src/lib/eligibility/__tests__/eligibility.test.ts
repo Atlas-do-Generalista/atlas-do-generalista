@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { avaliarElegibilidade, calcularIdadeRealAnos } from '../index';
+import { INVENTARIO_ELEGIBILIDADE } from '../evaluator';
+import { registry } from '../../calc-engine/registry';
 
 describe('Elegibilidade Estruturada das Ferramentas (Etapa 4)', () => {
   it('calcula idade real a partir de data de nascimento e data de referência', () => {
@@ -59,5 +61,28 @@ describe('Elegibilidade Estruturada das Ferramentas (Etapa 4)', () => {
   it('retorna erro_avaliacao para ferramenta inexistente', () => {
     const res = avaliarElegibilidade('ferramenta_inexistente', { idadeAnos: 30 });
     expect(res.estado).toBe('erro_avaliacao');
+  });
+
+  it('todo critério do inventário usa um ID existente no registry', () => {
+    const ids = new Set(registry.map((calc) => calc.id));
+    for (const [chave, criterio] of Object.entries(INVENTARIO_ELEGIBILIDADE)) {
+      expect(ids.has(chave), `chave sem calculadora: ${chave}`).toBe(true);
+      expect(criterio.ferramentaId).toBe(chave);
+    }
+  });
+
+  it.each(['sofa-2', 'apache-ii', 'ckd-epi-2021', 'cockcroft-gault'])(
+    '%s aplica idade mínima de adulto em vez de ficar indeterminada',
+    (id) => {
+      const menor = avaliarElegibilidade(id, { idadeAnos: 10, sexo: 'masculino' });
+      expect(menor.estado).toBe('nao_elegivel');
+      const adulto = avaliarElegibilidade(id, { idadeAnos: 30, sexo: 'masculino' });
+      expect(['elegivel', 'dados_insuficientes']).toContain(adulto.estado);
+    },
+  );
+
+  it('CKD-EPI exige sexo biológico para elegibilidade', () => {
+    expect(avaliarElegibilidade('ckd-epi-2021', { idadeAnos: 30 }).estado).toBe('dados_insuficientes');
+    expect(avaliarElegibilidade('ckd-epi-2021', { idadeAnos: 30, sexo: 'feminino' }).estado).toBe('elegivel');
   });
 });

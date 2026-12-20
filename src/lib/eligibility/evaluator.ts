@@ -19,27 +19,27 @@ export const INVENTARIO_ELEGIBILIDADE: Record<string, CriterioElegibilidadeFerra
     excluirGestacao: true,
     fonteCientifica: 'Royal College of Physicians — NEWS2 (2017)',
   },
-  sofa2: {
-    ferramentaId: 'sofa2',
+  'sofa-2': {
+    ferramentaId: 'sofa-2',
     populacaoValidada: 'Adultos (>= 18 anos) em cuidados intensivos',
     idadeMinAnos: 18,
     fonteCientifica: 'SOFA / SOFA-2',
   },
-  apache2: {
-    ferramentaId: 'apache2',
+  'apache-ii': {
+    ferramentaId: 'apache-ii',
     populacaoValidada: 'Adultos (>= 18 anos) em UTI',
     idadeMinAnos: 18,
     fonteCientifica: 'Knaus et al., Crit Care Med 1985',
   },
-  ckd_epi_2021: {
-    ferramentaId: 'ckd_epi_2021',
+  'ckd-epi-2021': {
+    ferramentaId: 'ckd-epi-2021',
     populacaoValidada: 'Adultos (>= 18 anos)',
     idadeMinAnos: 18,
     sexoPermitido: ['feminino', 'masculino'],
     fonteCientifica: 'Inker et al., NEJM 2021 (CKD-EPI 2021)',
   },
-  cockcroft_gault: {
-    ferramentaId: 'cockcroft_gault',
+  'cockcroft-gault': {
+    ferramentaId: 'cockcroft-gault',
     populacaoValidada: 'Adultos (>= 18 anos)',
     idadeMinAnos: 18,
     sexoPermitido: ['feminino', 'masculino'],
