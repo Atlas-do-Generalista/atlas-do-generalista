@@ -2,7 +2,7 @@
 
 **Metodologia:** [Unslop](https://github.com/heydamir/unslop) de Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0. Adaptação própria para o Atlas.
 
-**Status:** PROPOSTA — aguardando aprovação explícita. Nenhuma UI foi alterada.
+**Status:** APROVADA pelo proprietário em 2026-12-20. Nove passagens aplicadas na branch `feat/s16-unslop-redesign`; ver `UNSLOP-CHANGELOG.md`.
 
 ## As cinco linhas
 

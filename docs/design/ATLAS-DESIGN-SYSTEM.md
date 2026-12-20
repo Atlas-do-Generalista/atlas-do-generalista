@@ -1,6 +1,6 @@
-# Atlas Design System (proposta)
+# Atlas Design System
 
-**Status:** PROPOSTA NÃO APLICADA. Depende de aprovação da direção (`ATLAS-DESIGN-DIRECTION.md`).
+**Status:** APLICADO na branch `feat/s16-unslop-redesign` (tokens em `src/assets/custom.css`).
 Metodologia adaptada de [Unslop](https://github.com/heydamir/unslop), Damir Sokolovsky, CC BY 4.0.
 
 ## Tokens propostos

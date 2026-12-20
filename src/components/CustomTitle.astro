@@ -1,5 +1,6 @@
 ---
 import Default from '@astrojs/starlight/components/PageTitle.astro';
+import Icon from './Icon.astro';
 
 const entry = Astro.locals.starlightRoute?.entry;
 const data = entry?.data;
@@ -41,88 +42,143 @@ const hasMetadata =
 <Default {...Astro.props} />
 
 {hasMetadata && (
-  <div
-    style="background-color: var(--sl-color-bg-nav); padding: 1.5rem; border-radius: 8px; margin: 1.5rem 0 2.5rem 0; border: 1px solid var(--sl-color-hairline);"
-  >
+  <div class="chapter-meta">
     {description && (
-      <p style="font-size: 1.05rem; margin-top: 0; margin-bottom: 1rem;">
-        <em><strong>Resumo:</strong> {description}</em>
-      </p>
+      <p class="chapter-meta-summary"><strong>Resumo</strong> {description}</p>
     )}
 
     {(description &&
       (autores.length > 0 || revisor || formattedDate || doi)) && (
-      <hr
-        style="border-color: var(--sl-color-hairline); margin-bottom: 1rem;"
-      />
+      <hr class="chapter-meta-rule" />
     )}
 
-    <div
-      style="display: grid; gap: 0.75rem; font-size: 0.9rem; color: var(--sl-color-text-muted);"
-    >
+    <div class="chapter-meta-rows">
       {autores.length > 0 && (
-        <div>
-          ✍️ <strong>Autores:</strong>
-
-          <div style="margin-top: 0.4rem; display: grid; gap: 0.25rem;">
-            {autores.map((autor) => (
-              <div>
-                {autor.nome}
-                {autor.orcid && (
-                  <>
-                    {' — '}
-                    <a
-                      href={`https://orcid.org/${autor.orcid}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      ORCID: {autor.orcid}
-                    </a>
-                  </>
-                )}
-              </div>
-            ))}
+        <div class="chapter-meta-row">
+          <Icon name="pen" size={16} />
+          <div>
+            <strong>Autores</strong>
+            <div class="chapter-meta-list">
+              {autores.map((autor) => (
+                <div>
+                  {autor.nome}
+                  {autor.orcid && (
+                    <>
+                      {' — '}
+                      <a
+                        href={`https://orcid.org/${autor.orcid}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        ORCID: {autor.orcid}
+                      </a>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}
 
       {revisor && (
-        <div>
-          👀 <strong>Revisão Científica:</strong>{' '}
-          {revisorNome}
-          {revisorOrcid && (
-            <>
-              {' — '}
-              <a
-                href={revisorOrcid}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                ORCID: {revisorOrcid.replace('https://orcid.org/', '')}
-              </a>
-            </>
-          )}
+        <div class="chapter-meta-row">
+          <Icon name="eye" size={16} />
+          <div>
+            <strong>Revisão científica</strong>{' '}
+            {revisorNome}
+            {revisorOrcid && (
+              <>
+                {' — '}
+                <a
+                  href={revisorOrcid}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  ORCID: {revisorOrcid.replace('https://orcid.org/', '')}
+                </a>
+              </>
+            )}
+          </div>
         </div>
       )}
 
       {formattedDate && (
-        <div>
-          📅 <strong>Publicado em:</strong> {formattedDate}
+        <div class="chapter-meta-row">
+          <Icon name="calendar" size={16} />
+          <div><strong>Publicado em</strong> {formattedDate}</div>
         </div>
       )}
 
       {doi && (
-        <div>
-          🎓 <strong>DOI:</strong>{' '}
-          <a
-            href={`https://doi.org/${doi}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {doi}
-          </a>
+        <div class="chapter-meta-row">
+          <Icon name="graduation" size={16} />
+          <div>
+            <strong>DOI</strong>{' '}
+            <a
+              href={`https://doi.org/${doi}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {doi}
+            </a>
+          </div>
         </div>
       )}
     </div>
   </div>
 )}
+
+<style>
+  .chapter-meta {
+    margin: var(--space-6, 1.5rem) 0 var(--space-10, 2.5rem);
+    padding: var(--space-5, 1.5rem);
+    border: 1px solid var(--atlas-hairline, var(--sl-color-hairline));
+    border-radius: var(--radius-card, 12px);
+    background: var(--atlas-surface, var(--sl-color-bg-nav));
+  }
+
+  .chapter-meta-summary {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--atlas-text, var(--sl-color-text));
+  }
+
+  .chapter-meta-summary strong {
+    font-weight: 500;
+    color: var(--atlas-text-secondary, var(--sl-color-text-muted));
+    margin-right: var(--space-2, 0.5rem);
+  }
+
+  .chapter-meta-rule {
+    margin: var(--space-4, 1rem) 0;
+    border: 0;
+    border-top: 1px solid var(--atlas-hairline, var(--sl-color-hairline));
+  }
+
+  .chapter-meta-rows {
+    display: grid;
+    gap: var(--space-3, 0.75rem);
+    font-size: 0.9rem;
+    color: var(--atlas-text-secondary, var(--sl-color-text-muted));
+  }
+
+  .chapter-meta-row {
+    display: grid;
+    grid-template-columns: 16px 1fr;
+    gap: var(--space-2, 0.5rem);
+    align-items: start;
+  }
+
+  .chapter-meta-row strong {
+    font-weight: 500;
+    color: var(--atlas-text, var(--sl-color-text));
+  }
+
+  .chapter-meta-list {
+    display: grid;
+    gap: var(--space-1, 0.25rem);
+    margin-top: var(--space-1, 0.25rem);
+  }
+</style>
