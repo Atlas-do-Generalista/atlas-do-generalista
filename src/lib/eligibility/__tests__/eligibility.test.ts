@@ -85,4 +85,24 @@ describe('Elegibilidade Estruturada das Ferramentas (Etapa 4)', () => {
     expect(avaliarElegibilidade('ckd-epi-2021', { idadeAnos: 30 }).estado).toBe('dados_insuficientes');
     expect(avaliarElegibilidade('ckd-epi-2021', { idadeAnos: 30, sexo: 'feminino' }).estado).toBe('elegivel');
   });
+
+  it('conta anos completos: véspera do aniversário ainda é a idade anterior', () => {
+    expect(calcularIdadeRealAnos('2010-06-15', '2026-06-14')).toEqual({ valida: true, idadeAnos: 15 });
+    expect(calcularIdadeRealAnos('2010-06-15', '2026-06-15')).toEqual({ valida: true, idadeAnos: 16 });
+  });
+
+  it('trata nascimento em 29 de fevereiro em ano não bissexto', () => {
+    expect(calcularIdadeRealAnos('2008-02-29', '2026-02-28')).toEqual({ valida: true, idadeAnos: 17 });
+    expect(calcularIdadeRealAnos('2008-02-29', '2026-03-01')).toEqual({ valida: true, idadeAnos: 18 });
+  });
+
+  it('rejeita data de nascimento futura e data de referência inválida', () => {
+    expect(calcularIdadeRealAnos('2030-01-01', '2026-01-01').valida).toBe(false);
+    expect(calcularIdadeRealAnos('2010-01-01', 'data-invalida').valida).toBe(false);
+    expect(calcularIdadeRealAnos('   ').valida).toBe(false);
+  });
+
+  it('data de nascimento igual à referência = 0 anos', () => {
+    expect(calcularIdadeRealAnos('2026-01-01', '2026-01-01')).toEqual({ valida: true, idadeAnos: 0 });
+  });
 });
