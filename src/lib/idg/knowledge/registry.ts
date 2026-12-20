@@ -74,6 +74,12 @@ import {
   TESTS_SANGRAMENTO,
   SAFETY_ALERTS_SANGRAMENTO,
 } from './modules/sangramento';
+import {
+  HYPOTHESES_CEFALEIA_AGUDA,
+  QUESTIONS_CEFALEIA_AGUDA,
+  TESTS_CEFALEIA_AGUDA,
+  SAFETY_ALERTS_CEFALEIA_AGUDA,
+} from './modules/cefaleia-aguda';
 
 export interface KnowledgeModuleMetadata {
   id: string;
@@ -100,6 +106,7 @@ export class IDGKnowledgeRegistry {
     ...HYPOTHESES_ALTERACAO_CONSCIENCIA,
     ...HYPOTHESES_DEFICIT_NEUROLOGICO,
     ...HYPOTHESES_SANGRAMENTO,
+    ...HYPOTHESES_CEFALEIA_AGUDA,
   ];
 
   private static questions: DiagnosticQuestionDef[] = [
@@ -114,6 +121,7 @@ export class IDGKnowledgeRegistry {
     ...QUESTIONS_ALTERACAO_CONSCIENCIA,
     ...QUESTIONS_DEFICIT_NEUROLOGICO,
     ...QUESTIONS_SANGRAMENTO,
+    ...QUESTIONS_CEFALEIA_AGUDA,
   ];
 
   private static tests: DiagnosticTestDef[] = [
@@ -128,6 +136,7 @@ export class IDGKnowledgeRegistry {
     ...TESTS_ALTERACAO_CONSCIENCIA,
     ...TESTS_DEFICIT_NEUROLOGICO,
     ...TESTS_SANGRAMENTO,
+    ...TESTS_CEFALEIA_AGUDA,
   ];
 
   private static alerts: ClinicalSafetyAlert[] = [
@@ -142,6 +151,7 @@ export class IDGKnowledgeRegistry {
     ...SAFETY_ALERTS_ALTERACAO_CONSCIENCIA,
     ...SAFETY_ALERTS_DEFICIT_NEUROLOGICO,
     ...SAFETY_ALERTS_SANGRAMENTO,
+    ...SAFETY_ALERTS_CEFALEIA_AGUDA,
   ];
 
   static getAllPresentations(): ClinicalPresentationDef[] {
@@ -355,6 +365,15 @@ export class IDGKnowledgeRegistry {
         reviewer: 'Pendente de revisão clínica independente',
         reviewedAt: '2026-12-20',
         referencesCount: 10,
+      },
+      {
+        id: 'cefaleia-aguda',
+        title: 'Módulo 12: Cefaleia aguda / Trovoada',
+        presentationId: 'cefaleia_aguda',
+        version: '1.0.0',
+        reviewer: 'Pendente de revisão clínica independente',
+        reviewedAt: '2026-12-20',
+        referencesCount: 12,
       },
     ];
   }
