@@ -68,6 +68,12 @@ import {
   TESTS_DEFICIT_NEUROLOGICO,
   SAFETY_ALERTS_DEFICIT_NEUROLOGICO,
 } from './modules/deficit-neurologico';
+import {
+  HYPOTHESES_SANGRAMENTO,
+  QUESTIONS_SANGRAMENTO,
+  TESTS_SANGRAMENTO,
+  SAFETY_ALERTS_SANGRAMENTO,
+} from './modules/sangramento';
 
 export interface KnowledgeModuleMetadata {
   id: string;
@@ -93,6 +99,7 @@ export class IDGKnowledgeRegistry {
     ...HYPOTHESES_DISPNEIA,
     ...HYPOTHESES_ALTERACAO_CONSCIENCIA,
     ...HYPOTHESES_DEFICIT_NEUROLOGICO,
+    ...HYPOTHESES_SANGRAMENTO,
   ];
 
   private static questions: DiagnosticQuestionDef[] = [
@@ -106,6 +113,7 @@ export class IDGKnowledgeRegistry {
     ...QUESTIONS_DISPNEIA,
     ...QUESTIONS_ALTERACAO_CONSCIENCIA,
     ...QUESTIONS_DEFICIT_NEUROLOGICO,
+    ...QUESTIONS_SANGRAMENTO,
   ];
 
   private static tests: DiagnosticTestDef[] = [
@@ -119,6 +127,7 @@ export class IDGKnowledgeRegistry {
     ...TESTS_DISPNEIA,
     ...TESTS_ALTERACAO_CONSCIENCIA,
     ...TESTS_DEFICIT_NEUROLOGICO,
+    ...TESTS_SANGRAMENTO,
   ];
 
   private static alerts: ClinicalSafetyAlert[] = [
@@ -132,6 +141,7 @@ export class IDGKnowledgeRegistry {
     ...SAFETY_ALERTS_DISPNEIA,
     ...SAFETY_ALERTS_ALTERACAO_CONSCIENCIA,
     ...SAFETY_ALERTS_DEFICIT_NEUROLOGICO,
+    ...SAFETY_ALERTS_SANGRAMENTO,
   ];
 
   static getAllPresentations(): ClinicalPresentationDef[] {
@@ -336,6 +346,15 @@ export class IDGKnowledgeRegistry {
         reviewer: 'Pendente de revisão clínica independente',
         reviewedAt: '2026-12-20',
         referencesCount: 9,
+      },
+      {
+        id: 'sangramento',
+        title: 'Módulo 11: Sangramento agudo',
+        presentationId: 'sangramento',
+        version: '1.0.0',
+        reviewer: 'Pendente de revisão clínica independente',
+        reviewedAt: '2026-12-20',
+        referencesCount: 10,
       },
     ];
   }

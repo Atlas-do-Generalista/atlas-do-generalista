@@ -23,12 +23,11 @@ describe('Sprint 16 / A3 — Contrato das 13 apresentações do IDG', () => {
     const semFluxo = TODAS.filter((id) => !IDGKnowledgeRegistry.hasFunctionalFlow(id));
     // Registro esperado após auditoria: apenas módulos com base de conhecimento completa.
     expect(funcional.sort()).toEqual(
-      ['alteracao_consciencia', 'choque', 'deficit_neurologico', 'dispneia', 'dor_abdominal', 'dor_toracica', 'dor_vertebral', 'febre', 'obstipacao', 'palpitacoes', 'sincope'].sort(),
+      ['alteracao_consciencia', 'choque', 'deficit_neurologico', 'dispneia', 'dor_abdominal', 'dor_toracica', 'dor_vertebral', 'febre', 'obstipacao', 'palpitacoes', 'sangramento', 'sincope'].sort(),
     );
     expect(semFluxo.sort()).toEqual(
       [
         'cefaleia_aguda',
-        'sangramento',
       ].sort(),
     );
   });
@@ -131,11 +130,11 @@ describe('Sprint 16 / A3 — Contrato das 13 apresentações do IDG', () => {
   });
 
   it('apresentação sem fluxo funcional: UI desabilita e não há hipótese específica da apresentação', () => {
-    expect(IDGKnowledgeRegistry.hasFunctionalFlow('sangramento')).toBe(false);
-    const evaluation = evaluateIDGState(baseState(['sangramento']));
+    expect(IDGKnowledgeRegistry.hasFunctionalFlow('cefaleia_aguda')).toBe(false);
+    const evaluation = evaluateIDGState(baseState(['cefaleia_aguda']));
     // O motor ainda pode exibir hipóteses perigosas compartilhadas (segurança),
     // mas nenhuma hipótese é própria da apresentação sem módulo.
     const todas = [...evaluation.axis1Probable, ...evaluation.axis2Critical];
-    expect(todas.every((h) => h.def.presentationId !== 'sangramento')).toBe(true);
+    expect(todas.every((h) => h.def.presentationId !== 'cefaleia_aguda')).toBe(true);
   });
 });
