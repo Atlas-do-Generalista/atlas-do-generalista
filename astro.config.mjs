@@ -72,7 +72,7 @@ export default defineConfig({
           items: [{ autogenerate: { directory: 'livro8' } }],
         },
         {
-          label: '🧮 Motor de Decisão Clínica',
+          label: 'Motor de Decisão Clínica',
           link: '/calculadora/',
         },
       ],

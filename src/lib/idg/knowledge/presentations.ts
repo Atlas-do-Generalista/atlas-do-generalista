@@ -4,7 +4,7 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
   dor_toracica: {
     id: 'dor_toracica',
     label: 'Dor torácica',
-    icon: '🫀',
+    icon: 'heart',
     description: 'Dor, desconforto, queimação, aperto ou pontada na região anterior, posterior ou lateral do tórax.',
     primaryDangerousHypothesisIds: [
       'disseccao_aorta',
@@ -18,7 +18,7 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
   dor_vertebral: {
     id: 'dor_vertebral',
     label: 'Dor vertebral / Lombalgia / Cervicalgia',
-    icon: '🦴',
+    icon: 'ruler',
     description: 'Dor na coluna vertebral cervical, torácica ou lombossacra, com ou sem irradiação para membros.',
     primaryDangerousHypothesisIds: [
       'compressao_medular_metastatica',
@@ -32,7 +32,7 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
   dor_abdominal: {
     id: 'dor_abdominal',
     label: 'Dor abdominal aguda',
-    icon: '🩺',
+    icon: 'stethoscope',
     description: 'Dor ou desconforto agudo em qualquer quadrante abdominal.',
     primaryDangerousHypothesisIds: [
       'isquemia_mesenterica_aguda',
@@ -45,7 +45,7 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
   obstipacao: {
     id: 'obstipacao',
     label: 'Obstipação / Constipação grave prolongada',
-    icon: '🚽',
+    icon: 'activity',
     description: 'Parada de evacuação ou eliminação de gases por dias a semanas, impactação fecal ou distensão abdominal.',
     primaryDangerousHypothesisIds: [
       'fecaloma_impactacao_fecal',
@@ -59,7 +59,7 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
   febre: {
     id: 'febre',
     label: 'Febre / Suspeita de infecção / Sepse',
-    icon: '🌡️',
+    icon: 'thermometer',
     description: 'Elevação térmica, calafrios, prostração súbita ou suspeita de processo infeccioso sistêmico.',
     primaryDangerousHypothesisIds: [
       'sepse_choque_septico',
@@ -71,7 +71,7 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
   dispneia: {
     id: 'dispneia',
     label: 'Dispneia / Falta de ar',
-    icon: '🫁',
+    icon: 'lungs',
     description: 'Sensação subjetiva de desconforto respiratório de início agudo ou subagudo.',
     primaryDangerousHypothesisIds: [
       'tep',
@@ -85,7 +85,7 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
   alteracao_consciencia: {
     id: 'alteracao_consciencia',
     label: 'Alteração do nível de consciência / Delirium / Coma',
-    icon: '🧠',
+    icon: 'brain',
     description: 'Confusão mental aguda, sonolência excessiva, agitação psicomotora ou coma.',
     primaryDangerousHypothesisIds: [
       'hemorragia_intracraniana',
@@ -99,7 +99,7 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
   deficit_neurologico: {
     id: 'deficit_neurologico',
     label: 'Déficit neurológico focal agudo',
-    icon: '⚡',
+    icon: 'activity',
     description: 'Perda súbita de força, sensibilidade, fala, coordenação ou visão.',
     primaryDangerousHypothesisIds: [
       'avc_isquemico_agudo',
@@ -111,7 +111,7 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
   cefaleia_aguda: {
     id: 'cefaleia_aguda',
     label: 'Cefaleia aguda / Cefaleia em trovoada',
-    icon: '💥',
+    icon: 'alert',
     description: 'Dor de cabeça súbita, de início em trovoada ou associada a sinais neurológicos/sistêmicos.',
     primaryDangerousHypothesisIds: [
       'hemorragia_subaracnoidea',
@@ -123,7 +123,7 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
   sincope: {
     id: 'sincope',
     label: 'Síncope / Perda transitória da consciência',
-    icon: '💫',
+    icon: 'clock',
     description: 'Perda transitória da consciência com recuperação espontânea completa.',
     primaryDangerousHypothesisIds: [
       'arritmia_grave',
@@ -136,7 +136,7 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
   sangramento: {
     id: 'sangramento',
     label: 'Sangramento agudo visível ou exteriorizado',
-    icon: '🩸',
+    icon: 'droplet',
     description: 'Hemorragia digestiva, hemoptise volumosa ou sangramento genital maciço.',
     primaryDangerousHypothesisIds: [
       'hemorragia_digestiva_alta_macica',
@@ -147,7 +147,7 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
   choque: {
     id: 'choque',
     label: 'Choque / Hipoperfusão tecidual sistêmica',
-    icon: '🚨',
+    icon: 'emergency',
     description: 'Hipotensão persistente, livedo, rebaixamento neurológico e hiperlactatemia.',
     primaryDangerousHypothesisIds: [
       'choque_septico',
@@ -164,7 +164,7 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
   palpitacoes: {
     id: 'palpitacoes',
     label: 'Palpitações / Taquiarritmias',
-    icon: '💓',
+    icon: 'activity',
     description: 'Sensação de batimentos cardíacos rápidos, irregulares ou desconfortáveis.',
     primaryDangerousHypothesisIds: [
       'taquicardia_ventricular',

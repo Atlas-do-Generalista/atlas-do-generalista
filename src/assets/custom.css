@@ -1,16 +1,230 @@
 /* =========================================
-   Atlas do Generalista — Identidade Visual
-   Obsidian-inspired
+   Atlas do Generalista — Design System
+   Direção: atlas anatômico + caderno clínico
+   Metodologia adaptada de Unslop (Damir Sokolovsky, CC BY 4.0)
+   https://github.com/heydamir/unslop
    ========================================= */
 
+/* -----------------------------------------
+   Tokens
+   ----------------------------------------- */
 :root {
-  --sl-color-accent-low: #f0eef7;
-  --sl-color-accent: #7f6df2;
-  --sl-color-accent-high: #5b4bb7;
+  /* Rampa neutra quente (papel) */
+  --atlas-bg: #f7f4ee;
+  --atlas-surface: #fdfbf7;
+  --atlas-raised: #efe9df;
+  --atlas-hairline: rgb(31 27 22 / 0.1);
+  --atlas-text: #1f1b16;
+  --atlas-text-secondary: #5e554a;
+  --atlas-text-muted: #7b7266;
+
+  /* Accent único: petróleo de instrumento */
+  --atlas-accent: #0f6b63;
+  --atlas-accent-contrast: #ffffff;
+  --atlas-accent-soft: #e3f0ee;
+
+  /* Semânticos (apenas significado clínico) */
+  --atlas-critical: #b42318;
+  --atlas-critical-soft: #fbebe9;
+  --atlas-warning: #a15c00;
+  --atlas-warning-soft: #fbf1e3;
+  --atlas-positive: #166534;
+  --atlas-positive-soft: #e8f3ec;
+
+  /* Grade de 4px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Raios: controle / card / painel */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+
+  /* Movimento: uma curva */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-enter: 360ms;
+
+  /* Tipografia */
+  --font-ui: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Sobrescrita do Starlight */
+  --sl-font: var(--font-ui);
+  --sl-font-mono: var(--font-mono);
+  --sl-color-accent-low: var(--atlas-accent-soft);
+  --sl-color-accent: var(--atlas-accent);
+  --sl-color-accent-high: #0a4a45;
+
+  --sl-color-bg: var(--atlas-bg);
+  --sl-color-bg-nav: var(--atlas-surface);
+  --sl-color-bg-sidebar: var(--atlas-surface);
+  --sl-color-text: var(--atlas-text);
+  --sl-color-text-accent: var(--atlas-accent);
+
+  --sl-color-gray-1: #efe9df;
+  --sl-color-gray-2: var(--atlas-text-secondary);
+  --sl-color-gray-3: var(--atlas-text-muted);
+  --sl-color-gray-4: #9a9184;
+  --sl-color-gray-5: #d9d1c4;
+  --sl-color-gray-6: #e8e1d6;
+  --sl-color-gray-7: #f2ede5;
+
+  --sl-content-width: 56rem;
 }
 
 :root[data-theme='dark'] {
-  --sl-color-accent-low: #292641;
-  --sl-color-accent: #9b8cf2;
-  --sl-color-accent-high: #d5cdfb;
+  --atlas-bg: #161513;
+  --atlas-surface: #1c1a18;
+  --atlas-raised: #262421;
+  --atlas-hairline: rgb(239 233 222 / 0.1);
+  --atlas-text: #efe9de;
+  --atlas-text-secondary: #aaa398;
+  --atlas-text-muted: #8a847a;
+
+  --atlas-accent: #5fb8ad;
+  --atlas-accent-contrast: #10201e;
+  --atlas-accent-soft: #1b2f2c;
+
+  --atlas-critical: #e5484d;
+  --atlas-critical-soft: #2e1a1a;
+  --atlas-warning: #f59e0b;
+  --atlas-warning-soft: #2b2316;
+  --atlas-positive: #4cc38a;
+  --atlas-positive-soft: #17281f;
+
+  --sl-color-accent-low: var(--atlas-accent-soft);
+  --sl-color-accent: var(--atlas-accent);
+  --sl-color-accent-high: #9ad9d0;
+
+  --sl-color-bg: var(--atlas-bg);
+  --sl-color-bg-nav: var(--atlas-surface);
+  --sl-color-bg-sidebar: var(--atlas-surface);
+  --sl-color-text: var(--atlas-text);
+  --sl-color-text-accent: var(--atlas-accent);
+
+  --sl-color-gray-1: #262421;
+  --sl-color-gray-2: var(--atlas-text-secondary);
+  --sl-color-gray-3: var(--atlas-text-muted);
+  --sl-color-gray-4: #6f695f;
+  --sl-color-gray-5: #3a3631;
+  --sl-color-gray-6: #2a2724;
+  --sl-color-gray-7: #201e1b;
+}
+
+/* -----------------------------------------
+   Tipografia global
+   ----------------------------------------- */
+body {
+  font-family: var(--font-ui);
+  font-feature-settings: "cv11", "ss01";
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+/* Números clínicos sempre tabulares */
+.result-value, .breakdown-value, table, .score-val, .matrix-pill, .alert-score strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Labels: sentence case, sem tracking largo */
+.eyebrow,
+.score-label,
+.summary-label {
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  font-weight: 500 !important;
+}
+
+/* Pesos contidos em toda a interface */
+.hero h1, .page-header h1, .section-header h2 {
+  font-weight: 500;
+}
+
+/* -----------------------------------------
+   Foco visível e acessibilidade
+   ----------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--atlas-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* -----------------------------------------
+   Assinatura: régua marginal de atlas
+   ----------------------------------------- */
+.section-title {
+  position: relative;
+  padding-left: var(--space-4);
+}
+
+.section-title::before {
+  content: "";
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-start: 0;
+  width: 1px;
+  background: var(--atlas-hairline);
+}
+
+.section-title::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: -2px;
+  width: 5px;
+  height: 5px;
+  background: var(--atlas-accent);
+}
+
+/* -----------------------------------------
+   Tabelas clínicas
+   ----------------------------------------- */
+table {
+  border-collapse: collapse;
+}
+
+th {
+  font-weight: 500;
+  text-align: start;
+  color: var(--atlas-text-secondary);
+}
+
+th, td {
+  border-bottom: 1px solid var(--atlas-hairline);
+  padding: var(--space-2) var(--space-3);
+}
+
+/* -----------------------------------------
+   Movimento: apenas propriedades seguras
+   ----------------------------------------- */
+a, button {
+  transition:
+    color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
 }

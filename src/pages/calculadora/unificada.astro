@@ -1214,20 +1214,20 @@ const fieldGroups = [
   .unified-header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 1rem; align-items: end; }
   .unified-header h1 { margin-block: 0.35rem; }
   .back-link { display: inline-block; margin-bottom: 0.75rem; }
-  .eyebrow { margin: 0 0 0.35rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; opacity: 0.76; }
+  .eyebrow { margin: 0 0 0.35rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; opacity: 0.76; }
   .lead { max-width: 68ch; margin: 0; }
   .patient-summary, .clinical-section, .safety-panel { border: 1px solid var(--sl-color-gray-5); border-radius: 12px; padding: 1rem; }
   .patient-summary { display: grid; gap: 0.5rem; background: var(--sl-color-gray-6); }
-  .summary-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .summary-label { font-size: 0.75rem; text-transform: none; letter-spacing: 0.05em; }
   .patient-summary strong { font-size: 1.05rem; }
   .patient-summary small { overflow-wrap: anywhere; }
-  .clear-button, .soap-actions button { min-height: 2.5rem; border: 1px solid var(--sl-color-gray-5); border-radius: 7px; padding: 0.45rem 0.7rem; font: inherit; color: inherit; background: var(--sl-color-bg); cursor: pointer; }
+  .clear-button, .soap-actions button { min-height: 2.5rem; border: 1px solid var(--sl-color-gray-5); border-radius: 8px; padding: 0.45rem 0.7rem; font: inherit; color: inherit; background: var(--sl-color-bg); cursor: pointer; }
   .section-nav { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.25rem 0 0.5rem; }
   .section-nav a { flex: 0 0 auto; border: 1px solid var(--sl-color-gray-5); border-radius: 999px; padding: 0.35rem 0.65rem; font-size: 0.8rem; text-decoration: none; }
-  .safety-panel { border-color: #b42318; background: rgba(180, 35, 24, 0.06); }
-  .safety-alert { border-left: 4px solid #b42318; border-radius: 5px; padding: 0.75rem; margin-block: 0.5rem; background: rgba(180, 35, 24, 0.08); }
-  .severity-moderada { border-color: #a15c00; }
-  .severity-alta { border-color: #bd4d00; }
+  .safety-panel { border-color: var(--atlas-critical); background: color-mix(in srgb, var(--atlas-critical) 6%, transparent); }
+  .safety-alert { border-left: 4px solid var(--atlas-critical); border-radius: 4px; padding: 0.75rem; margin-block: 0.5rem; background: color-mix(in srgb, var(--atlas-critical) 8%, transparent); }
+  .severity-moderada { border-color: var(--atlas-warning); }
+  .severity-alta { border-color: var(--atlas-warning); }
   .clinical-form { display: grid; gap: 1rem; }
   .clinical-section { min-width: 0; }
   .section-heading, .result-card-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
@@ -1245,21 +1245,21 @@ const fieldGroups = [
   .field-block { display: grid; gap: 0.4rem; margin-top: 1rem; }
   .field-block p { margin: 0; }
   .presentation-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .presentation-button, .answer-button { min-height: 2.35rem; border: 1px solid var(--sl-color-gray-5); border-radius: 7px; padding: 0.4rem 0.65rem; color: inherit; background: var(--sl-color-bg); font: inherit; cursor: pointer; }
-  .presentation-selected, .answer-selected { border-color: var(--sl-color-accent); background: var(--sl-color-accent-low); font-weight: 700; }
+  .presentation-button, .answer-button { min-height: 2.35rem; border: 1px solid var(--sl-color-gray-5); border-radius: 8px; padding: 0.4rem 0.65rem; color: inherit; background: var(--sl-color-bg); font: inherit; cursor: pointer; }
+  .presentation-selected, .answer-selected { border-color: var(--sl-color-accent); background: var(--sl-color-accent-low); font-weight: 600; }
   .clinical-section > h3 { margin-top: 1.2rem; }
   .result-card { min-width: 0; border: 1px solid var(--sl-color-gray-5); border-radius: 8px; padding: 0.8rem; overflow-wrap: anywhere; }
   .result-card h4, .result-card p { margin-block: 0.25rem 0.5rem; }
-  .calculated-value { font-size: 1.2rem; font-weight: 700; }
+  .calculated-value { font-size: 1.2rem; font-weight: 600; }
   .calculated-card { border-left: 3px solid var(--sl-color-accent); }
-  .result-error { border-left: 3px solid #b42318; }
+  .result-error { border-left: 3px solid var(--atlas-critical); }
   .result-warnings { padding-left: 1.2rem; }
   .empty-state { border-left: 2px solid var(--sl-color-gray-4); padding: 0.3rem 0.65rem; opacity: 0.85; }
   details { margin-top: 0.5rem; }
   summary { cursor: pointer; }
   .answer-options { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .test-result-field { margin-top: 0.75rem; font-size: 0.85rem; }
-  .action-callout { border-left: 4px solid #b42318; padding: 0.7rem; background: rgba(180, 35, 24, 0.06); }
+  .action-callout { border-left: 4px solid var(--atlas-critical); padding: 0.7rem; background: color-mix(in srgb, var(--atlas-critical) 6%, transparent); }
   .action-columns, .soap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 0.75rem; }
   .soap-block { border: 1px solid var(--sl-color-gray-5); border-radius: 8px; padding: 0.8rem; }
   .soap-block h3 { margin-top: 0; }
@@ -1268,7 +1268,7 @@ const fieldGroups = [
   #soap-document { width: 100%; margin-top: 0.35rem; font-family: var(--sl-font-mono); }
   .soap-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-block: 0.6rem; }
   .soap-actions button:disabled { opacity: 0.55; cursor: not-allowed; }
-  .form-feedback { min-height: 1.3rem; margin: 0; color: #b42318; }
+  .form-feedback { min-height: 1.3rem; margin: 0; color: var(--atlas-critical); }
   @media (max-width: 700px) {
     .unified-header { grid-template-columns: minmax(0, 1fr); }
     .patient-summary { grid-template-columns: minmax(0, 1fr); }

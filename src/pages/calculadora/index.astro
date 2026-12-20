@@ -1,49 +1,51 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Icon from '../../components/Icon.astro';
+import type { IconName } from '../../lib/icons';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-const categorias = [
+const categorias: Array<{ titulo: string; descricao: string; icon: IconName; href: string }> = [
   {
     titulo: 'Investigação Diagnóstica Guiada (IDG)',
     descricao:
       'Apoio cognitivo estruturado ao raciocínio clínico e diagnóstico diferencial em dois eixos (mais provável vs não deixar passar).',
-    icone: '🧭',
+    icon: 'compass',
     href: `${base}/calculadora/idg/`,
   },
   {
     titulo: 'Condição atual',
     descricao:
       'Informe os dados clínicos disponíveis e descubra quais calculadoras podem ser executadas com essas informações.',
-    icone: '🩺',
+    icon: 'stethoscope',
     href: `${base}/calculadora/condicao-atual/`,
   },
   {
     titulo: 'Psiquiatria',
     descricao:
       'Exame do estado mental e acompanhamento longitudinal de sintomas depressivos e ansiosos.',
-    icone: '🧠',
+    icon: 'brain',
     href: `${base}/calculadora/psiquiatria/`,
   },
   {
     titulo: 'Gestação',
     descricao:
       'Ferramentas específicas para avaliação e cálculo em pacientes gestantes.',
-    icone: '🤰',
+    icon: 'heart',
     href: `${base}/calculadora/gestacao/`,
   },
   {
     titulo: 'Emergência pediátrica',
     descricao:
       'Avaliação inicial ABCDE, sinais de ameaça imediata à vida e referências aproximadas de sinais vitais por idade.',
-    icone: '🚑',
+    icon: 'emergency',
     href: `${base}/calculadora/emergencia-pediatrica/`,
   },
   {
     titulo: 'Criança',
     descricao:
       'Calculadoras, escores e ferramentas adaptadas à população pediátrica.',
-    icone: '👶',
+    icon: 'baby',
     href: `${base}/calculadora/crianca/`,
   },
 ];
@@ -90,8 +92,8 @@ const categorias = [
               class="category-card"
               href={categoria.href}
             >
-              <div class="category-icon" aria-hidden="true">
-                {categoria.icone}
+              <div class="category-icon">
+                <Icon name={categoria.icon} size={20} />
               </div>
 
               <div class="category-body">
@@ -156,12 +158,12 @@ const categorias = [
   .eyebrow {
     margin-bottom: 10px;
 
-    color: var(--sl-color-accent-high);
+    color: var(--atlas-accent, var(--sl-color-accent-high));
 
     font-size: 0.75rem;
-    font-weight: 800;
+    font-weight: 500;
 
-    letter-spacing: 0.08em;
+    letter-spacing: 0.01em;
   }
 
   .hero h1 {
@@ -213,62 +215,46 @@ const categorias = [
     gap: 16px;
     align-items: start;
 
-    min-height: 150px;
+    min-height: 132px;
 
-    padding: 22px;
+    padding: var(--space-5, 20px);
 
-    border: 1px solid var(--sl-color-gray-5);
-    border-radius: 16px;
+    border: 1px solid var(--atlas-hairline, var(--sl-color-gray-5));
+    border-radius: var(--radius-card, 12px);
 
-    background: var(--sl-color-bg-nav);
+    background: var(--atlas-surface, var(--sl-color-bg-nav));
 
     color: inherit;
     text-decoration: none;
 
     transition:
-      transform 140ms ease,
-      border-color 140ms ease,
-      box-shadow 140ms ease;
+      border-color var(--dur-fast, 140ms) var(--ease, ease),
+      background-color var(--dur-fast, 140ms) var(--ease, ease);
   }
 
   .category-card:hover {
-    transform: translateY(-2px);
+    border-color: var(--atlas-accent, var(--sl-color-accent));
 
-    border-color: var(--sl-color-accent);
-
-    box-shadow:
-      0 12px 30px
-      color-mix(
-        in srgb,
-        var(--sl-color-black) 12%,
-        transparent
-      );
+    background: var(--atlas-raised, var(--sl-color-gray-7));
   }
 
   .category-card:focus-visible {
-    outline: 3px solid
-      color-mix(
-        in srgb,
-        var(--sl-color-accent) 45%,
-        transparent
-      );
-
+    outline: 2px solid var(--atlas-accent, var(--sl-color-accent));
     outline-offset: 2px;
   }
 
   .category-icon {
     display: grid;
 
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
 
     place-items: center;
 
-    border-radius: 12px;
+    border-radius: var(--radius-control, 8px);
 
-    background: var(--sl-color-gray-6);
-
-    font-size: 1.4rem;
+    background: var(--atlas-raised, var(--sl-color-gray-6));
+    color: var(--atlas-text-secondary, var(--sl-color-gray-2));
   }
 
   .category-body h3 {
@@ -307,7 +293,7 @@ const categorias = [
     padding: 16px 18px;
 
     border: 1px solid var(--sl-color-gray-5);
-    border-radius: 14px;
+    border-radius: 12px;
 
     color: var(--sl-color-gray-2);
 
