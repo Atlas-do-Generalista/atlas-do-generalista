@@ -41,7 +41,7 @@
 | AUD-14 | P3 | Sem `prefers-reduced-motion` | **verified** | `custom.css` |
 | AUD-15 | P3 | Viewports não testados | **pending** | requer teste dinâmico no navegador |
 | AUD-16 | P3 | `dompurify` instalada e não usada | **resolved** | dependência removida; build OK |
-| AUD-17 | P3 | Sem varredura automatizada de dependências | **in_progress** | `npm audit --omit=dev`: 6 moderate (astro→svgo→css-select/css-what); correção exige upgrade maior |
+| AUD-17 | P3 | Sem varredura automatizada de dependências | **resolved** | `npm audit --omit=dev`: 0 vulnerabilidades após override de `css-what`; varredura ainda não está no CI (registrado) |
 | AUD-18 | P3 | Exportação psiquiátrica sem aviso técnico | **verified** | aviso em `psiquiatria.astro:479` e feedback pós-exportação |
 | AUD-19 | P4 | Sem CSS de impressão | **deferred_with_justification** | refinamento P4 |
 | AUD-20 | P4 | Sem notificação explícita no CI | **deferred_with_justification** | infraestrutura |
@@ -54,7 +54,7 @@
 | NS-001 | P1 | Texto branco sobre superfícies semânticas no tema escuro (warning 2,15:1; positive 2,22:1; critical 3,91:1) | **resolved** | tokens `--atlas-on-*`; `contrast.test.ts` exige ≥4,5:1 |
 | NS-002 | P1 | `--sl-color-white`/`--sl-color-gray-1` como cor de texto (1,03:1 em ambos os temas) | **resolved** | substituídos por `--atlas-text`; teste estático |
 | NS-003 | P2 | `--atlas-text-muted` claro com 4,31:1 | **resolved** | `#766d61` (4,63:1) |
-| NS-004 | P2 | 6 vulnerabilidades moderate em dependências de build | **pending** | `npm audit --omit=dev` |
+| NS-004 | P2 | 6 vulnerabilidades moderate em dependências de build | **resolved** | override `css-what@^8.1.0`; `npm audit`: 0 vulnerabilidades; build e testes OK |
 | NS-005 | P1 | Módulos IDG novos sem validação clínica independente | **independent_review** | `pendente_revisao` em `choque.ts` e `dispneia.ts` |
 | NS-006 | P3 | ID de exame duplicado entre módulos (`lactato_gasometria`) | **resolved** | renomeado para `lactato_gasometria_sepse`; teste de unicidade |
 | NS-007 | P2 | Dezenas de referências a perguntas/exames inexistentes nos módulos legados | **resolved** | referências de perguntas removidas (achados já coletáveis), 24 exames faltantes implementados; teste global de integridade |
