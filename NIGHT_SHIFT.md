@@ -88,7 +88,7 @@
 | NS-M13 | C | Testes de acessibilidade automatizados (axe/Playwright) | P2 | **pending** | exige browser; invariantes de contrato adicionados enquanto isso |
 | NS-M14 | E | Aviso técnico na exportação psiquiátrica | P3 | **pending** | — |
 | NS-M15 | D | Revisão clínica independente de módulos `pendente_revisao` | P1 | **blocked** | revisor humano |
-| NS-M16 | D | Resolver referências órfãs dos módulos legados (NS-007) | P2 | **pending** | conteúdo clínico |
+| NS-M16 | D | Resolver referências órfãs dos módulos legados (NS-007) | P2 | **in_progress** | achados órfãos: 49 → 34; síncope, palpitações, infecção e vertebral completos |
 | NS-M17 | B | Completar hipóteses perigosas das apresentações legadas (NS-009) | P2 | **resolved** | teste de integridade global |
 
 ## 6. Arquivos afetados neste ciclo
