@@ -84,7 +84,7 @@
 | NS-M09 | B | Módulo IDG de **Déficit neurológico focal** | P2 | **independent_review** | validação clínica humana |
 | NS-M10 | B | Módulo IDG de **Sangramento** | P2 | **independent_review** | validação clínica humana |
 | NS-M11 | B | Módulo IDG de **Cefaleia aguda** | P2 | **independent_review** | validação clínica humana |
-| NS-M12 | D/E | Oráculos independentes para calculadoras críticas | P2 | **in_progress** | 6 calculadoras cobertas (PAM, PP, IMC, AG, osm, PBW); restam escores |
+| NS-M12 | D/E | Oráculos independentes para calculadoras críticas | P2 | **in_progress** | 6 calculadoras + 4 oráculos bayesianos (pós-teste, VPP/VPN, RV, round-trip); restam escores |
 | NS-M13 | C | Testes de acessibilidade automatizados (axe/Playwright) | P2 | **in_progress** | 5 verificações estáticas (controles, alt, botões, tabindex, tabs); axe/Playwright exige browser |
 | NS-M14 | E | Aviso técnico na exportação psiquiátrica | P3 | **pending** | — |
 | NS-M15 | D | Revisão clínica independente de módulos `pendente_revisao` | P1 | **blocked** | revisor humano |
@@ -113,7 +113,7 @@
 | Momento | Arquivos | Testes | Build |
 |---|---|---|---|
 | Inicial (origin/main) | 50 | 523 | OK |
-| Checkpoint atual | 62 | **737** | OK (17 páginas) |
+| Checkpoint atual | 63 | **741** | OK (17 páginas) |
 
 Executados: `npm test`, `npm run build`, `npx vitest run` por suíte.
 
