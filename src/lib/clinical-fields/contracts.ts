@@ -74,6 +74,16 @@ export function isValidClinicalNumber(
   return true;
 }
 
+/** Número finito estritamente positivo (rejeita ausente, NaN, Infinity e zero). */
+export function isPositiveClinicalNumber(valor: unknown): valor is number {
+  return isValidClinicalNumber(valor) && valor > 0;
+}
+
+/** Número finito não negativo (rejeita ausente, NaN e Infinity; aceita zero). */
+export function isNonNegativeClinicalNumber(valor: unknown): valor is number {
+  return isValidClinicalNumber(valor, 0);
+}
+
 /**
  * Resolve o estado de coleta de um campo sem confundir 0 ou false com ausência.
  */

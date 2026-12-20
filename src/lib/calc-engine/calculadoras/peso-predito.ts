@@ -1,4 +1,5 @@
 import type { Calculadora, ContextoPaciente, ResultadoCalculadora } from '../types';
+import { isValidClinicalNumber } from '../../clinical-fields/contracts';
 
 export const pesoPredito: Calculadora = {
   id: 'peso-predito',
@@ -31,6 +32,9 @@ export const pesoPredito: Calculadora = {
       avisos: [
         'O peso predito é a referência mandatória para ventilação mecânica protetora (ARDSNet), prevenindo volutrauma e barotrauma.',
         'O volume corrente NUNCA deve ser prescrito com base no peso real em pacientes com sobrepeso ou obesidade, pois os pulmões não crescem proporcionalmente ao tecido adiposo.',
+        ...(altura < 152.4
+          ? ['Altura abaixo de 152,4 cm: a equação do ARDSNet foi derivada para adultos nessa faixa. O PBW calculado pode subestimar o volume corrente; reavalie clinicamente o alvo de ventilação.']
+          : []),
       ],
     };
   },
@@ -51,7 +55,12 @@ export const pesoPredito: Calculadora = {
   validar: (d) => {
     const erros: string[] = [];
     if (d.sexo !== 'feminino' && d.sexo !== 'masculino') erros.push('Selecione feminino ou masculino.');
-    if (typeof d.altura !== 'number' || d.altura <= 0) erros.push('Altura deve ser maior que zero.');
+    if (!isValidClinicalNumber(d.altura, 120, 250)) {
+      erros.push('Altura deve ser um número entre 120 e 250 cm (adultos).');
+    }
+    if (typeof d.idade === 'number' && d.idade < 18) {
+      erros.push('Esta implementação é destinada a adultos.');
+    }
     return erros;
   },
 };

@@ -1,4 +1,5 @@
 import type { Calculadora, ContextoPaciente, DetalheCalculo, ResultadoCalculadora } from '../types';
+import { isPositiveClinicalNumber } from '../../clinical-fields/contracts';
 
 export const albi: Calculadora = {
   id: 'albi',
@@ -50,8 +51,8 @@ export const albi: Calculadora = {
   ultimaRevisao: '2026-09-19',
   validar: (d) => {
     const e: string[] = [];
-    if ((d.bilirrubina as number) <= 0) e.push('Bilirrubina deve ser maior que zero para o logaritmo do ALBI.');
-    if ((d.albumina as number) <= 0) e.push('Albumina deve ser maior que zero.');
+    if (!isPositiveClinicalNumber(d.bilirrubina)) e.push('Bilirrubina deve ser maior que zero para o logaritmo do ALBI.');
+    if (!isPositiveClinicalNumber(d.albumina)) e.push('Albumina deve ser maior que zero.');
     return e;
   },
 };
