@@ -32,6 +32,18 @@ import {
   TESTS_SUSPEITA_INFECCAO,
   SAFETY_ALERTS_SUSPEITA_INFECCAO,
 } from './modules/suspeita-infeccao';
+import {
+  HYPOTHESES_PALPITACOES,
+  QUESTIONS_PALPITACOES,
+  TESTS_PALPITACOES,
+  SAFETY_ALERTS_PALPITACOES,
+} from './modules/palpitacoes';
+import {
+  HYPOTHESES_SINCOPE,
+  QUESTIONS_SINCOPE,
+  TESTS_SINCOPE,
+  SAFETY_ALERTS_SINCOPE,
+} from './modules/sincope';
 
 export interface KnowledgeModuleMetadata {
   id: string;
@@ -51,6 +63,8 @@ export class IDGKnowledgeRegistry {
     ...HYPOTHESES_DOR_VERTEBRAL,
     ...HYPOTHESES_DOR_ABDOMINAL,
     ...HYPOTHESES_SUSPEITA_INFECCAO,
+    ...HYPOTHESES_PALPITACOES,
+    ...HYPOTHESES_SINCOPE,
   ];
 
   private static questions: DiagnosticQuestionDef[] = [
@@ -58,6 +72,8 @@ export class IDGKnowledgeRegistry {
     ...QUESTIONS_DOR_VERTEBRAL,
     ...QUESTIONS_DOR_ABDOMINAL,
     ...QUESTIONS_SUSPEITA_INFECCAO,
+    ...QUESTIONS_PALPITACOES,
+    ...QUESTIONS_SINCOPE,
   ];
 
   private static tests: DiagnosticTestDef[] = [
@@ -65,6 +81,8 @@ export class IDGKnowledgeRegistry {
     ...TESTS_DOR_VERTEBRAL,
     ...TESTS_DOR_ABDOMINAL,
     ...TESTS_SUSPEITA_INFECCAO,
+    ...TESTS_PALPITACOES,
+    ...TESTS_SINCOPE,
   ];
 
   private static alerts: ClinicalSafetyAlert[] = [
@@ -72,6 +90,8 @@ export class IDGKnowledgeRegistry {
     ...SAFETY_ALERTS_DOR_VERTEBRAL,
     ...SAFETY_ALERTS_DOR_ABDOMINAL,
     ...SAFETY_ALERTS_SUSPEITA_INFECCAO,
+    ...SAFETY_ALERTS_PALPITACOES,
+    ...SAFETY_ALERTS_SINCOPE,
   ];
 
   static getAllPresentations(): ClinicalPresentationDef[] {
@@ -222,6 +242,24 @@ export class IDGKnowledgeRegistry {
         reviewer: 'Comitê Clínico de Terapia Intensiva e Infectologia',
         reviewedAt: '2026-09-22',
         referencesCount: 9,
+      },
+      {
+        id: 'palpitacoes',
+        title: 'Módulo 5: Palpitações / Taquiarritmias',
+        presentationId: 'palpitacoes',
+        version: '1.0.0',
+        reviewer: 'Pendente de revisão clínica independente',
+        reviewedAt: '2026-12-20',
+        referencesCount: 6,
+      },
+      {
+        id: 'sincope',
+        title: 'Módulo 6: Síncope / Perda transitória da consciência',
+        presentationId: 'sincope',
+        version: '1.0.0',
+        reviewer: 'Pendente de revisão clínica independente',
+        reviewedAt: '2026-12-20',
+        referencesCount: 5,
       },
     ];
   }

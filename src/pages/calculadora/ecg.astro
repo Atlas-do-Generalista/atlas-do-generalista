@@ -1,0 +1,363 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Leitura sistemática de ECG',
+    description:
+      'Roteiro guiado para interpretar um eletrocardiograma passo a passo: calibração, frequência, ritmo, onda P, intervalo PR, QRS, eixo, QT e ST-T.',
+    tableOfContents: false,
+  }}
+>
+  <main class="ecg-page">
+    <a class="back-link" href={`${base}/calculadora/`}>← Voltar ao Motor de Decisão Clínica</a>
+
+    <header class="ecg-hero">
+      <div class="eyebrow">Motor de Decisão Clínica · apoio à leitura</div>
+      <h1>Leitura sistemática de ECG</h1>
+      <p class="ecg-lead">
+        Um roteiro em ordem fixa para não pular etapas: calibração, frequência, ritmo, onda P,
+        intervalo PR, QRS, eixo, QT e segmento ST-T. Preencha o que o traçado mostra e a ferramenta
+        devolve uma leitura estruturada.
+      </p>
+      <aside class="ecg-disclaimer">
+        <strong>Ferramenta educacional.</strong>
+        Não substitui laudo de cardiologista nem o protocolo institucional. Em paciente instável,
+        o ECG não atrasa a conduta de emergência (ACLS/ATLS).
+      </aside>
+    </header>
+
+    <section class="ecg-card">
+      <h2>Antes de medir</h2>
+      <ul class="ecg-checklist">
+        <li>Confirme a calibração: <strong>25 mm/s e 10 mm/mV</strong> (padrão no Brasil). 1 quadradinho = 40 ms; 1 quadrado grande = 200 ms.</li>
+        <li>Veja se há artefatos (tremor, mau contato) e se o paciente está estável.</li>
+        <li>Compare com ECG prévio sempre que existir.</li>
+        <li>Em ritmo irregular, meça vários R-R e use a contagem em 10 segundos.</li>
+      </ul>
+    </section>
+
+    <form id="ecg-form" class="ecg-form" novalidate>
+      <fieldset class="ecg-card">
+        <legend>1. Frequência e ritmo</legend>
+        <div class="ecg-grid">
+          <label>R-R em quadrados grandes <input id="rr-grandes" type="number" min="0" step="0.1" inputmode="decimal" placeholder="ex.: 3,5" /></label>
+          <label>QRS em 10 segundos <input id="qrs-10s" type="number" min="0" step="1" inputmode="numeric" placeholder="ex.: 14" /></label>
+          <label>Ritmo
+            <select id="ritmo">
+              <option value="">Selecione</option>
+              <option value="regular">Regular</option>
+              <option value="irregular">Irregular</option>
+            </select>
+          </label>
+        </div>
+        <p class="ecg-help">Use R-R para ritmo regular; para irregular, conte os QRS em 10 s e multiplique por 6.</p>
+      </fieldset>
+
+      <fieldset class="ecg-card">
+        <legend>2. Onda P e intervalo PR</legend>
+        <div class="ecg-grid">
+          <label>P antes de cada QRS?
+            <select id="p-antes-qrs">
+              <option value="">Selecione</option>
+              <option value="todas">Sim, em todas</option>
+              <option value="algumas">Algumas P sem QRS</option>
+              <option value="nenhuma">Nenhuma P visível</option>
+              <option value="serra">Ondas em serra (dente de serra)</option>
+            </select>
+          </label>
+          <label>Onda P positiva em II?
+            <select id="p-eixo">
+              <option value="">Selecione</option>
+              <option value="sim">Sim, positiva em II</option>
+              <option value="nao">Não / negativa</option>
+              <option value="nao-avaliavel">Não avaliável</option>
+            </select>
+          </label>
+          <label>PR em quadradinhos <input id="pr-pequenos" type="number" min="0" step="0.5" inputmode="decimal" placeholder="ex.: 4" /></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="ecg-card">
+        <legend>3. QRS e eixo</legend>
+        <div class="ecg-grid">
+          <label>QRS em quadradinhos <input id="qrs-pequenos" type="number" min="0" step="0.5" inputmode="decimal" placeholder="ex.: 2" /></label>
+          <label>Morfologia predominante
+            <select id="qrs-morfologia">
+              <option value="">Selecione</option>
+              <option value="estreito">Estreito</option>
+              <option value="rbbb">Bloqueio de ramo direito (V1 rSR')</option>
+              <option value="lbbb">Bloqueio de ramo esquerdo (V1 QS, V6 R largo)</option>
+              <option value="inespecifico">Inespecífico / alargado não típico</option>
+            </select>
+          </label>
+          <label>QRS em I
+            <select id="eixo-i">
+              <option value="">Selecione</option>
+              <option value="positivo">Positivo (predomínio para cima)</option>
+              <option value="negativo">Negativo (predomínio para baixo)</option>
+              <option value="iso">Isoelétrico</option>
+            </select>
+          </label>
+          <label>QRS em aVF
+            <select id="eixo-avf">
+              <option value="">Selecione</option>
+              <option value="positivo">Positivo</option>
+              <option value="negativo">Negativo</option>
+              <option value="iso">Isoelétrico</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="ecg-card">
+        <legend>4. QT e segmento ST-T</legend>
+        <div class="ecg-grid">
+          <label>QT medido (ms) <input id="qt-ms" type="number" min="0" step="1" inputmode="numeric" placeholder="ex.: 400" /></label>
+        </div>
+        <div class="ecg-checks">
+          <label><input id="st-supra" type="checkbox" /> Supradesnivelamento de ST</label>
+          <label><input id="st-infra" type="checkbox" /> Infradesnivelamento de ST</label>
+          <label><input id="t-invertida" type="checkbox" /> Inversão de onda T</label>
+          <label><input id="q-patologica" type="checkbox" /> Onda Q patológica</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="ecg-card ecg-card-urgent">
+        <legend>5. Sinais clínicos de instabilidade (agora)</legend>
+        <div class="ecg-checks">
+          <label><input id="inst-hypotensao" type="checkbox" /> Hipotensão / má perfusão</label>
+          <label><input id="inst-dor" type="checkbox" /> Dor torácica em curso</label>
+          <label><input id="inst-dispneia" type="checkbox" /> Dispneia grave</label>
+          <label><input id="inst-sincope" type="checkbox" /> Síncope / pré-síncope</label>
+          <label><input id="inst-consciencia" type="checkbox" /> Alteração do nível de consciência</label>
+        </div>
+      </fieldset>
+
+      <div class="ecg-actions">
+        <button type="submit" class="ecg-btn ecg-btn-primary">Gerar leitura estruturada</button>
+        <button type="reset" class="ecg-btn">Limpar</button>
+      </div>
+    </form>
+
+    <section id="ecg-resultado" class="ecg-result" aria-live="polite" aria-atomic="true">
+      <p class="ecg-empty">Preencha os dados do traçado e gere a leitura.</p>
+    </section>
+
+    <section class="ecg-card">
+      <h2>Referências</h2>
+      <ul class="ecg-refs">
+        <li>Kligfield P, et al. Recommendations for the standardization and interpretation of the electrocardiogram. <em>Circulation.</em> 2007;115(10):1306-1324.</li>
+        <li>Thygesen K, et al. Fourth Universal Definition of Myocardial Infarction (2018). <em>Circulation.</em> 2018;138(20):e618-e651.</li>
+        <li>Hindricks G, et al. 2020 ESC Guidelines for the diagnosis and management of atrial fibrillation. <em>Eur Heart J.</em> 2021;42(5):373-498.</li>
+        <li>Brugada J, et al. 2019 ESC Guidelines on supraventricular tachycardia. <em>Eur Heart J.</em> 2020;41(5):655-720.</li>
+        <li>Zeppenfeld K, et al. 2022 ESC Guidelines for ventricular arrhythmias and prevention of sudden cardiac death. <em>Eur Heart J.</em> 2022;43(40):3997-4126.</li>
+        <li>Panchal AR, et al. 2020 AHA Guidelines for CPR and ECC. <em>Circulation.</em> 2020;142(16_suppl_2):S366-S468.</li>
+        <li>Bazett HC. An analysis of the time-relations of electrocardiograms. <em>Heart.</em> 1920;7:353-370.</li>
+      </ul>
+    </section>
+  </main>
+</StarlightPage>
+
+<script>
+  import { escapeHtml } from '../../lib/sanitize';
+
+  type Tom = 'info' | 'atencao' | 'critico';
+  interface Linha { texto: string; tom: Tom }
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+  const num = (id: string): number | null => {
+    const el = $<HTMLInputElement>(id);
+    if (!el || el.value.trim() === '') return null;
+    const value = Number(el.value.replace(',', '.'));
+    return Number.isFinite(value) ? value : null;
+  };
+  const checked = (id: string): boolean => Boolean($<HTMLInputElement>(id)?.checked);
+  const value = (id: string): string => $<HTMLSelectElement>(id)?.value ?? '';
+
+  const resultado = $<HTMLElement>('ecg-resultado');
+  const form = $<HTMLFormElement>('ecg-form');
+
+  function eixo(): string {
+    const i = value('eixo-i');
+    const avf = value('eixo-avf');
+    if (!i || !avf) return 'não avaliado';
+    if (i === 'positivo' && avf === 'positivo') return 'normal (0° a +90°)';
+    if (i === 'positivo' && avf === 'negativo') return 'desvio para a esquerda (0° a −90°)';
+    if (i === 'negativo' && avf === 'positivo') return 'desvio para a direita (+90° a +180°)';
+    if (i === 'negativo' && avf === 'negativo') return 'eixo extremo/indeterminado (−90° a −180°)';
+    return 'limítrofe (um dos eixos isoelétrico)';
+  }
+
+  function avaliar(): { medidas: string[]; linhas: Linha[]; alertas: string[] } {
+    const rr = num('rr-grandes');
+    const qrs10 = num('qrs-10s');
+    const prPequenos = num('pr-pequenos');
+    const qrsPequenos = num('qrs-pequenos');
+    const qt = num('qt-ms');
+    const ritmo = value('ritmo');
+    const pAntes = value('p-antes-qrs');
+    const pEixo = value('p-eixo');
+    const morfologia = value('qrs-morfologia');
+
+    const fc = rr && rr > 0 ? 300 / rr : qrs10 && qrs10 > 0 ? qrs10 * 6 : null;
+    const rrMs = fc ? 60000 / fc : null;
+    const prMs = prPequenos !== null ? prPequenos * 40 : null;
+    const qrsMs = qrsPequenos !== null ? qrsPequenos * 40 : null;
+    const qtc = qt !== null && rrMs !== null && rrMs > 0 ? qt / Math.sqrt(rrMs / 1000) : null;
+
+    const medidas: string[] = [];
+    if (fc !== null) medidas.push(`Frequência cardíaca ≈ ${fc.toFixed(0)} bpm`);
+    if (prMs !== null) medidas.push(`PR ≈ ${prMs.toFixed(0)} ms`);
+    if (qrsMs !== null) medidas.push(`QRS ≈ ${qrsMs.toFixed(0)} ms`);
+    if (qtc !== null) medidas.push(`QTc (Bazett) ≈ ${qtc.toFixed(0)} ms`);
+    medidas.push(`Eixo: ${eixo()}`);
+
+    const linhas: Linha[] = [];
+    const alertas: string[] = [];
+
+    // Ritmo e frequência
+    if (fc !== null && fc > 100) linhas.push({ texto: 'Taquicardia (>100 bpm).', tom: 'atencao' });
+    if (fc !== null && fc < 60) linhas.push({ texto: 'Bradicardia (<60 bpm).', tom: 'atencao' });
+    if (ritmo === 'irregular') linhas.push({ texto: 'Ritmo irregular: medir vários R-R e correlacionar com pulso.', tom: 'info' });
+
+    // P e ritmo
+    if (pAntes === 'nenhuma' && ritmo === 'irregular') {
+      linhas.push({ texto: 'Ritmo irregular sem onda P: considerar fibrilação atrial (confirmar com ECG completo e contexto).', tom: 'atencao' });
+    } else if (pAntes === 'nenhuma' && ritmo === 'regular') {
+      linhas.push({ texto: 'Ritmo regular sem onda P: considerar ritmo juncional ou de escape.', tom: 'atencao' });
+    } else if (pAntes === 'serra') {
+      linhas.push({ texto: 'Ondas em dente de serra: considerar flutter atrial.', tom: 'atencao' });
+    }
+    if (pAntes === 'todas' && pEixo === 'nao') {
+      linhas.push({ texto: 'P negativa em II: ritmo não sinusal (juncional, ectópico atrial ou inversão de derivação).', tom: 'atencao' });
+    }
+    if (pAntes === 'algumas') {
+      linhas.push({ texto: 'Algumas ondas P sem QRS: considerar bloqueio AV de 2º ou 3º grau.', tom: 'critico' });
+      alertas.push('Bloqueio AV avançado possível: avaliar necessidade de marcapasso e suporte conforme protocolo.');
+    }
+
+    // PR
+    if (prMs !== null && prMs > 200) linhas.push({ texto: `PR prolongado (${prMs.toFixed(0)} ms > 200 ms): bloqueio AV de 1º grau.`, tom: 'atencao' });
+    if (prMs !== null && prMs > 0 && prMs < 120) linhas.push({ texto: 'PR curto (<120 ms): considerar pré-excitação ou ritmo juncional.', tom: 'atencao' });
+
+    // QRS
+    if (qrsMs !== null && qrsMs >= 120) linhas.push({ texto: `QRS alargado (${qrsMs.toFixed(0)} ms ≥ 120 ms).`, tom: 'atencao' });
+    if (morfologia === 'rbbb') linhas.push({ texto: 'Morfologia de bloqueio de ramo direito.', tom: 'info' });
+    if (morfologia === 'lbbb') linhas.push({ texto: 'Morfologia de bloqueio de ramo esquerdo.', tom: 'info' });
+
+    // QT
+    if (qtc !== null && qtc > 500) {
+      linhas.push({ texto: `QTc muito prolongado (${qtc.toFixed(0)} ms > 500 ms): risco de torsades de pointes.`, tom: 'critico' });
+      alertas.push('QTc > 500 ms: corrigir distúrbios eletrolíticos, suspender fármacos que prolongam QT e monitorizar.');
+    } else if (qtc !== null && qtc > 460) {
+      linhas.push({ texto: `QTc prolongado (${qtc.toFixed(0)} ms).`, tom: 'atencao' });
+    }
+
+    // ST-T
+    if (checked('st-supra')) {
+      linhas.push({ texto: 'Supradesnivelamento de ST: avaliar IAM/pericardite e correlacionar com derivações e clínica.', tom: 'critico' });
+      alertas.unshift('Supra de ST: emergência cardiovascular. Acionar protocolo de síndrome coronariana aguda; não aguardar a leitura completa.');
+    }
+    if (checked('st-infra')) linhas.push({ texto: 'Infradesnivelamento de ST: isquemia ou sobrecarga; correlacionar.', tom: 'atencao' });
+    if (checked('t-invertida')) linhas.push({ texto: 'Inversão de onda T: isquemia, sobrecarga ou alteração secundária.', tom: 'atencao' });
+    if (checked('q-patologica')) linhas.push({ texto: 'Onda Q patológica: considerar necrose prévia ou infarto em evolução.', tom: 'atencao' });
+
+    // Instabilidade e taquicardia de QRS largo
+    const instabilidade = ['inst-hypotensao', 'inst-dor', 'inst-dispneia', 'inst-sincope', 'inst-consciencia'].some(checked);
+    const qrsLargo = qrsMs !== null && qrsMs >= 120;
+    const taquicardia = fc !== null && fc > 100;
+    if (instabilidade) {
+      alertas.unshift('PACIENTE INSTÁVEL: priorize estabilização (ACLS/ATLS) sobre a interpretação do ECG.');
+    }
+    if (instabilidade && qrsLargo && taquicardia) {
+      linhas.push({ texto: 'Taquicardia de QRS largo em paciente instável: tratar como taquicardia ventricular até prova contrária.', tom: 'critico' });
+      alertas.unshift('Taquicardia de QRS largo + instabilidade: cardioversão sincronizada conforme ACLS; sem pulso → RCP/desfibrilação.');
+    } else if (qrsLargo && taquicardia) {
+      linhas.push({ texto: 'Taquicardia de QRS largo: considerar TV até prova contrária (não assumir supraventricular).', tom: 'critico' });
+    }
+
+    return { medidas, linhas, alertas };
+  }
+
+  function render(): void {
+    if (!resultado) return;
+    const { medidas, linhas, alertas } = avaliar();
+    if (medidas.length <= 1 && linhas.length === 0) {
+      resultado.innerHTML = '<p class="ecg-empty">Preencha os dados do traçado e gere a leitura.</p>';
+      return;
+    }
+    const cor = (tom: Tom) => (tom === 'critico' ? 'ecg-tone-critico' : tom === 'atencao' ? 'ecg-tone-atencao' : 'ecg-tone-info');
+    const med = medidas.map((m) => `<li>${escapeHtml(m)}</li>`).join('');
+    const lin = linhas.length
+      ? linhas.map((l) => `<li class="${cor(l.tom)}">${escapeHtml(l.texto)}</li>`).join('')
+      : '<li class="ecg-tone-info">Sem alteração identificada pelos dados informados. Isso não exclui anormalidades não registradas.</li>';
+    const alert = alertas.length
+      ? `<div class="ecg-redflags"><strong>Alertas de segurança</strong><ul>${alertas.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul></div>`
+      : '';
+    resultado.innerHTML = `
+      <h2>Leitura estruturada</h2>
+      <div class="ecg-measures"><strong>Medidas</strong><ul>${med}</ul></div>
+      <div class="ecg-findings"><strong>Achados e interpretações possíveis</strong><ul>${lin}</ul></div>
+      ${alert}
+      <p class="ecg-note">Leitura educacional gerada a partir dos dados digitados. Não é laudo nem diagnóstico definitivo; confirme com profissional habilitado.</p>
+    `;
+  }
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    render();
+  });
+  form?.addEventListener('reset', () => {
+    window.setTimeout(() => {
+      if (resultado) resultado.innerHTML = '<p class="ecg-empty">Preencha os dados do traçado e gere a leitura.</p>';
+    }, 0);
+  });
+</script>
+
+<style>
+  .ecg-page { width: 100%; padding: 8px 0 40px; }
+  .back-link { display: inline-block; margin-bottom: var(--space-6, 24px); color: var(--atlas-text-secondary); text-decoration: none; font-size: 0.9rem; }
+  .back-link:hover { color: var(--atlas-text); }
+  .ecg-hero { max-width: 860px; margin-bottom: var(--space-6, 24px); }
+  .eyebrow { color: var(--atlas-accent); font-size: 0.75rem; font-weight: 500; margin-bottom: var(--space-2, 8px); }
+  .ecg-hero h1 { margin: 0; font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.05; letter-spacing: -0.02em; }
+  .ecg-lead { color: var(--atlas-text-secondary); line-height: 1.65; max-width: 760px; }
+  .ecg-disclaimer { display: block; margin-top: var(--space-4, 16px); padding: var(--space-3, 12px) var(--space-4, 16px); border: 1px solid var(--atlas-hairline); border-left: 2px solid var(--atlas-warning); border-radius: var(--radius-card, 12px); background: color-mix(in srgb, var(--atlas-warning) 8%, transparent); color: var(--atlas-text); font-size: 0.9rem; line-height: 1.5; }
+
+  .ecg-card { margin-bottom: var(--space-4, 16px); padding: var(--space-5, 20px); border: 1px solid var(--atlas-hairline); border-radius: var(--radius-card, 12px); background: var(--atlas-surface); }
+  .ecg-card h2, .ecg-card legend { font-family: var(--font-display); font-size: 1.1rem; font-weight: 500; margin: 0 0 var(--space-3, 12px); color: var(--atlas-text); }
+  .ecg-card legend { padding: 0 var(--space-1, 4px); }
+  .ecg-card-urgent { border-left: 2px solid var(--atlas-critical); }
+  .ecg-checklist { margin: 0; padding-left: var(--space-5, 20px); color: var(--atlas-text-secondary); line-height: 1.6; }
+  .ecg-checklist li { margin-bottom: var(--space-1, 4px); }
+
+  .ecg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-4, 16px); }
+  .ecg-grid label { display: grid; gap: var(--space-1, 4px); font-size: 0.85rem; color: var(--atlas-text-secondary); }
+  .ecg-grid input, .ecg-grid select { width: 100%; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--atlas-hairline); border-radius: var(--radius-control, 8px); background: var(--atlas-bg); color: var(--atlas-text); font: inherit; }
+  .ecg-grid input:focus-visible, .ecg-grid select:focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 1px; }
+  .ecg-help { margin: var(--space-2, 8px) 0 0; font-size: 0.8rem; color: var(--atlas-text-muted); }
+  .ecg-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-2, 8px); margin-top: var(--space-3, 12px); }
+  .ecg-checks label { display: flex; align-items: center; gap: var(--space-2, 8px); font-size: 0.88rem; color: var(--atlas-text); }
+
+  .ecg-actions { display: flex; flex-wrap: wrap; gap: var(--space-3, 12px); margin: var(--space-4, 16px) 0; }
+  .ecg-btn { padding: var(--space-2, 8px) var(--space-4, 16px); border: 1px solid var(--atlas-hairline); border-radius: var(--radius-control, 8px); background: var(--atlas-surface); color: var(--atlas-text); font: inherit; cursor: pointer; }
+  .ecg-btn-primary { background: var(--atlas-accent); color: var(--atlas-accent-contrast); border-color: var(--atlas-accent); }
+  .ecg-btn:hover { border-color: var(--atlas-accent); }
+
+  .ecg-result { margin: var(--space-4, 16px) 0; padding: var(--space-5, 20px); border: 1px solid var(--atlas-hairline); border-radius: var(--radius-card, 12px); background: var(--atlas-surface); }
+  .ecg-result h2 { font-family: var(--font-display); font-weight: 500; margin: 0 0 var(--space-3, 12px); }
+  .ecg-result ul { margin: var(--space-2, 8px) 0; padding-left: var(--space-5, 20px); line-height: 1.55; }
+  .ecg-empty { color: var(--atlas-text-muted); margin: 0; }
+  .ecg-measures, .ecg-findings { margin-bottom: var(--space-3, 12px); }
+  .ecg-tone-critico { color: var(--atlas-critical); font-weight: 500; }
+  .ecg-tone-atencao { color: var(--atlas-warning); }
+  .ecg-tone-info { color: var(--atlas-text-secondary); }
+  .ecg-redflags { padding: var(--space-3, 12px) var(--space-4, 16px); border: 1px solid var(--atlas-critical); border-radius: var(--radius-control, 8px); background: var(--atlas-critical-soft); color: var(--atlas-text); }
+  .ecg-redflags strong { color: var(--atlas-critical); }
+  .ecg-note { margin: var(--space-3, 12px) 0 0; font-size: 0.8rem; color: var(--atlas-text-muted); }
+  .ecg-refs { margin: 0; padding-left: var(--space-5, 20px); font-size: 0.85rem; line-height: 1.6; color: var(--atlas-text-secondary); }
+</style>

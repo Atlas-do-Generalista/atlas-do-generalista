@@ -23,7 +23,7 @@ describe('Sprint 16 / A3 — Contrato das 13 apresentações do IDG', () => {
     const semFluxo = TODAS.filter((id) => !IDGKnowledgeRegistry.hasFunctionalFlow(id));
     // Registro esperado após auditoria: apenas módulos com base de conhecimento completa.
     expect(funcional.sort()).toEqual(
-      ['dor_abdominal', 'dor_toracica', 'dor_vertebral', 'febre', 'obstipacao'].sort(),
+      ['dor_abdominal', 'dor_toracica', 'dor_vertebral', 'febre', 'obstipacao', 'palpitacoes', 'sincope'].sort(),
     );
     expect(semFluxo.sort()).toEqual(
       [
@@ -32,9 +32,7 @@ describe('Sprint 16 / A3 — Contrato das 13 apresentações do IDG', () => {
         'choque',
         'deficit_neurologico',
         'dispneia',
-        'palpitacoes',
         'sangramento',
-        'sincope',
       ].sort(),
     );
   });

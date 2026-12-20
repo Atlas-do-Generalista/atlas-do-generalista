@@ -45,6 +45,20 @@ export function evaluateIntegratedScores(
     relevantCalcIds.add('padua');
   }
 
+  if (hasPresentation('palpitacoes') || hasHypothesis('taquicardia_ventricular') || hasHypothesis('fibrilacao_atrial_alta_resposta')) {
+    relevantCalcIds.add('news2');
+    relevantCalcIds.add('shock-index');
+    relevantCalcIds.add('pam');
+    relevantCalcIds.add('pressao-pulso');
+  }
+
+  if (hasPresentation('sincope') || hasHypothesis('arritmia_grave_sincope') || hasHypothesis('sincope_estrutural_cardiaca')) {
+    relevantCalcIds.add('news2');
+    relevantCalcIds.add('shock-index');
+    relevantCalcIds.add('pam');
+    relevantCalcIds.add('pressao-pulso');
+  }
+
   // Sempre inclui NEWS2 e Shock Index como triagem básica de deterioração se houver sinais vitais
   relevantCalcIds.add('news2');
   relevantCalcIds.add('shock-index');
