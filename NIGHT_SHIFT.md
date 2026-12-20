@@ -85,7 +85,7 @@
 | NS-M10 | B | Módulo IDG de **Sangramento** | P2 | **independent_review** | validação clínica humana |
 | NS-M11 | B | Módulo IDG de **Cefaleia aguda** | P2 | **independent_review** | validação clínica humana |
 | NS-M12 | D/E | Oráculos independentes para calculadoras críticas | P2 | **in_progress** | 6 calculadoras cobertas (PAM, PP, IMC, AG, osm, PBW); restam escores |
-| NS-M13 | C | Testes de acessibilidade automatizados (axe/Playwright) | P2 | **pending** | dependência de dev |
+| NS-M13 | C | Testes de acessibilidade automatizados (axe/Playwright) | P2 | **pending** | exige browser; invariantes de contrato adicionados enquanto isso |
 | NS-M14 | E | Aviso técnico na exportação psiquiátrica | P3 | **pending** | — |
 | NS-M15 | D | Revisão clínica independente de módulos `pendente_revisao` | P1 | **blocked** | revisor humano |
 | NS-M16 | D | Resolver referências órfãs dos módulos legados (NS-007) | P2 | **pending** | conteúdo clínico |
@@ -103,7 +103,7 @@
 - `src/lib/idg/knowledge/modules/{dor-toracica,dor-vertebral,dor-abdominal,suspeita-infeccao}.ts`
 - `src/lib/patient-state/session-store.ts`
 - `src/lib/design-system/{contrast.ts,__tests__/contrast.test.ts}`
-- `src/lib/calc-engine/__tests__/{validacao-numerica,oraculos-matematicos}.test.ts`
+- `src/lib/calc-engine/__tests__/{validacao-numerica,oraculos-matematicos,registry-contratos}.test.ts`
 - `src/lib/idg/__tests__/{choque.test.ts,alteracao-consciencia.test.ts,deficit-neurologico.test.ts,sangramento.test.ts,cefaleia-aguda.test.ts,registry-integrity.test.ts,patient-sex-filter.test.ts,sprint16-presentations.test.ts}`
 - `src/pages/calculadora/quadro-especifico.astro`
 - `package.json` / `package-lock.json` (remoção de `dompurify`)
@@ -113,7 +113,7 @@
 | Momento | Arquivos | Testes | Build |
 |---|---|---|---|
 | Inicial (origin/main) | 50 | 523 | OK |
-| Checkpoint atual | 59 | **632** | OK (17 páginas) |
+| Checkpoint atual | 60 | **728** | OK (17 páginas) |
 
 Executados: `npm test`, `npm run build`, `npx vitest run` por suíte.
 
