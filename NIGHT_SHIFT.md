@@ -147,7 +147,7 @@ CI remoto da PR #69: `validate` e `validate-foundation` **pass**, estado `MERGEA
 
 Executados: `npm test`, `npm run build`, `npm run smoke` (18 HTML verificados), `npx vitest run` por suíte e a suíte Python da infraestrutura Night Shift (`python3 -m unittest`, 71 testes).
 
-Cobertura (`npm run test:coverage`, v8): base **84,31% statements / 78,19% branches** → atual **90,66% statements / 86,26% branches / 91,81% functions / 93,20% lines**.
+Cobertura (`npm run test:coverage`, v8): base **84,31% statements / 78,19% branches** → atual **91,08% statements / 86,54% branches / 93,24% functions / 93,53% lines**.
 O IMC passou de 54% para **100%** (fronteiras OMS + validação) e a análise
 gasométrica de ~68% para **82,5%** (cenários de Winter, compensações, mistos,
 oxigenação e lactato) e o composer do resumo clínico de ~70% para **100%**.
