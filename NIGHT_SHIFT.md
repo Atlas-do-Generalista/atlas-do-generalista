@@ -134,7 +134,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | Inicial (origin/main) | 50 | 523 | OK |
 | Checkpoint atual | 90 | **1187** | OK (17 páginas) |
 
-Verificação em navegador real (Chromium do app, 320×498): 8 páginas do motor × 2 temas sem violações de contraste WCAG AA após corrigir o override invertido de `--sl-color-gray-1` e o botão de histórico da psiquiatria. A interação do IDG também foi exercitada ponta a ponta (seleção de apresentação → perguntas → reordenação de hipóteses) sem erros de console.
+Verificação em navegador real (Chromium do app, 320×498): 8 páginas do motor × 2 temas sem violações de contraste WCAG AA após corrigir o override invertido de `--sl-color-gray-1` e o botão de histórico da psiquiatria. A interação do IDG também foi exercitada ponta a ponta (seleção de apresentação → perguntas → reordenação de hipóteses) sem erros de console. O motor de calculadoras foi verificado no navegador: IMC 70 kg / 175 cm → 22,90 kg/m²; peso 0 remove o resultado inválido e exibe a faixa permitida, sem erros de console.
 
 CI remoto da PR #69: `validate` e `validate-foundation` **pass**, estado `MERGEABLE`.
 
