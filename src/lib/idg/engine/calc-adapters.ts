@@ -1,4 +1,4 @@
-import type { IDGState, ScoreAdapterResult, EvaluatedHypothesis } from '../types';
+import type { IDGState, ScoreAdapterResult, EvaluatedHypothesis, ClinicalPresentationId } from '../types';
 import type { ContextoPaciente, Calculadora } from '../../calc-engine/types';
 import { registry } from '../../calc-engine/registry';
 import { calcularDisponiveis } from '../../calc-engine/engine';
@@ -21,7 +21,7 @@ export function evaluateIntegratedScores(
   // Seleciona escores relevantes dependendo da apresentação e hipóteses
   const relevantCalcIds = new Set<string>();
 
-  const hasPresentation = (id: string) => state.presentations.includes(id as any);
+  const hasPresentation = (id: string) => state.presentations.includes(id as ClinicalPresentationId);
   const hasHypothesis = (id: string) =>
     axis1.some((h) => h.def.id === id) || axis2.some((h) => h.def.id === id);
 

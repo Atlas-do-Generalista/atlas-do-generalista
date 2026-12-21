@@ -18,6 +18,7 @@ import {
   type MetadadoCampoClinico,
   type RegistroMetadadosClinicos,
   type OrigemDadoClinico,
+  type ValorClinico,
 } from '../calc-engine/types';
 import { createEmptyPatientSession, validateAndSanitizeSessionState } from './validator';
 import { DERIVED_FIELD_DEPENDENCIES } from './derived-dependencies';
@@ -459,7 +460,7 @@ export function updateGeneralData(
     if (key === '_meta') continue;
 
     const incomingMeta: MetadadoCampoClinico = {
-      valor: val as any,
+      valor: val as ValorClinico,
       unidadeCanonica: options?.unidadeCanonica || UNIDADES_CANONICAS[key] || currentMeta[key]?.unidadeCanonica,
       origem: defaultOrigem,
       estado: options?.estado || (val === null || val === undefined ? 'nao_avaliado' : 'avaliado'),
