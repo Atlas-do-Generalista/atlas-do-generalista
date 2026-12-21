@@ -39,4 +39,23 @@ describe('Referências literais do motor IDG', () => {
     const ids = new Set(IDGKnowledgeRegistry.getAllHypotheses().map((h) => h.id));
     expect([...new Set(hypotheses)].filter((id) => !ids.has(id))).toEqual([]);
   });
+
+  it.each([
+    'infarto',
+    'iam',
+    'síndrome coronariana aguda',
+    'embolia pulmonar',
+    'tromboembolismo pulmonar',
+    'dissecção de aorta',
+    'dissecção aórtica',
+  ])('alias "%s" resolve para hipótese existente', (alias) => {
+    expect(IDGKnowledgeRegistry.findHypothesesByNames([alias]).length).toBeGreaterThan(0);
+  });
+
+  it('toda apresentação declarada nos metadados dos módulos existe no catálogo', () => {
+    const ids = new Set(IDGKnowledgeRegistry.getAllPresentations().map((p) => p.id));
+    for (const modulo of IDGKnowledgeRegistry.getModulesMetadata()) {
+      expect(ids.has(modulo.presentationId as never), modulo.id).toBe(true);
+    }
+  });
 });

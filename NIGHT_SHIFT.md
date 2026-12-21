@@ -131,7 +131,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | Momento | Arquivos | Testes | Build |
 |---|---|---|---|
 | Inicial (origin/main) | 50 | 523 | OK |
-| Checkpoint atual | 90 | **1176** | OK (17 páginas) |
+| Checkpoint atual | 90 | **1184** | OK (17 páginas) |
 
 CI remoto da PR #69: `validate` e `validate-foundation` **pass**, estado `MERGEABLE`.
 
