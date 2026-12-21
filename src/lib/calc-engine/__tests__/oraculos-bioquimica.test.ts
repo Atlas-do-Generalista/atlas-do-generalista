@@ -94,4 +94,38 @@ describe('Oráculos bioquímicos', () => {
     expect(find('rcri').calcular({ ...dados, creatinina: 2.0 }).valor).toBe(4);
     expect(find('rcri').calcular({ creatinina: 1 }).valor).toBe(0);
   });
+
+  // ALBI (Johnson 2015): grau 1 ≤ −2,60; grau 2 > −2,60 a ≤ −1,39; grau 3 > −1,39.
+  function albiGrauEsperado(bilirrubinaMgDl: number, albuminaGdl: number): number {
+    const score = 0.66 * Math.log10(bilirrubinaMgDl * 17.104) - 0.0852 * (albuminaGdl * 10);
+    return score <= -2.6 ? 1 : score <= -1.39 ? 2 : 3;
+  }
+
+  it.each([
+    [0.5, 4.5],
+    [1, 4],
+    [2, 3.5],
+    [5, 3],
+    [10, 2.5],
+    [20, 2],
+  ])('ALBI classifica grau corretamente (bili %s, alb %s)', (bilirrubina, albumina) => {
+    const resultado = find('albi').calcular({ bilirrubina, albumina });
+    expect(resultado.resumo).toContain(`G${albiGrauEsperado(bilirrubina, albumina)}`);
+  });
+
+  it('ALBI rejeita bilirrubina/albumina ausentes, NaN ou não positivas', () => {
+    expect(find('albi').validar?.({})).toHaveLength(2);
+    expect(find('albi').validar?.({ bilirrubina: Number.NaN, albumina: 4 })).toHaveLength(1);
+    expect(find('albi').validar?.({ bilirrubina: 0, albumina: 4 })).toHaveLength(1);
+    expect(find('albi').validar?.({ bilirrubina: 1, albumina: 4 })).toEqual([]);
+  });
+
+  it('ânion gap classifica elevado e baixo', () => {
+    const alto = find('anion-gap').calcular({ sodio: 145, cloro: 100, hco3: 10 }); // 35
+    expect(alto.nivelGravidade).toBe('alerta');
+    const moderado = find('anion-gap').calcular({ sodio: 140, cloro: 110, hco3: 14 }); // 16
+    expect(moderado.nivelGravidade).toBe('atencao');
+    const baixo = find('anion-gap').calcular({ sodio: 130, cloro: 110, hco3: 14 }); // 6
+    expect(baixo.nivelGravidade).toBe('atencao');
+  });
 });
