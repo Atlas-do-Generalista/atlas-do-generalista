@@ -87,6 +87,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | NS-023 | P2 | Páginas do motor aninhavam um segundo `<main>` dentro do `<main>` do Starlight | **resolved** | containers convertidos para `<div>`; smoke exige exatamente 1 `<main>` |
 | NS-024 | P3 | Teste da infraestrutura Night Shift chamava o executável `python` (inexistente em ambientes só com `python3`) | **resolved** | usa `sys.executable`; suíte Python da infra: 71 testes OK |
 | NS-025 | P2 | Módulos IDG citavam 5 evidências inexistentes no registro de governança (`acls-2020`, `esc-syncope-2018`, `esc-va-2022`, `esc-svt-2019`, `esc-af-2020`) | **resolved** | registros adicionados com DOI e teste de integridade das citações |
+| NS-026 | P2 | Idade gestacional usava a data UTC: no Brasil (UTC−3) à noite aparecia 1 dia adiantada | **resolved** | `todayUTC()` passa a usar a data local do usuário; verificado no navegador (DUM 01/06/2026: 29s0d → 28s6d) |
 
 ## 5. Missões
 
