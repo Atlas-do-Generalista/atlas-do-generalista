@@ -9,6 +9,9 @@
    Tokens
    ----------------------------------------- */
 :root {
+  /* Controles nativos (select/input/scrollbar) seguem o tema. */
+  color-scheme: light;
+
   /* Rampa neutra quente (papel) */
   --atlas-bg: #f7f4ee;
   --atlas-surface: #fdfbf7;
@@ -93,6 +96,7 @@
 }
 
 :root[data-theme='dark'] {
+  color-scheme: dark;
   --atlas-bg: #161513;
   --atlas-surface: #1c1a18;
   --atlas-raised: #262421;
