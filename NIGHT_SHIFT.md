@@ -117,6 +117,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | NS-M16 | D | Resolver referências órfãs dos módulos legados (NS-007) | P2 | **resolved** | achados órfãos: 49 → 0; referências de pergunta/exame: 68 → 0 |
 | NS-M18 | A | Detecção de contradições nos achados de entrada | P2 | **resolved** | pares mutuamente exclusivos sinalizados no SOAP (informativo, não altera probabilidades); lista clínica `pendente_revisao` |
 | NS-M19 | D | Script de typecheck | P1 | **resolved** | `npm run typecheck` limpo; CI depende de aprovação humana (AA-005) |
+| NS-M20 | D | Adotar `noUncheckedIndexedAccess` | P3 | **deferred_with_justification** | 176 erros atuais (acesso a tabelas/índices); exige lote próprio com revisão, não habilitar às pressas |
 | NS-M17 | B | Completar hipóteses perigosas das apresentações legadas (NS-009) | P2 | **resolved** | teste de integridade global |
 
 ## 6. Arquivos afetados neste ciclo
