@@ -52,7 +52,7 @@
 | ID | Severidade | Descrição | Estado | Evidência |
 |---|---|---|---|---|
 | NS-001 | P1 | Texto branco sobre superfícies semânticas no tema escuro (warning 2,15:1; positive 2,22:1; critical 3,91:1) | **resolved** | tokens `--atlas-on-*`; `contrast.test.ts` exige ≥4,5:1 |
-| NS-002 | P1 | `--sl-color-white`/`--sl-color-gray-1` como cor de texto (1,03:1 em ambos os temas) | **resolved** | substituídos por `--atlas-text`; teste estático |
+| NS-002 | P1 | `--sl-color-gray-1` como cor de texto (1,17:1 no claro e 1,12:1 no escuro, pois o custom.css redefine a escala); `--sl-color-white` normalizado por consistência | **resolved** | substituídos por `--atlas-text`; teste estático |
 | NS-003 | P2 | `--atlas-text-muted` claro com 4,31:1 | **resolved** | `#766d61` (4,63:1) |
 | NS-004 | P2 | 6 vulnerabilidades moderate em dependências de build | **resolved** | override `css-what@^8.1.0`; `npm audit`: 0 vulnerabilidades; build e testes OK |
 | NS-005 | P1 | Módulos IDG novos sem validação clínica independente | **independent_review** | `pendente_revisao` em `choque.ts` e `dispneia.ts` |
@@ -72,7 +72,7 @@
 | NS-019 | P1 | Critérios de elegibilidade não aplicados a SOFA-2, APACHE II, CKD-EPI e Cockcroft-Gault (chaves divergentes do registry) | **resolved** | chaves alinhadas; teste de inventário + cenários pediátrico/adulto/sexo |
 | NS-020 | P2 | 9 calculadoras aceitavam NaN/Infinity na validação (`typeof number` + comparação) | **resolved** | migradas para `isValid/isPositive/isNonNegativeClinicalNumber`; `validacao-calculadoras.test.ts` |
 | NS-021 | P2 | Documento HTML declarava `lang="en"` em site em português | **resolved** | `locales.root.lang: 'pt-BR'` no Starlight; smoke test verifica o atributo |
-| NS-022 | P4 | Hierarquia de títulos: 2 `<h1>` nas páginas do motor (título Starlight + hero) e capítulos com vários `<h1>` | **pending** | revisão editorial de conteúdo; não é falha WCAG automática |
+| NS-022 | P4 | Hierarquia de títulos: 2 `<h1>` nas páginas do motor e capítulos com vários `<h1>` | **in_progress** | motor corrigido e verificado no smoke; capítulos dependem de revisão editorial |
 | NS-023 | P2 | Páginas do motor aninhavam um segundo `<main>` dentro do `<main>` do Starlight | **resolved** | containers convertidos para `<div>`; smoke exige exatamente 1 `<main>` |
 
 ## 5. Missões
