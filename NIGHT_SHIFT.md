@@ -120,7 +120,7 @@
 
 Executados: `npm test`, `npm run build`, `npm run smoke` (18 HTML verificados), `npx vitest run` por suíte.
 
-Cobertura (`npm run test:coverage`, v8): **84,31% statements / 78,19% branches** de base.
+Cobertura (`npm run test:coverage`, v8): base **84,31% statements / 78,19% branches** → atual **90,66% statements / 86,26% branches / 91,81% functions / 93,20% lines**.
 O IMC passou de 54% para **100%** (fronteiras OMS + validação) e a análise
 gasométrica de ~68% para **82,5%** (cenários de Winter, compensações, mistos,
 oxigenação e lactato) e o composer do resumo clínico de ~70% para **100%**.
