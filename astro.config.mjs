@@ -15,6 +15,9 @@ export default defineConfig({
 
     starlight({
       title: 'Atlas do Generalista: Manual Aberto de Medicina para o Generalista',
+      locales: {
+        root: { label: 'Português (Brasil)', lang: 'pt-BR' },
+      },
       customCss: ['./src/assets/custom.css'],
 
       components: {

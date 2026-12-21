@@ -71,6 +71,7 @@
 | NS-018 | P2 | APACHE II pontuava errado 3 faixas (leucócitos 20–39,9; hematócrito 20–29,9; potássio 2,0–2,4) | **resolved** | corrigido contra Knaus 1985 Tabela 1; oráculo independente `oraculos-apache2.test.ts` |
 | NS-019 | P1 | Critérios de elegibilidade não aplicados a SOFA-2, APACHE II, CKD-EPI e Cockcroft-Gault (chaves divergentes do registry) | **resolved** | chaves alinhadas; teste de inventário + cenários pediátrico/adulto/sexo |
 | NS-020 | P2 | 9 calculadoras aceitavam NaN/Infinity na validação (`typeof number` + comparação) | **resolved** | migradas para `isValid/isPositive/isNonNegativeClinicalNumber`; `validacao-calculadoras.test.ts` |
+| NS-021 | P2 | Documento HTML declarava `lang="en"` em site em português | **resolved** | `locales.root.lang: 'pt-BR'` no Starlight; smoke test verifica o atributo |
 
 ## 5. Missões
 

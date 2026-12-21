@@ -39,6 +39,9 @@ for (const page of pages) {
   if (/^google[0-9a-f]+\.html$/i.test(label)) continue;
   const isRedirect = /http-equiv="refresh"/i.test(html);
   if (!isRedirect && !/<html[\s>]/i.test(html)) problems.push(`${label}: sem elemento <html>`);
+  if (!isRedirect && !/<html[^>]*\blang="pt-BR"/i.test(html)) {
+    problems.push(`${label}: idioma do documento ausente ou diferente de pt-BR`);
+  }
   if (!/<title>[^<]+<\/title>/i.test(html)) problems.push(`${label}: sem <title> não vazio`);
   // Texto visível não deve expor valores não resolvidos.
   const visible = html
