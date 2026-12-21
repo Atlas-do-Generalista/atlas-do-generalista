@@ -51,6 +51,16 @@ for (const page of pages) {
   for (const token of ['undefined', 'NaN', '${']) {
     if (visible.includes(token)) problems.push(`${label}: texto visível contém "${token}"`);
   }
+
+  // IDs duplicados quebram rótulos/aria e navegação por âncora.
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+  const duplicated = ids.filter((id, index) => ids.indexOf(id) !== index);
+  for (const id of new Set(duplicated)) problems.push(`${label}: id duplicado "${id}"`);
+
+  // Toda imagem precisa de texto alternativo (inclusive decorativa: alt="").
+  for (const match of html.matchAll(/<img\b([^>]*)>/g)) {
+    if (!/\balt=/.test(match[1])) problems.push(`${label}: <img> sem atributo alt`);
+  }
 }
 
 const redirect = join(DIST, 'calculadora', 'quadro-especifico', 'index.html');
