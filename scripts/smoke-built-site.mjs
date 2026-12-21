@@ -68,6 +68,12 @@ for (const page of pages) {
   const mains = (semScript.match(/<main\b/gi) ?? []).length;
   if (!isRedirect && mains !== 1) problems.push(`${label}: esperado 1 <main>, encontrado(s) ${mains}`);
 
+  // Páginas do motor: exatamente um h1 (título do Starlight), sem duplicação.
+  if (label.startsWith('calculadora/') && !isRedirect) {
+    const h1 = (semScript.match(/<h1\b/gi) ?? []).length;
+    if (h1 !== 1) problems.push(`${label}: esperado 1 <h1>, encontrado(s) ${h1}`);
+  }
+
   // Âncoras internas (#id) precisam de destino no mesmo documento.
   const idsNoDocumento = new Set(ids);
   for (const match of semScript.matchAll(/href="#([^"]+)"/g)) {
