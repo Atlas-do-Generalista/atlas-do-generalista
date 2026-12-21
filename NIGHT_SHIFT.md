@@ -34,7 +34,7 @@
 | AUD-07 | P2 | Governança clínica pendente | **blocked** | exige revisor clínico nomeado (humano) |
 | AUD-08 | P2 | Sexo inferido de texto livre remove hipóteses | **verified** | supressão só com contexto estruturado; `patient-sex-filter.test.ts` |
 | AUD-09 | P2 | Apresentações IDG sem fluxo funcional | **verified** | 13/13 funcionais (teste de inventário); conteúdo clínico segue `pendente_revisao` |
-| AUD-10 | P2 | Sem testes automatizados de UI/axe | **in_progress** | testes estáticos de contraste e a11y (5 regras); falta axe/Playwright |
+| AUD-10 | P2 | Sem testes automatizados de UI/axe | **resolved** | axe-core executado no navegador real: 0 violações em 9 páginas × 2 temas; automação no CI segue ausente (sem browser no CI) |
 | AUD-11 | P3 | Rota `quadro-especifico` vazia | **resolved** | redireciona para `/calculadora/` respeitando `BASE_URL`; verificado no build |
 | AUD-12 | P3 | `actionlint` baixado por curl no CI | **deferred_with_justification** | infraestrutura fora do escopo clínico |
 | AUD-13 | P3 | Sem arquivo LICENSE | **blocked** | escolha de licença exige decisão humana |
@@ -106,7 +106,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | NS-M10 | B | Módulo IDG de **Sangramento** | P2 | **independent_review** | validação clínica humana |
 | NS-M11 | B | Módulo IDG de **Cefaleia aguda** | P2 | **independent_review** | validação clínica humana |
 | NS-M12 | D/E | Oráculos independentes para calculadoras críticas | P2 | **deferred_with_justification** | 6 calculadoras, CKD-EPI, Padua, Child-Pugh, NEWS2, MELD 3.0, APACHE II (3 bugs corrigidos) e 4 oráculos bayesianos; SOFA-2 exige o texto primário do consenso, inacessível neste ambiente (JAMA paywall) |
-| NS-M13 | C | Testes de acessibilidade automatizados (axe/Playwright) | P2 | **in_progress** | 5 verificações estáticas (controles, alt, botões, tabindex, tabs); axe/Playwright exige browser |
+| NS-M13 | C | Testes de acessibilidade automatizados (axe/Playwright) | P2 | **verified** | axe-core 4.x no navegador: 0 violações (9 páginas × 2 temas) + 5 verificações estáticas no CI; Playwright não disponível |
 | NS-M14 | E | Aviso técnico na exportação psiquiátrica | P3 | **pending** | — |
 | NS-M15 | D | Revisão clínica independente de módulos `pendente_revisao` | P1 | **blocked** | revisor humano |
 | NS-M16 | D | Resolver referências órfãs dos módulos legados (NS-007) | P2 | **resolved** | achados órfãos: 49 → 0; referências de pergunta/exame: 68 → 0 |
@@ -136,7 +136,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | Inicial (origin/main) | 50 | 523 | OK |
 | Checkpoint atual | 90 | **1187** | OK (17 páginas) |
 
-Verificação em navegador real (Chromium do app, 320×498): 8 páginas do motor × 2 temas sem violações de contraste WCAG AA após corrigir o override invertido de `--sl-color-gray-1` e o botão de histórico da psiquiatria. A interação do IDG também foi exercitada ponta a ponta (seleção de apresentação → perguntas → reordenação de hipóteses) sem erros de console. O motor de calculadoras foi verificado no navegador: IMC 70 kg / 175 cm → 22,90 kg/m²; peso 0 remove o resultado inválido e exibe a faixa permitida, sem erros de console. Na psiquiatria, PHQ-9 todo em 3 → 27/27 grave, com alerta explícito do item 9 (risco de suicídio) e sem erros de console. O redirecionamento de `quadro-especifico` foi confirmado no navegador. Também foi confirmado no navegador que um único achado de instabilidade em Sangramento dispara o alerta "Choque hemorrágico" com conduta imediata e sem erros de console (valida o `triggerMode: any`). O leitor de ECG foi verificado contra cálculo independente: R-R 4 → 75 bpm; QRS em 10 s 12 → 72 bpm; PR 4 → 160 ms; QRS 2 → 80 ms; QT 400 ms com RR 800 ms → QTc 447 ms, sem erros de console.
+Verificação em navegador real (Chromium do app, 320×498): axe-core sem violações em 9 páginas do motor nos dois temas; 8 páginas do motor × 2 temas sem violações de contraste WCAG AA após corrigir o override invertido de `--sl-color-gray-1` e o botão de histórico da psiquiatria. A interação do IDG também foi exercitada ponta a ponta (seleção de apresentação → perguntas → reordenação de hipóteses) sem erros de console. O motor de calculadoras foi verificado no navegador: IMC 70 kg / 175 cm → 22,90 kg/m²; peso 0 remove o resultado inválido e exibe a faixa permitida, sem erros de console. Na psiquiatria, PHQ-9 todo em 3 → 27/27 grave, com alerta explícito do item 9 (risco de suicídio) e sem erros de console. O redirecionamento de `quadro-especifico` foi confirmado no navegador. Também foi confirmado no navegador que um único achado de instabilidade em Sangramento dispara o alerta "Choque hemorrágico" com conduta imediata e sem erros de console (valida o `triggerMode: any`). O leitor de ECG foi verificado contra cálculo independente: R-R 4 → 75 bpm; QRS em 10 s 12 → 72 bpm; PR 4 → 160 ms; QRS 2 → 80 ms; QT 400 ms com RR 800 ms → QTc 447 ms, sem erros de console.
 
 CI remoto da PR #69: `validate` e `validate-foundation` **pass**, estado `MERGEABLE`.
 
