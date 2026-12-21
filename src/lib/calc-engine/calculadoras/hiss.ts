@@ -74,7 +74,7 @@ export const hiss: Calculadora = {
     const gcs = dados.hiss_gcs_inicial as number;
     const loc = dados.hiss_perda_consciencia_minutos as number;
     if (!Number.isInteger(gcs) || gcs < 3 || gcs > 15) erros.push('GCS inicial da HISS deve estar entre 3 e 15.');
-    if (loc < 0) erros.push('Duração da perda de consciência não pode ser negativa.');
+    if (!Number.isFinite(loc) || loc < 0) erros.push('Duração da perda de consciência deve ser numérica e não negativa.');
     return erros;
   },
 };
