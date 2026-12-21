@@ -61,6 +61,21 @@ for (const page of pages) {
   for (const match of html.matchAll(/<img\b([^>]*)>/g)) {
     if (!/\balt=/.test(match[1])) problems.push(`${label}: <img> sem atributo alt`);
   }
+
+  // Controles de formulário renderizados no HTML precisam de nome acessível.
+  const semScript = html.replace(/<script[\s\S]*?<\/script>/gi, '');
+  const labelFor = new Set([...semScript.matchAll(/<label[^>]*\bfor="([^"]+)"/g)].map((m) => m[1]));
+  for (const match of semScript.matchAll(/<(input|textarea|select)\b([^>]*)>/g)) {
+    const attrs = match[2];
+    // Controles desabilitados (ex.: checkboxes decorativos de listas Mermaid) não são interativos.
+    if (/type="(hidden|button|submit|reset)"/.test(attrs) || /\bhidden\b/.test(attrs) || /\bdisabled\b/.test(attrs)) continue;
+    const id = /\bid="([^"]+)"/.exec(attrs)?.[1];
+    if (/aria-label=|aria-labelledby=|\btitle=/.test(attrs) || (id && labelFor.has(id))) continue;
+    const before = semScript.slice(0, match.index);
+    const after = semScript.slice(match.index);
+    const insideLabel = before.lastIndexOf('<label') > before.lastIndexOf('</label>') && after.includes('</label>');
+    if (!insideLabel) problems.push(`${label}: <${match[1]}> sem nome acessível`);
+  }
 }
 
 const redirect = join(DIST, 'calculadora', 'quadro-especifico', 'index.html');
