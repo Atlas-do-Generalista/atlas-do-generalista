@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { IDGKnowledgeRegistry } from '../knowledge/registry';
 import { ICONS } from '../../icons';
+import { evidenceRegistry } from '../../clinical-governance/registry';
 
 /**
  * Integridade das referências literais no código do motor.
@@ -74,5 +75,15 @@ describe('Referências literais do motor IDG', () => {
     expect(referenciadas.length).toBeGreaterThan(0);
     const ids = new Set(IDGKnowledgeRegistry.getAllPresentations().map((p) => p.id));
     expect([...new Set(referenciadas)].filter((id) => !ids.has(id as never))).toEqual([]);
+  });
+
+  it('toda evidência citada pelas hipóteses e alertas do IDG existe no registro de governança', () => {
+    const evidencias = new Set(Object.keys(evidenceRegistry));
+    const citadas = [
+      ...IDGKnowledgeRegistry.getAllHypotheses().flatMap((h) => h.evidenciaIds ?? []),
+      ...IDGKnowledgeRegistry.getAllAlerts().flatMap((a) => a.evidenciaIds ?? []),
+    ];
+    expect(citadas.length).toBeGreaterThan(0);
+    expect([...new Set(citadas)].filter((id) => !evidencias.has(id))).toEqual([]);
   });
 });

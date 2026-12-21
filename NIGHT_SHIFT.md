@@ -86,6 +86,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | NS-022 | P4 | Hierarquia de títulos: 2 `<h1>` nas páginas do motor e capítulos com vários `<h1>` | **in_progress** | motor corrigido e verificado no smoke; capítulos dependem de revisão editorial |
 | NS-023 | P2 | Páginas do motor aninhavam um segundo `<main>` dentro do `<main>` do Starlight | **resolved** | containers convertidos para `<div>`; smoke exige exatamente 1 `<main>` |
 | NS-024 | P3 | Teste da infraestrutura Night Shift chamava o executável `python` (inexistente em ambientes só com `python3`) | **resolved** | usa `sys.executable`; suíte Python da infra: 71 testes OK |
+| NS-025 | P2 | Módulos IDG citavam 5 evidências inexistentes no registro de governança (`acls-2020`, `esc-syncope-2018`, `esc-va-2022`, `esc-svt-2019`, `esc-af-2020`) | **resolved** | registros adicionados com DOI e teste de integridade das citações |
 
 ## 5. Missões
 
@@ -131,7 +132,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | Momento | Arquivos | Testes | Build |
 |---|---|---|---|
 | Inicial (origin/main) | 50 | 523 | OK |
-| Checkpoint atual | 90 | **1186** | OK (17 páginas) |
+| Checkpoint atual | 90 | **1187** | OK (17 páginas) |
 
 CI remoto da PR #69: `validate` e `validate-foundation` **pass**, estado `MERGEABLE`.
 
