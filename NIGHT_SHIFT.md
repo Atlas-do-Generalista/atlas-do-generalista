@@ -133,6 +133,8 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | Inicial (origin/main) | 50 | 523 | OK |
 | Checkpoint atual | 88 | **1171** | OK (17 páginas) |
 
+CI remoto da PR #69: `validate` e `validate-foundation` **pass**, estado `MERGEABLE`.
+
 Executados: `npm test`, `npm run build`, `npm run smoke` (18 HTML verificados), `npx vitest run` por suíte e a suíte Python da infraestrutura Night Shift (`python3 -m unittest`, 71 testes).
 
 Cobertura (`npm run test:coverage`, v8): base **84,31% statements / 78,19% branches** → atual **90,66% statements / 86,26% branches / 91,81% functions / 93,20% lines**.
