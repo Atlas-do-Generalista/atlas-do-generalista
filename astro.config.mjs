@@ -39,6 +39,25 @@ export default defineConfig({
             content: 'pt-BR',
           },
         },
+        {
+          // Tabelas largas viram regiões roláveis; torná-las focáveis permite
+          // rolagem por teclado (axe: scrollable-region-focusable).
+          tag: 'script',
+          content: `document.addEventListener('DOMContentLoaded', () => {
+  for (const table of document.querySelectorAll('table')) {
+    if (table.scrollWidth > table.clientWidth && !table.hasAttribute('tabindex')) {
+      table.setAttribute('tabindex', '0');
+    }
+  }
+  // Checkboxes de listas de tarefas (gerados pelo Mermaid) são desabilitados e
+  // precisam de nome acessível derivado do texto do item.
+  for (const input of document.querySelectorAll('.task-list-item input[type="checkbox"]')) {
+    if (!input.getAttribute('aria-label')) {
+      input.setAttribute('aria-label', input.closest('li')?.textContent?.trim() || 'Item de lista de tarefas');
+    }
+  }
+});`,
+        },
       ],
 
       sidebar: [

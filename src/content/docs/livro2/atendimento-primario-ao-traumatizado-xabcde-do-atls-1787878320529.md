@@ -392,7 +392,7 @@ A CCR é mais complexa, mas apresenta sensibilidade e especificidade superiores 
 - Consegue realizar (mesmo com dor leve) → **liberação clínica, sem imagem**
 - Não consegue → imagem indicada
 ### Comparativo
-|                    | NEXUS                                                     | Canadia C-Spine Rule                            |
+| Aspecto            | NEXUS                                                     | Canadia C-Spine Rule                            |
 | ------------------ | --------------------------------------------------------- | ----------------------------------------------- |
 | Sensibilidade      | ~90,7%                                                    | ~99,4%                                          |
 | Especificidade     | ~36,8%                                                    | ~45,1%                                          |
