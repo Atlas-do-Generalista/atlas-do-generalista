@@ -248,3 +248,38 @@ a, button {
     border-color var(--dur-fast) var(--ease),
     opacity var(--dur-fast) var(--ease);
 }
+
+/* -----------------------------------------
+   Impressão: resumos clínicos legíveis em papel
+   ----------------------------------------- */
+@media print {
+  /* Controles de navegação e ação não pertencem ao documento impresso. */
+  nav,
+  aside,
+  button,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #111111;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  /* Evita cortar cards e tabelas clínicas entre páginas. */
+  .result-card,
+  .soap-block,
+  table,
+  tr {
+    break-inside: avoid;
+  }
+
+  main {
+    max-width: none !important;
+  }
+}

@@ -257,14 +257,18 @@ O servidor local fica disponível por padrão em `localhost:4321`.
 | ------------------- | ------------------------------------ |
 | `npm run dev`       | Inicia o servidor de desenvolvimento |
 | `npm run build`     | Gera o build de produção             |
+| `npm run smoke`     | Valida o site construído (documento, links internos, texto não resolvido) |
+| `npm test`          | Executa a suíte de testes (Vitest)    |
+| `npm run test:coverage` | Executa os testes com cobertura v8 |
 | `npm run preview`   | Pré-visualiza o build de produção    |
 | `npm run astro ...` | Executa comandos da CLI do Astro     |
 
-Antes de enviar mudanças para `main`, execute a suíte de testes e o build:
+Antes de enviar mudanças para `main`, execute a suíte de testes, o build e o smoke test:
 
 ```bash
 npm test
 npm run build
+npm run smoke
 git status
 git add .
 git commit -m "Descrição da mudança"

@@ -43,7 +43,7 @@
 | AUD-16 | P3 | `dompurify` instalada e não usada | **resolved** | dependência removida; build OK |
 | AUD-17 | P3 | Sem varredura automatizada de dependências | **resolved** | `npm audit --omit=dev`: 0 vulnerabilidades após override de `css-what`; varredura ainda não está no CI (registrado) |
 | AUD-18 | P3 | Exportação psiquiátrica sem aviso técnico | **verified** | aviso em `psiquiatria.astro:479` e feedback pós-exportação |
-| AUD-19 | P4 | Sem CSS de impressão | **deferred_with_justification** | refinamento P4 |
+| AUD-19 | P4 | Sem CSS de impressão | **resolved** | `@media print` em `custom.css` (esconde navegação, evita corte de cards/tabelas); build e smoke OK |
 | AUD-20 | P4 | Sem notificação explícita no CI | **deferred_with_justification** | infraestrutura |
 | AUD-21 | P4 | Nenhum dado clínico sai do navegador | **verified** | `privacy.test.ts` do IDG |
 
