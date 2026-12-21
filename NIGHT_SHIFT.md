@@ -47,6 +47,17 @@
 | AUD-20 | P4 | Sem notificação explícita no CI | **deferred_with_justification** | infraestrutura |
 | AUD-21 | P4 | Nenhum dado clínico sai do navegador | **verified** | `privacy.test.ts` do IDG |
 
+### 3.1 Findings do relatório Night Shift anterior (`.atlas-autonomous/reports/night-shift/report-20261220T060200Z.md`)
+
+Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram endereçados por NS-M01 (tokens, `--atlas-on-*`, `--atlas-*-ink`):
+
+| Grupo | IDs | Estado | Evidência |
+|---|---|---|---|
+| Token de superfície usado como texto (`--sl-color-white`/`gray-1`) em alertas, SOAP e páginas | NS-CON-156bea24, 164ce7b0, 1708f61d, 54cfc954, b346c52a, 06f653af, 1896e65e, 49507d05, 95b2f8b7, 97058b9f, a407653a, e754d238, ee087dd2 | **resolved** | substituídos por `--atlas-text`; `contrast.test.ts` bloqueia reincidência |
+| Contraste insuficiente em alerta crítico (dark) | NS-CON-1b2b2e0e | **resolved** | `--atlas-on-critical`/`--atlas-critical-ink` ≥4,5:1 |
+| Contraste insuficiente no alerta de segurança cognitiva (light/dark) | NS-CON-9d017dcc, e415fd9d | **resolved** | texto `--atlas-text` sobre superfície suave; teste de contraste |
+| Contraste insuficiente no SOAP: cabeçalho e letra da seção (light/dark) | NS-CON-669f700c, b42fa42c | **resolved** | `.soap-block h4`/`.soap-letter` com `--atlas-text` |
+
 ## 4. Findings novos deste ciclo
 
 | ID | Severidade | Descrição | Estado | Evidência |
