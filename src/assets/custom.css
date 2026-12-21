@@ -84,7 +84,7 @@
   --sl-color-text: var(--atlas-text);
   --sl-color-text-accent: var(--atlas-accent);
 
-  --sl-color-gray-1: #efe9df;
+  --sl-color-gray-1: var(--atlas-text);
   --sl-color-gray-2: var(--atlas-text-secondary);
   --sl-color-gray-3: var(--atlas-text-muted);
   --sl-color-gray-4: #9a9184;
@@ -136,7 +136,7 @@
   --sl-color-text: var(--atlas-text);
   --sl-color-text-accent: var(--atlas-accent);
 
-  --sl-color-gray-1: #262421;
+  --sl-color-gray-1: var(--atlas-text);
   --sl-color-gray-2: var(--atlas-text-secondary);
   --sl-color-gray-3: var(--atlas-text-muted);
   --sl-color-gray-4: #6f695f;

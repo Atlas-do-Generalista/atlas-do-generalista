@@ -39,7 +39,7 @@
 | AUD-12 | P3 | `actionlint` baixado por curl no CI | **deferred_with_justification** | infraestrutura fora do escopo clínico |
 | AUD-13 | P3 | Sem arquivo LICENSE | **blocked** | escolha de licença exige decisão humana |
 | AUD-14 | P3 | Sem `prefers-reduced-motion` | **verified** | `custom.css` |
-| AUD-15 | P3 | Viewports não testados | **pending** | requer teste dinâmico no navegador |
+| AUD-15 | P3 | Viewports não testados | **in_progress** | verificado em 320px via navegador real; demais tamanhos pendentes |
 | AUD-16 | P3 | `dompurify` instalada e não usada | **resolved** | dependência removida; build OK |
 | AUD-17 | P3 | Sem varredura automatizada de dependências | **resolved** | `npm audit --omit=dev`: 0 vulnerabilidades após override de `css-what`; varredura ainda não está no CI (registrado) |
 | AUD-18 | P3 | Exportação psiquiátrica sem aviso técnico | **verified** | aviso em `psiquiatria.astro:479` e feedback pós-exportação |
@@ -63,7 +63,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | ID | Severidade | Descrição | Estado | Evidência |
 |---|---|---|---|---|
 | NS-001 | P1 | Texto branco sobre superfícies semânticas no tema escuro (warning 2,15:1; positive 2,22:1; critical 3,91:1) | **resolved** | tokens `--atlas-on-*`; `contrast.test.ts` exige ≥4,5:1 |
-| NS-002 | P1 | `--sl-color-gray-1` como cor de texto (1,17:1 no claro e 1,12:1 no escuro, pois o custom.css redefine a escala); `--sl-color-white` normalizado por consistência | **resolved** | substituídos por `--atlas-text`; teste estático |
+| NS-002 | P1 | `--sl-color-gray-1` sobrescrito INVERTIDO em relação à convenção do Starlight (claro deveria ser texto escuro), tornando componentes nativos ilegíveis | **resolved** | override alinhado a `--atlas-text`; varredura real no navegador: 0 violações de contraste em 8 páginas × 2 temas |
 | NS-003 | P2 | `--atlas-text-muted` claro com 4,31:1 | **resolved** | `#766d61` (4,63:1) |
 | NS-004 | P2 | 6 vulnerabilidades moderate em dependências de build | **resolved** | override `css-what@^8.1.0`; `npm audit`: 0 vulnerabilidades; build e testes OK |
 | NS-005 | P1 | Módulos IDG novos sem validação clínica independente | **independent_review** | `pendente_revisao` em `choque.ts` e `dispneia.ts` |
@@ -92,7 +92,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 
 | ID | Frente | Missão | Prioridade | Estado | Dependência |
 |---|---|---|---|---|---|
-| NS-M01 | C | Corrigir tokens de cor ilegíveis (claro/escuro) | P1 | **verified** | revisão UI independente |
+| NS-M01 | C | Corrigir tokens de cor ilegíveis (claro/escuro) | P1 | **verified** | revisão UI independente + varredura real no navegador (8 páginas, 2 temas, 0 violações) |
 | NS-M02 | A/B | Contratos numéricos das calculadoras | P2 | **verified** | — |
 | NS-M03 | A/B | Altura e limites em peso ideal/predito | P2 | **verified** | — |
 | NS-M04 | A | Escape de `innerHTML` na IDG | P2 | **resolved** | revisão independente |
@@ -133,6 +133,8 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 |---|---|---|---|
 | Inicial (origin/main) | 50 | 523 | OK |
 | Checkpoint atual | 90 | **1187** | OK (17 páginas) |
+
+Verificação em navegador real (Chromium do app, 320×498): 8 páginas do motor × 2 temas sem violações de contraste WCAG AA após corrigir o override invertido de `--sl-color-gray-1` e o botão de histórico da psiquiatria.
 
 CI remoto da PR #69: `validate` e `validate-foundation` **pass**, estado `MERGEABLE`.
 
