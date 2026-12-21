@@ -91,7 +91,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | NS-027 | P2 | Botões de resposta do IDG indicavam seleção apenas por cor (WCAG 1.4.1/4.1.2) | **resolved** | `aria-pressed` adicionado; confirmado na árvore de acessibilidade do navegador |
 | NS-028 | P2 | axe: checkboxes de listas de tarefas do Mermaid sem rótulo acessível em capítulos (`label`, critical) | **resolved** | script de aprimoramento copia o texto do item para `aria-label`; axe limpo no capítulo |
 | NS-029 | P2 | axe: tabelas em região rolável sem foco de teclado em capítulos (`scrollable-region-focusable`, serious) | **resolved** | script adiciona `tabindex=0` apenas a tabelas com overflow; axe limpo |
-| NS-030 | P2 | axe: contraste insuficiente em rótulos de arestas do Mermaid em capítulos (`color-contrast`, serious) | **pending** | exige tema Mermaid com contraste verificado |
+| NS-030 | P2 | axe: contraste insuficiente em rótulos de arestas do Mermaid em capítulos (`color-contrast`, serious) | **resolved** | rótulos usam superfície/texto do tema; varredura axe final: 0 violações em 16 páginas × 2 temas |
 | NS-031 | P3 | axe: cabeçalho de tabela vazio em capítulo (`empty-table-header`, minor) | **resolved** | coluna "Aspecto" adicionada à tabela comparativa NEXUS × CCR |
 
 ## 5. Missões
@@ -110,7 +110,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | NS-M10 | B | Módulo IDG de **Sangramento** | P2 | **independent_review** | validação clínica humana |
 | NS-M11 | B | Módulo IDG de **Cefaleia aguda** | P2 | **independent_review** | validação clínica humana |
 | NS-M12 | D/E | Oráculos independentes para calculadoras críticas | P2 | **deferred_with_justification** | 6 calculadoras, CKD-EPI, Padua, Child-Pugh, NEWS2, MELD 3.0, APACHE II (3 bugs corrigidos) e 4 oráculos bayesianos; SOFA-2 exige o texto primário do consenso, inacessível neste ambiente (JAMA paywall) |
-| NS-M13 | C | Testes de acessibilidade automatizados (axe/Playwright) | P2 | **verified** | axe-core 4.x no navegador: 0 violações (9 páginas × 2 temas) + 5 verificações estáticas no CI; Playwright não disponível |
+| NS-M13 | C | Testes de acessibilidade automatizados (axe/Playwright) | P2 | **verified** | axe-core 4.x no navegador: 0 violações em 16 páginas × 2 temas + 5 verificações estáticas no CI; Playwright não disponível |
 | NS-M14 | E | Aviso técnico na exportação psiquiátrica | P3 | **pending** | — |
 | NS-M15 | D | Revisão clínica independente de módulos `pendente_revisao` | P1 | **blocked** | revisor humano |
 | NS-M16 | D | Resolver referências órfãs dos módulos legados (NS-007) | P2 | **resolved** | achados órfãos: 49 → 0; referências de pergunta/exame: 68 → 0 |

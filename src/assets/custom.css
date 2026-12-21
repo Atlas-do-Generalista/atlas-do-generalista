@@ -287,3 +287,13 @@ a, button {
     max-width: none !important;
   }
 }
+
+/* -----------------------------------------
+   Mermaid: rótulos de arestas legíveis nos dois temas
+   ----------------------------------------- */
+.mermaid .edgeLabel,
+.mermaid .edgeLabel .labelBkg,
+.mermaid .edgeLabel p {
+  background-color: var(--atlas-surface) !important;
+  color: var(--atlas-text) !important;
+}

@@ -44,10 +44,14 @@ export default defineConfig({
           // rolagem por teclado (axe: scrollable-region-focusable).
           tag: 'script',
           content: `document.addEventListener('DOMContentLoaded', () => {
-  for (const table of document.querySelectorAll('table')) {
-    if (table.scrollWidth > table.clientWidth && !table.hasAttribute('tabindex')) {
-      table.setAttribute('tabindex', '0');
-    }
+  const syncTable = (table) => {
+    if (table.scrollWidth > table.clientWidth) table.setAttribute('tabindex', '0');
+    else table.removeAttribute('tabindex');
+  };
+  const observer = new ResizeObserver((entries) => entries.forEach((entry) => syncTable(entry.target)));
+  for (const region of document.querySelectorAll('table, pre.mermaid')) {
+    syncTable(region);
+    observer.observe(region);
   }
   // Checkboxes de listas de tarefas (gerados pelo Mermaid) são desabilitados e
   // precisam de nome acessível derivado do texto do item.
