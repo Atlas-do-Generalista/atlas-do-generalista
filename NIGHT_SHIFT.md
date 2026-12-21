@@ -85,6 +85,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | NS-021 | P2 | Documento HTML declarava `lang="en"` em site em português | **resolved** | `locales.root.lang: 'pt-BR'` no Starlight; smoke test verifica o atributo |
 | NS-022 | P4 | Hierarquia de títulos: 2 `<h1>` nas páginas do motor e capítulos com vários `<h1>` | **in_progress** | motor corrigido e verificado no smoke; capítulos dependem de revisão editorial |
 | NS-023 | P2 | Páginas do motor aninhavam um segundo `<main>` dentro do `<main>` do Starlight | **resolved** | containers convertidos para `<div>`; smoke exige exatamente 1 `<main>` |
+| NS-024 | P3 | Teste da infraestrutura Night Shift chamava o executável `python` (inexistente em ambientes só com `python3`) | **resolved** | usa `sys.executable`; suíte Python da infra: 71 testes OK |
 
 ## 5. Missões
 
@@ -132,7 +133,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | Inicial (origin/main) | 50 | 523 | OK |
 | Checkpoint atual | 83 | **1092** | OK (17 páginas) |
 
-Executados: `npm test`, `npm run build`, `npm run smoke` (18 HTML verificados), `npx vitest run` por suíte.
+Executados: `npm test`, `npm run build`, `npm run smoke` (18 HTML verificados), `npx vitest run` por suíte e a suíte Python da infraestrutura Night Shift (`python3 -m unittest`, 71 testes).
 
 Cobertura (`npm run test:coverage`, v8): base **84,31% statements / 78,19% branches** → atual **90,66% statements / 86,26% branches / 91,81% functions / 93,20% lines**.
 O IMC passou de 54% para **100%** (fronteiras OMS + validação) e a análise
