@@ -622,7 +622,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const sexInput = $('#patient-sex') as HTMLSelectElement;
   const ageInput = $('#patient-age') as HTMLInputElement;
   const dateInput = $('#visit-date') as HTMLInputElement;
-  const patientExtraInputs: Record<string, HTMLInputElement> = {
+  type PatientExtraField = 'dateOfBirth' | 'occupation' | 'religion' | 'maritalStatus' | 'parity' | 'companion';
+  const patientExtraInputs: Record<PatientExtraField, HTMLInputElement> = {
     dateOfBirth: $('#patient-dob') as HTMLInputElement,
     occupation: $('#patient-occupation') as HTMLInputElement,
     religion: $('#patient-religion') as HTMLInputElement,
@@ -642,8 +643,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   codeInput.value = patient.code || '';
   sexInput.value = patient.sex || '';
   ageInput.value = patient.age == null ? '' : String(patient.age);
-  Object.entries(patientExtraInputs).forEach(([key, input]) => {
-    input.value = String((patient as unknown as Record<string, unknown>)[key] ?? '');
+  (Object.keys(patientExtraInputs) as PatientExtraField[]).forEach((key) => {
+    patientExtraInputs[key].value = patient[key] ?? '';
   });
 
   function updateParityVisibility() {
@@ -1137,8 +1138,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         codeInput.value = patient.code || '';
         sexInput.value = patient.sex || '';
         ageInput.value = patient.age == null ? '' : String(patient.age);
-        Object.entries(patientExtraInputs).forEach(([key, field]) => {
-          field.value = String((patient as unknown as Record<string, unknown>)[key] ?? '');
+        (Object.keys(patientExtraInputs) as PatientExtraField[]).forEach((key) => {
+          patientExtraInputs[key].value = patient[key] ?? '';
         });
         updateParityVisibility();
         persistSession();
