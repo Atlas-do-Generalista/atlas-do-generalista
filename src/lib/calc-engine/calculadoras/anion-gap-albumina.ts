@@ -1,4 +1,5 @@
 import type { Calculadora, ContextoPaciente, ResultadoCalculadora } from '../types';
+import { isPositiveClinicalNumber, isNonNegativeClinicalNumber } from '../../clinical-fields/contracts';
 
 export const anionGapAlbumina: Calculadora = {
   id: 'anion-gap-albumina',
@@ -60,10 +61,10 @@ export const anionGapAlbumina: Calculadora = {
   ultimaRevisao: '2026-09-22',
   validar: (dados) => {
     const erros: string[] = [];
-    if ((dados.sodio as number) <= 0) erros.push('Sódio deve ser maior que zero.');
-    if ((dados.cloro as number) < 0) erros.push('Cloro não pode ser negativo.');
-    if ((dados.hco3 as number) < 0) erros.push('HCO₃⁻ não pode ser negativo.');
-    if ((dados.albumina as number) <= 0) erros.push('Albumina deve ser maior que zero.');
+    if (!isPositiveClinicalNumber(dados.sodio)) erros.push('Sódio deve ser maior que zero.');
+    if (!isNonNegativeClinicalNumber(dados.cloro)) erros.push('Cloro não pode ser negativo.');
+    if (!isNonNegativeClinicalNumber(dados.hco3)) erros.push('HCO₃⁻ não pode ser negativo.');
+    if (!isPositiveClinicalNumber(dados.albumina)) erros.push('Albumina deve ser maior que zero.');
     return erros;
   },
 };

@@ -1,4 +1,5 @@
 import type { Calculadora, ContextoPaciente, ResultadoCalculadora } from '../types';
+import { isPositiveClinicalNumber } from '../../clinical-fields/contracts';
 
 export const calcioCorrigido: Calculadora = {
   id: 'calcio-corrigido',
@@ -60,8 +61,8 @@ export const calcioCorrigido: Calculadora = {
   ultimaRevisao: '2026-11-14',
   validar: (d) => {
     const erros: string[] = [];
-    if (typeof d.calcio !== 'number' || d.calcio <= 0) erros.push('Cálcio deve ser maior que zero.');
-    if (typeof d.albumina !== 'number' || d.albumina <= 0) erros.push('Albumina deve ser maior que zero.');
+    if (!isPositiveClinicalNumber(d.calcio)) erros.push('Cálcio deve ser maior que zero.');
+    if (!isPositiveClinicalNumber(d.albumina)) erros.push('Albumina deve ser maior que zero.');
     return erros;
   },
 };

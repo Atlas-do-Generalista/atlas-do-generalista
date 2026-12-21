@@ -66,7 +66,7 @@ const categorias: Array<{ titulo: string; descricao: string; icon: IconName; hre
     tableOfContents: false,
   }}
 >
-  <main class="calculator-home">
+  <div class="calculator-home">
 
     <a class="back-link" href={`${base}/`}>
       ← Voltar ao Atlas do Generalista
@@ -74,8 +74,6 @@ const categorias: Array<{ titulo: string; descricao: string; icon: IconName; hre
 
     <header class="hero">
       <div class="eyebrow">ATLAS DO GENERALISTA</div>
-
-      <h1>Motor de Decisão Clínica</h1>
 
       <p>
         Ferramentas de cálculo e apoio à decisão clínica organizadas a partir
@@ -134,7 +132,7 @@ const categorias: Array<{ titulo: string; descricao: string; icon: IconName; hre
       </span>
     </aside>
 
-  </main>
+  </div>
 </StarlightPage>
 
 <style>
@@ -154,7 +152,7 @@ const categorias: Array<{ titulo: string; descricao: string; icon: IconName; hre
   }
 
   .back-link:hover {
-    color: var(--sl-color-white);
+    color: var(--atlas-text);
   }
 
   .hero {
@@ -309,7 +307,7 @@ const categorias: Array<{ titulo: string; descricao: string; icon: IconName; hre
   }
 
   .disclaimer strong {
-    color: var(--sl-color-white);
+    color: var(--atlas-text);
   }
 
   @media (max-width: 760px) {

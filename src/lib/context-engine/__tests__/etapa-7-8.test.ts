@@ -42,7 +42,9 @@ describe('Etapas 7 e 8 — Módulos Especializados e Próximos Passos Clínicos'
       presentations: [],
       findings: {},
       testResults: {},
-      clinicalContext: {},
+      freeTextDescription: '',
+      userInitialHypotheses: [],
+      importedPatientContext: {},
     };
     const passos = estruturarProximosPassos(state, [], [], [], [
       { id: 'troponina', name: 'Troponina I', purpose: 'descartar_iam' } as any,

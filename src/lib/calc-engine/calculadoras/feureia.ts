@@ -1,4 +1,5 @@
 import type { Calculadora, ContextoPaciente, ResultadoCalculadora } from '../types';
+import { isPositiveClinicalNumber, isNonNegativeClinicalNumber } from '../../clinical-fields/contracts';
 
 export const feureia: Calculadora = {
   id: 'fe-ureia',
@@ -57,10 +58,10 @@ export const feureia: Calculadora = {
   ultimaRevisao: '2026-09-22',
   validar: (dados) => {
     const erros: string[] = [];
-    if ((dados.ureia as number) <= 0) erros.push('Ureia sérica deve ser maior que zero.');
-    if ((dados.creatinina as number) <= 0) erros.push('Creatinina sérica deve ser maior que zero.');
-    if ((dados.ureia_urinaria as number) < 0) erros.push('Ureia urinária não pode ser negativa.');
-    if ((dados.creatinina_urinaria as number) <= 0) erros.push('Creatinina urinária deve ser maior que zero.');
+    if (!isPositiveClinicalNumber(dados.ureia)) erros.push('Ureia sérica deve ser maior que zero.');
+    if (!isPositiveClinicalNumber(dados.creatinina)) erros.push('Creatinina sérica deve ser maior que zero.');
+    if (!isNonNegativeClinicalNumber(dados.ureia_urinaria)) erros.push('Ureia urinária não pode ser negativa.');
+    if (!isPositiveClinicalNumber(dados.creatinina_urinaria)) erros.push('Creatinina urinária deve ser maior que zero.');
     return erros;
   },
 };

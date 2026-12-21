@@ -46,7 +46,7 @@ export function estruturarProximosPassos(
       .filter((h) => h.status === 'evidencia_favoravel')
       .map((h) => h.def.name),
     hipotesesEixo2Periculosidade: axis2
-      .filter((h) => h.status !== 'improvavel_ou_excluida')
+      .filter((h) => h.status !== 'afastada_criterio_validado')
       .map((h) => h.def.name),
     examesSugeridos: suggestedTests.map((t) => ({
       id: t.id,

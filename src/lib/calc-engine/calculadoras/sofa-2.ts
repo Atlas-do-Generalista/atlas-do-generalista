@@ -1,5 +1,5 @@
 import type { Calculadora, ContextoPaciente, DetalheCalculo, ResultadoCalculadora } from '../types';
-import { isAbsentClinicalValue } from '../../clinical-fields/contracts';
+import { isAbsentClinicalValue, isNonNegativeClinicalNumber, isPositiveClinicalNumber, isValidClinicalNumber } from '../../clinical-fields/contracts';
 
 function campoVazio(v: unknown): boolean {
   return isAbsentClinicalValue(v);
@@ -49,7 +49,7 @@ function scoreResp(d: ContextoPaciente): ScoreRespResult {
   }
 
   const fio2 = resolverFiO2(d);
-  if (typeof fio2 !== 'number' || fio2 < 0.21 || fio2 > 1.0) {
+  if (!isNonNegativeClinicalNumber(fio2) || fio2 < 0.21 || fio2 > 1.0) {
     return {
       pontos: undefined,
       descricao: 'FiO₂ ausente ou inválida para cálculo do domínio respiratório',
@@ -303,16 +303,16 @@ export const sofa2: Calculadora = {
   ultimaRevisao: '2026-10-29',
   validar: (d) => {
     const erros: string[] = [];
-    if (typeof d.gcs !== 'number' || d.gcs < 3 || d.gcs > 15) erros.push('GCS deve estar entre 3 e 15.');
-    if (typeof d.fio2 === 'number' && (d.fio2 < 0.21 || d.fio2 > 1)) erros.push('FiO₂ deve estar entre 0,21 e 1,00.');
-    if (typeof d.spo2 === 'number' && (d.spo2 < 0 || d.spo2 > 100)) erros.push('SpO₂ deve estar entre 0% e 100%.');
-    if (typeof d.pao2 === 'number' && d.pao2 < 0) erros.push('PaO₂ não pode ser negativa.');
-    if (typeof d.plaquetas !== 'number' || d.plaquetas < 0) erros.push('Plaquetas não podem ser negativas.');
-    if (typeof d.creatinina !== 'number' || d.creatinina < 0) erros.push('Creatinina não pode ser negativa.');
-    if (typeof d.bilirrubina !== 'number' || d.bilirrubina < 0) erros.push('Bilirrubina não pode ser negativa.');
-    if (typeof d.pas === 'number' && d.pas <= 0) erros.push('Pressão arterial sistólica deve ser maior que zero.');
-    if (typeof d.pad === 'number' && d.pad < 0) erros.push('Pressão arterial diastólica não pode ser negativa.');
-    if (typeof d.vasopressina === 'number' && (d.vasopressina < 0 || d.vasopressina > 1.0)) {
+    if (!Number.isInteger(d.gcs) || (d.gcs as number) < 3 || (d.gcs as number) > 15) erros.push('GCS deve estar entre 3 e 15.');
+    if (d.fio2 !== undefined && !isValidClinicalNumber(d.fio2, 0.21, 1)) erros.push('FiO₂ deve estar entre 0,21 e 1,00.');
+    if (d.spo2 !== undefined && !isValidClinicalNumber(d.spo2, 0, 100)) erros.push('SpO₂ deve estar entre 0% e 100%.');
+    if (d.pao2 !== undefined && !isNonNegativeClinicalNumber(d.pao2)) erros.push('PaO₂ não pode ser negativa.');
+    if (!isNonNegativeClinicalNumber(d.plaquetas)) erros.push('Plaquetas não podem ser negativas.');
+    if (!isNonNegativeClinicalNumber(d.creatinina)) erros.push('Creatinina não pode ser negativa.');
+    if (!isNonNegativeClinicalNumber(d.bilirrubina)) erros.push('Bilirrubina não pode ser negativa.');
+    if (d.pas !== undefined && !isPositiveClinicalNumber(d.pas)) erros.push('Pressão arterial sistólica deve ser maior que zero.');
+    if (d.pad !== undefined && !isNonNegativeClinicalNumber(d.pad)) erros.push('Pressão arterial diastólica não pode ser negativa.');
+    if (d.vasopressina !== undefined && !isValidClinicalNumber(d.vasopressina, 0, 1)) {
       erros.push('Dose de vasopressina deve estar entre 0 e 1,0 U/min.');
     }
     return erros;

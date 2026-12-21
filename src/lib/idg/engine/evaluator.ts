@@ -1,5 +1,5 @@
 import type { IDGState, IDGEvaluation, SOAPTag } from '../types';
-import { evaluateHypotheses, inferPatientSex } from './differentials';
+import { evaluateHypotheses, structuredPatientSex } from './differentials';
 import { evaluateSafetyAlerts } from './safety';
 import { selectAdaptiveQuestions } from './adaptive-questions';
 import { recommendDiagnosticTests } from './test-recommender';
@@ -15,14 +15,28 @@ export function evaluateIDGState(state: IDGState): IDGEvaluation {
   const { axis1Probable, axis2Critical, unconsideredDangerous } = evaluateHypotheses(state);
 
   // 3. Avalia alertas críticos de segurança imediatos
-  const patientSex = inferPatientSex(state);
-  const activeSafetyAlerts = evaluateSafetyAlerts(state).filter((alert) =>
-    !(patientSex === 'masculino' && alert.relatedHypothesisId === 'gravidez_ectopica_rota'),
+  // Supressão por sexo usa apenas contexto estruturado; texto livre não elimina achados.
+  const patientSex = structuredPatientSex(state);
+  const hipotesesExclusivasGestacao = new Set([
+    'gravidez_ectopica_rota',
+    'hemorragia_obstetrica_grave',
+  ]);
+  const achadosExclusivosGestacao = new Set([
+    'sangramento_vaginal_com_dor_pelvica',
+    'sangramento_vaginal_volumoso',
+    'sangramento_gestacao_possivel',
+  ]);
+  const activeSafetyAlerts = evaluateSafetyAlerts(state).filter(
+    (alert) => !(
+      patientSex === 'masculino' &&
+      alert.relatedHypothesisId !== undefined &&
+      hipotesesExclusivasGestacao.has(alert.relatedHypothesisId)
+    ),
   );
 
   // 4. Seleciona perguntas adaptativas discriminatórias
-  const suggestedQuestions = selectAdaptiveQuestions(state, axis1Probable, axis2Critical).filter((question) =>
-    !(patientSex === 'masculino' && question.targetFindingId === 'sangramento_vaginal_com_dor_pelvica'),
+  const suggestedQuestions = selectAdaptiveQuestions(state, axis1Probable, axis2Critical).filter(
+    (question) => !(patientSex === 'masculino' && achadosExclusivosGestacao.has(question.targetFindingId)),
   );
 
   // 5. Recomenda exames com limitações e especificidades

@@ -11,14 +11,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     tableOfContents: false,
   }}
 >
-  <main class="emergency-page">
+  <div class="emergency-page">
     <nav class="top-nav" aria-label="Navegação">
       <a href={base + '/calculadora/'}>← Voltar ao Motor de Decisão Clínica</a>
       <a href={base + '/calculadora/crianca/'}>Avaliação pediátrica geral</a>
     </nav>
     <header>
       <div class="eyebrow">MOTOR DE DECISÃO CLÍNICA · PEDIATRIA</div>
-      <h1>Emergência pediátrica</h1>
       <p>Avaliação inicial estruturada ABCDE e interpretação aproximada de FC, FR e pressão sistólica por idade.</p>
       <aside class="notice"><strong>Ferramenta em revisão clínica.</strong> Não substitui avaliação presencial, protocolos institucionais ou acionamento imediato de ajuda. Não contém doses nem condutas farmacológicas. Se houver instabilidade, acione ajuda e inicie a avaliação sem aguardar o preenchimento.</aside>
     </header>
@@ -72,7 +71,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <h2>3. Resultado de apoio</h2>
       <div id="result" aria-live="polite">Informe a idade para iniciar a avaliação.</div>
     </section>
-  </main>
+  </div>
 </StarlightPage>
 
 <style>

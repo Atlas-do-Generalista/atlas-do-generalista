@@ -127,7 +127,7 @@ describe('Pádua: integridade das entradas (Barbar et al., 2010)', () => {
     ['padua_mobilidade_reduzida', 'sim'],
     ['padua_trombofilia', 0],
   ])('rejeita valor incompatível com o contrato: %s = %s', (campo, valor) => {
-    const dados = { ...DADOS_COMPLETOS, [campo]: valor } as ContextoPaciente;
+    const dados = { ...DADOS_COMPLETOS, [campo]: valor } as unknown as ContextoPaciente;
 
     expect(padua.validar!(dados).length).toBeGreaterThan(0);
     expect(statusNoMotor(dados).status).toBe('erro');
@@ -137,7 +137,7 @@ describe('Pádua: integridade das entradas (Barbar et al., 2010)', () => {
   it.each([null, ''] as const)(
     'trata %s como ausente, não como "não"',
     (valor) => {
-      const dados = { ...DADOS_COMPLETOS, padua_cancer_ativo: valor } as ContextoPaciente;
+      const dados = { ...DADOS_COMPLETOS, padua_cancer_ativo: valor } as unknown as ContextoPaciente;
 
       expect(padua.obterEntradasFaltantes!(dados)).toContain('padua_cancer_ativo');
       expect(statusNoMotor(dados).status).toBe('incompleto');
@@ -150,7 +150,7 @@ describe('Pádua: integridade das entradas (Barbar et al., 2010)', () => {
     const importado = {
       ...DADOS_COMPLETOS,
       padua_cancer_ativo: 'true',
-    } as unknown as ContextoPaciente;
+    } as unknown as unknown as ContextoPaciente;
 
     const disponivel = statusNoMotor(importado);
     expect(disponivel.status).toBe('erro');

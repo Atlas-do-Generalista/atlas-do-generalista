@@ -161,6 +161,71 @@ export const evidenceRegistry: Readonly<Record<string, RegistroEvidencia>> = {
     dataCadastro: '2026-12-19',
     versao: 'JAMA Users’ Guides 1999',
   },
+  'acls-2020': {
+    id: 'acls-2020',
+    nome: 'AHA Guidelines for CPR and Emergency Cardiovascular Care',
+    referenciaBibliografica:
+      'Panchal AR, et al. Part 3: Adult Basic and Advanced Life Support: 2020 AHA Guidelines for CPR and ECC. Circulation. 2020;142(16_suppl_2):S366-S468.',
+    doi: '10.1161/CIR.0000000000000916',
+    url: 'https://doi.org/10.1161/CIR.0000000000000916',
+    populacaoValidacao: 'Adultos em parada cardiorrespiratória e emergências cardiovasculares.',
+    contextoClinico: 'Suporte básico e avançado de vida, incluindo via aérea e ressuscitação.',
+    limitacoes: ['Protocolos locais e disponibilidade de recursos devem orientar a execução.'],
+    dataCadastro: '2026-12-20',
+    versao: 'AHA 2020',
+  },
+  'esc-syncope-2018': {
+    id: 'esc-syncope-2018',
+    nome: 'Diretriz ESC de síncope',
+    referenciaBibliografica:
+      'Brignole M, et al. 2018 ESC Guidelines for the diagnosis and management of syncope. Eur Heart J. 2018;39(21):1883-1948.',
+    doi: '10.1093/eurheartj/ehy037',
+    url: 'https://doi.org/10.1093/eurheartj/ehy037',
+    populacaoValidacao: 'Adultos com síncope ou perda transitória da consciência.',
+    contextoClinico: 'Estratificação de risco, diagnóstico e manejo da síncope.',
+    limitacoes: ['Estratificação de risco deve ser aplicada por clínico; não substitui monitorização.'],
+    dataCadastro: '2026-12-20',
+    versao: 'ESC 2018',
+  },
+  'esc-va-2022': {
+    id: 'esc-va-2022',
+    nome: 'Diretriz ESC de arritmias ventriculares',
+    referenciaBibliografica:
+      'Zeppenfeld K, et al. 2022 ESC Guidelines for the management of patients with ventricular arrhythmias and the prevention of sudden cardiac death. Eur Heart J. 2022;43(40):3997-4126.',
+    doi: '10.1093/eurheartj/ehac262',
+    url: 'https://doi.org/10.1093/eurheartj/ehac262',
+    populacaoValidacao: 'Pacientes com arritmias ventriculares ou risco de morte súbita.',
+    contextoClinico: 'Avaliação de taquicardia ventricular, pre-excitação e prevenção de morte súbita.',
+    limitacoes: ['Decisões de desfibrilação e ablação dependem de avaliação especializada.'],
+    dataCadastro: '2026-12-20',
+    versao: 'ESC 2022',
+  },
+  'esc-svt-2019': {
+    id: 'esc-svt-2019',
+    nome: 'Diretriz ESC de taquicardia supraventricular',
+    referenciaBibliografica:
+      'Brugada J, et al. 2019 ESC Guidelines for the management of patients with supraventricular tachycardia. Eur Heart J. 2020;41(5):655-720.',
+    doi: '10.1093/eurheartj/ehz467',
+    url: 'https://doi.org/10.1093/eurheartj/ehz467',
+    populacaoValidacao: 'Pacientes adultos com taquicardia supraventricular.',
+    contextoClinico: 'Diagnóstico e tratamento das taquicardias supraventriculares.',
+    limitacoes: ['Manejo depende de estabilidade hemodinâmica e contexto clínico.'],
+    dataCadastro: '2026-12-20',
+    versao: 'ESC 2019',
+  },
+  'esc-af-2020': {
+    id: 'esc-af-2020',
+    nome: 'Diretriz ESC de fibrilação atrial',
+    referenciaBibliografica:
+      'Hindricks G, et al. 2020 ESC Guidelines for the diagnosis and management of atrial fibrillation. Eur Heart J. 2021;42(5):373-498.',
+    doi: '10.1093/eurheartj/ehaa612',
+    url: 'https://doi.org/10.1093/eurheartj/ehaa612',
+    populacaoValidacao: 'Adultos com fibrilação atrial ou suspeita.',
+    contextoClinico: 'Diagnóstico, controle de frequência/ritmo e anticoagulação na FA.',
+    limitacoes: ['Risco tromboembólico e anticoagulação exigem avaliação individual.'],
+    dataCadastro: '2026-12-20',
+    versao: 'ESC 2020',
+  },
 };
 
 export const clinicalRuleRegistry: Readonly<Record<string, RegistroRegraClinica>> = {

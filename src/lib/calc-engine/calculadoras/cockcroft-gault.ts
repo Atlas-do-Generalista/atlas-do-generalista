@@ -1,4 +1,5 @@
 import type { Calculadora, ContextoPaciente, ResultadoCalculadora } from '../types';
+import { isPositiveClinicalNumber, isValidClinicalNumber } from '../../clinical-fields/contracts';
 
 export const cockcroftGault: Calculadora = {
   id: 'cockcroft-gault',
@@ -65,9 +66,9 @@ export const cockcroftGault: Calculadora = {
     const peso = dados.peso as number;
     const creatinina = dados.creatinina as number;
 
-    if (idade <= 0 || idade >= 140) erros.push('Idade fora da faixa aceitável para esta implementação.');
-    if (peso <= 0) erros.push('Peso deve ser maior que zero.');
-    if (creatinina <= 0) erros.push('Creatinina deve ser maior que zero.');
+    if (!isValidClinicalNumber(idade) || idade <= 0 || idade >= 140) erros.push('Idade fora da faixa aceitável para esta implementação.');
+    if (!isPositiveClinicalNumber(peso)) erros.push('Peso deve ser maior que zero.');
+    if (!isPositiveClinicalNumber(creatinina)) erros.push('Creatinina deve ser maior que zero.');
     if (dados.sexo !== 'feminino' && dados.sexo !== 'masculino') {
       erros.push('Selecione feminino ou masculino para esta fórmula.');
     }

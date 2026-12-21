@@ -12,7 +12,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     tableOfContents: false,
   }}
 >
-  <main class="child-page">
+  <div class="child-page">
     <nav class="top-nav" aria-label="Navegação">
       <a class="back-link" href={`${base}/calculadora/`}>← Voltar ao Motor de Decisão Clínica</a>
       <button type="reset" form="child-form" class="btn-clear">Limpar formulário</button>
@@ -20,7 +20,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     <header class="page-header">
       <div class="eyebrow">MOTOR DE DECISÃO CLÍNICA · PEDIATRIA</div>
-      <h1>Avaliação da criança</h1>
       <p>
         Registre idade, medidas, sinais vitais, queixa e sinais de alerta. Os cálculos disponíveis
         mostram a memória de cálculo; recursos sem tabela clínica validada permanecem explicitamente
@@ -367,7 +366,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <a href="https://www.rch.org.au/clinicalguide/guideline_index/Dehydration/" target="_blank" rel="noreferrer">RCH — avaliação clínica da desidratação</a>
       <a href="https://www.rch.org.au/clinicalguide/guideline_index/Intravenous_fluids/" target="_blank" rel="noreferrer">RCH — fluidos intravenosos e limites de aplicação</a>
     </footer>
-  </main>
+  </div>
 </StarlightPage>
 
 <script>
@@ -815,7 +814,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .child-page { width: 100%; padding: 8px 0 36px; }
   .top-nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 30px; }
   .back-link { color: var(--sl-color-gray-2); text-decoration: none; font-size: 0.9rem; }
-  .back-link:hover { color: var(--sl-color-white); }
+  .back-link:hover { color: var(--atlas-text); }
   .btn-clear { border: 1px solid var(--sl-color-gray-5); border-radius: 8px; background: var(--sl-color-bg-nav); color: var(--sl-color-text); padding: 9px 13px; cursor: pointer; }
   .page-header { max-width: 860px; margin: 0 0 34px; }
   .eyebrow { color: var(--sl-color-accent-high); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; }

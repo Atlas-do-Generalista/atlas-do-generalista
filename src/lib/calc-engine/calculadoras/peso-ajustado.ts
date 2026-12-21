@@ -1,4 +1,5 @@
 import type { Calculadora, ContextoPaciente, ResultadoCalculadora } from '../types';
+import { isPositiveClinicalNumber } from '../../clinical-fields/contracts';
 
 /**
  * Calculadora de Peso Corporal Ajustado (ABW / Adjusted Body Weight).
@@ -103,11 +104,11 @@ export const pesoAjustado: Calculadora = {
   validar: (dados) => {
     const erros: string[] = [];
     if (dados.sexo !== 'feminino' && dados.sexo !== 'masculino') erros.push('Selecione feminino ou masculino.');
-    if (typeof dados.altura !== 'number' || dados.altura <= 0) erros.push('Altura deve ser maior que zero.');
+    if (!isPositiveClinicalNumber(dados.altura)) erros.push('Altura deve ser maior que zero.');
     if (typeof dados.altura === 'number' && (dados.altura < 100 || dados.altura > 250)) {
       erros.push('Altura fora do intervalo biológico plausível para adultos (100 a 250 cm).');
     }
-    if (typeof dados.peso !== 'number' || dados.peso <= 0) erros.push('Peso deve ser maior que zero.');
+    if (!isPositiveClinicalNumber(dados.peso)) erros.push('Peso deve ser maior que zero.');
     if (typeof dados.peso === 'number' && (dados.peso < 20 || dados.peso > 500)) {
       erros.push('Peso fora do intervalo biológico plausível para adultos (20 a 500 kg).');
     }

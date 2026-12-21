@@ -1,4 +1,5 @@
 import type { Calculadora, ContextoPaciente, DetalheCalculo, ResultadoCalculadora } from '../types';
+import { isPositiveClinicalNumber, isNonNegativeClinicalNumber } from '../../clinical-fields/contracts';
 
 function scoreBili(v: number): number { return v < 2 ? 1 : v <= 3 ? 2 : 3; }
 function scoreAlb(v: number): number { return v > 3.5 ? 1 : v >= 2.8 ? 2 : 3; }
@@ -82,9 +83,9 @@ export const childPugh: Calculadora = {
   ultimaRevisao: '2026-11-14',
   validar: (d) => {
     const e: string[] = [];
-    if ((d.bilirrubina as number) < 0) e.push('Bilirrubina não pode ser negativa.');
-    if ((d.albumina as number) <= 0) e.push('Albumina deve ser maior que zero.');
-    if ((d.inr as number) <= 0) e.push('INR deve ser maior que zero.');
+    if (!isNonNegativeClinicalNumber(d.bilirrubina)) e.push('Bilirrubina não pode ser negativa.');
+    if (!isPositiveClinicalNumber(d.albumina)) e.push('Albumina deve ser maior que zero.');
+    if (!isPositiveClinicalNumber(d.inr)) e.push('INR deve ser maior que zero.');
     return e;
   },
 };

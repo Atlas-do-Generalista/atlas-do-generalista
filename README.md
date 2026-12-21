@@ -33,7 +33,7 @@ O roadmap editorial prevê **144 temas** distribuídos nesses oito Livros. Na gr
 | Chamada de capítulos | 143 disponíveis e 1 marcado como publicado na grade |
 | Conteúdo publicado | 3 capítulos completos em src/content/docs/livroN/ |
 | Motor de cálculo | 33 calculadoras registradas |
-| Investigação Diagnóstica Guiada | 6 módulos clínicos de apresentação |
+| Investigação Diagnóstica Guiada | 12 módulos clínicos — 13 apresentações do catálogo |
 | Testes automatizados | 32 arquivos Vitest, 241 casos |
 
 O capítulo xABCDE é o único dos 144 temas da grade que já está marcado como publicado. Dois outros textos completos também estão disponíveis no site, mas são publicações complementares e não correspondem integralmente a títulos da grade. A [Chamada de Capítulos](https://github.com/Atlas-do-Generalista/atlas-do-generalista/blob/main/Chamada%20de%20Cap%C3%ADtulos.md) discrimina essa situação para evitar contagem duplicada ou a falsa conclusão de que um tema amplo foi encerrado por um texto de escopo mais estreito.
@@ -74,9 +74,9 @@ O engine identifica quais calculadoras têm entradas suficientes, aplica valida�
 
 ### Investigação Diagnóstica Guiada (IDG)
 
-A IDG funciona como uma segunda linha de raciocínio clínico para reduzir ancoragem, fechamento prematuro e esquecimento de condições graves ou tempo-dependentes. A base atual contém seis apresentações: **dor torácica, dor vertebral, dor abdominal, suspeita de infecção/sepse, palpitações/taquiarritmias e síncope**.
+A IDG funciona como uma segunda linha de raciocínio clínico para reduzir ancoragem, fechamento prematuro e esquecimento de condições graves ou tempo-dependentes. A base atual cobre as **13 apresentações do catálogo**: dor torácica, dor vertebral, dor abdominal, obstipação, febre/suspeita de infecção, dispneia, alteração de consciência, déficit neurológico focal, cefaleia aguda, síncope, sangramento, choque e palpitações/taquiarritmias.
 
-As hipóteses são organizadas em dois eixos independentes: **o que é mais provável** e **o que não posso deixar passar**. Há alertas de segurança, perguntas adaptativas, recomendação de exames, adaptadores para escores e geração de síntese SOAP. O motor reutiliza e deduplica hipóteses perigosas cadastradas em apresentações combinadas, mas a cobertura permanece incremental; apresentações sem fluxo funcional ficam desabilitadas. O raciocínio é estruturado e baseado em regras/conhecimento cadastrado; o texto livre complementa o caso e aciona regras locais limitadas, mas não existe interpretação generativa irrestrita de linguagem natural.
+As hipóteses são organizadas em dois eixos independentes: **o que é mais provável** e **o que não posso deixar passar**. Há alertas de segurança, perguntas adaptativas, recomendação de exames, adaptadores para escores e geração de síntese SOAP. O motor reutiliza e deduplica hipóteses perigosas cadastradas em apresentações combinadas; toda apresentação do catálogo possui fluxo funcional, com conteúdo clínico marcado `pendente_revisao` até validação médica independente. O raciocínio é estruturado e baseado em regras/conhecimento cadastrado; o texto livre complementa o caso e aciona regras locais limitadas, mas não existe interpretação generativa irrestrita de linguagem natural.
 
 A IDG mantém o caso em memória no navegador. Recarregar a página ou reiniciar a investigação descarta os dados. A importação do contexto geral é uma ação explícita e unidirecional; os exames e condutas sugeridos não são ações executadas.
 
@@ -257,14 +257,18 @@ O servidor local fica disponível por padrão em `localhost:4321`.
 | ------------------- | ------------------------------------ |
 | `npm run dev`       | Inicia o servidor de desenvolvimento |
 | `npm run build`     | Gera o build de produção             |
+| `npm run smoke`     | Valida o site construído (documento, links internos, texto não resolvido) |
+| `npm test`          | Executa a suíte de testes (Vitest)    |
+| `npm run test:coverage` | Executa os testes com cobertura v8 |
 | `npm run preview`   | Pré-visualiza o build de produção    |
 | `npm run astro ...` | Executa comandos da CLI do Astro     |
 
-Antes de enviar mudanças para `main`, execute a suíte de testes e o build:
+Antes de enviar mudanças para `main`, execute a suíte de testes, o build e o smoke test:
 
 ```bash
 npm test
 npm run build
+npm run smoke
 git status
 git add .
 git commit -m "Descrição da mudança"

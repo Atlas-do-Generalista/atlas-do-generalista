@@ -305,6 +305,7 @@ export interface SOAPOutput {
     }>;
     uncertaintyDegree: string;
     criticalGaps: string[];
+    contradictions: string[];
   };
   plan: {
     immediate: string[];

@@ -8,14 +8,16 @@
     "build": "node run-astro.mjs build",
     "preview": "node run-astro.mjs preview",
     "test": "vitest run",
-    "astro": "node run-astro.mjs"
+    "astro": "node run-astro.mjs",
+    "test:coverage": "vitest run --coverage",
+    "smoke": "node scripts/smoke-built-site.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
     "@astrojs/starlight": "^0.41.9",
     "astro": "^7.1.6",
     "astro-mermaid": "^2.2.2",
-    "dompurify": "^3.5.1",
     "katex": "^0.19.1",
     "mermaid": "^12.4.1",
     "semver": "^7.8.6",
@@ -25,6 +27,11 @@
     "esbuild": true
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "typescript": "^6.0.3",
     "vitest": "^5.0.5"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   }
 }

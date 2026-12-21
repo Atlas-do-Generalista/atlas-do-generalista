@@ -131,7 +131,9 @@ describe('Etapa 9.1 — Validação da Integração Clínica Real (Cenários Evo
         dispneia: 'unknown',
       },
       testResults: {},
-      clinicalContext: {},
+      freeTextDescription: '',
+      userInitialHypotheses: [],
+      importedPatientContext: {},
     };
 
     const alerts = evaluateSafetyAlerts(idgState);

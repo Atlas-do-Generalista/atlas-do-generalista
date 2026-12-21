@@ -2,6 +2,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -127,7 +128,7 @@ print(json.dumps(data))
         'GITHUB_OUTPUT': str(output_github), 'PYTHONDONTWRITEBYTECODE': '1',
     })
     command = [
-        'python', str(root / 'scripts/atlas_agent_pipeline.py'),
+        sys.executable, str(root / 'scripts/atlas_agent_pipeline.py'),
         '--report', str(report_file), '--candidate-file', str(candidates),
         '--discovery-allowlist', str(discovery), '--fix-allowlist', str(fix),
         '--output-dir', str(out), '--repo-root', str(root),

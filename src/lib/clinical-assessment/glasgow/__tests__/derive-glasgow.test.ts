@@ -131,7 +131,7 @@ describe('Derivação do Glasgow (GCS) — Camada Clinical Assessment', () => {
       creatinina: 0.9,
       hematocrito: 40,
       leucocitos: 7,
-      tipo_admissao: 'clinica',
+      tipo_admissao: 'clinica' as const,
       insuficiencia_organica_grave_imunossupressao: false,
       bilirrubina: 0.8,
       plaquetas: 220,

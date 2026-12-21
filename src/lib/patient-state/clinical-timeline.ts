@@ -41,22 +41,24 @@ export function sortClinicalTimelineRecords(
   });
 }
 
-export function compareClinicalSnapshots(
-  previous: Record<string, unknown>,
-  current: Record<string, unknown>,
-): Array<{
+export interface ClinicalSnapshotDiff {
   field: string;
   status: 'added' | 'changed' | 'unchanged' | 'not_recorded';
   previous?: unknown;
   current?: unknown;
-}> {
+}
+
+export function compareClinicalSnapshots(
+  previous: Record<string, unknown>,
+  current: Record<string, unknown>,
+): ClinicalSnapshotDiff[] {
   const previousFields = flattenSnapshot(previous);
   const currentFields = flattenSnapshot(current);
   const fields = new Set([...Object.keys(previousFields), ...Object.keys(currentFields)]);
 
   return [...fields]
     .sort()
-    .flatMap((field) => {
+    .flatMap((field): ClinicalSnapshotDiff[] => {
       const hadPrevious = Object.prototype.hasOwnProperty.call(previousFields, field) && previousFields[field] !== undefined;
       const hasCurrent = Object.prototype.hasOwnProperty.call(currentFields, field) && currentFields[field] !== undefined;
 

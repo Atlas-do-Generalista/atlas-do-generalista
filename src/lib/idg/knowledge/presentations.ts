@@ -89,6 +89,7 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
     description: 'Confusão mental aguda, sonolência excessiva, agitação psicomotora ou coma.',
     primaryDangerousHypothesisIds: [
       'hemorragia_intracraniana',
+      'avc_isquemico_agudo',
       'meningite_encefalite',
       'sepse_choque_septico',
       'meningite_bacteriana_aguda',
@@ -126,10 +127,10 @@ export const CLINICAL_PRESENTATIONS: Record<ClinicalPresentationId, ClinicalPres
     icon: 'clock',
     description: 'Perda transitória da consciência com recuperação espontânea completa.',
     primaryDangerousHypothesisIds: [
-      'arritmia_grave',
+      'arritmia_grave_sincope',
       'disseccao_aorta',
       'tep',
-      'hemorragia_digestiva_oculta',
+      'sincope_hemorragica_hipovolemica',
       'tamponamento_cardiaco',
     ],
   },

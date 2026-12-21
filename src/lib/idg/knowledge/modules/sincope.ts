@@ -229,6 +229,15 @@ export const QUESTIONS_SINCOPE: DiagnosticQuestionDef[] = [
     priority: 'critica',
   },
   {
+    id: 'q_sincope_prodromo_reflexo',
+    text: 'Houve pródromo típico (náusea, sudorese, calor, visão turva) com gatilho reflexo?',
+    targetFindingId: 'sincope_prodromo_reflexo',
+    clinicalUtility: 'Favorece síncope reflexa, mas não exclui causa cardíaca.',
+    discriminatesBetween: ['sincope_reflexa_vasovagal', 'arritmia_grave_sincope', 'sincope_estrutural_cardiaca'],
+    category: 'sintoma',
+    priority: 'alta',
+  },
+  {
     id: 'q_sincope_ecg',
     text: 'O ECG tem bradicardia, QRS largo, QT prolongado, bloqueio AV ou pausa?',
     targetFindingId: 'sincope_ecg_alterado',

@@ -1,4 +1,5 @@
 import type { Calculadora, ContextoPaciente, ResultadoCalculadora } from '../types';
+import { isPositiveClinicalNumber, isNonNegativeClinicalNumber } from '../../clinical-fields/contracts';
 
 export const fena: Calculadora = {
   id: 'fena',
@@ -57,10 +58,10 @@ export const fena: Calculadora = {
   ultimaRevisao: '2026-09-22',
   validar: (dados) => {
     const erros: string[] = [];
-    if ((dados.sodio as number) <= 0) erros.push('Sódio sérico deve ser maior que zero.');
-    if ((dados.creatinina as number) <= 0) erros.push('Creatinina sérica deve ser maior que zero.');
-    if ((dados.sodio_urinario as number) < 0) erros.push('Sódio urinário não pode ser negativo.');
-    if ((dados.creatinina_urinaria as number) <= 0) erros.push('Creatinina urinária deve ser maior que zero.');
+    if (!isPositiveClinicalNumber(dados.sodio)) erros.push('Sódio sérico deve ser maior que zero.');
+    if (!isPositiveClinicalNumber(dados.creatinina)) erros.push('Creatinina sérica deve ser maior que zero.');
+    if (!isNonNegativeClinicalNumber(dados.sodio_urinario)) erros.push('Sódio urinário não pode ser negativo.');
+    if (!isPositiveClinicalNumber(dados.creatinina_urinaria)) erros.push('Creatinina urinária deve ser maior que zero.');
     return erros;
   },
 };

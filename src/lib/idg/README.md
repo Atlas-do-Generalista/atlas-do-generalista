@@ -145,33 +145,43 @@ A interface não compacta as hipóteses em uma lista linear única. O sistema su
   - **qSOFA foi removido do catálogo operacional:** Devido à sensibilidade de apenas 50-60%, sua negatividade não afasta sepse. A Surviving Sepsis Campaign 2026 recomenda NEWS/NEWS2, MEWS ou SIRS em preferência ao qSOFA como ferramenta isolada de triagem; o Atlas prioriza NEWS2 e SOFA-2 no rastreio precoce. A menção permanece apenas como registro científico histórico.
   - Alerta imediato da Hora de Ouro (Golden Hour) para coleta de hemoculturas, dosagem de lactato e antibiótico na 1ª hora na presença de choque ou disfunção.
 
-### Apresentações combinadas e cobertura incremental
+### Módulos 5 a 12 — cobertura das 13 apresentações
+
+| Módulo | Apresentação | Arquivo |
+|---|---|---|
+| 5 | Palpitações / taquiarritmias | `palpitacoes.ts` |
+| 6 | Síncope / perda transitória da consciência | `sincope.ts` |
+| 7 | Choque / hipoperfusão tecidual | `choque.ts` |
+| 8 | Dispneia / falta de ar | `dispneia.ts` |
+| 9 | Alteração de consciência / delirium / coma | `alteracao-consciencia.ts` |
+| 10 | Déficit neurológico focal agudo | `deficit-neurologico.ts` |
+| 11 | Sangramento agudo | `sangramento.ts` |
+| 12 | Cefaleia aguda / trovoada | `cefaleia-aguda.ts` |
+
+Todas as 13 apresentações do catálogo possuem fluxo funcional (hipóteses próprias,
+perguntas e exames). O conteúdo clínico novo permanece `pendente_revisao` até
+validação médica independente.
 
 O registry considera, além das hipóteses do `presentationId` primário, os IDs de
-hipóteses perigosas declarados por cada apresentação. IDs sem definição registrada
-são ignorados, e hipóteses compartilhadas são deduplicadas antes de uma única
-avaliação sobre os achados globais. Perguntas, exames e alertas reutilizados vêm
-das definições dos módulos existentes; isto não representa cobertura completa de
-todas as etiologias de cada apresentação.
+hipóteses perigosas declarados por cada apresentação, deduplicando hipóteses
+compartilhadas antes de uma única avaliação sobre os achados globais. Hipóteses
+compartilhadas (ex.: TEP, tamponamento, sepse) são avaliadas uma única vez.
 
-Apresentações sem hipótese cadastrada com perguntas e exames associados permanecem
-no catálogo, mas ficam desabilitadas na seleção até existir fluxo funcional.
-Exemplos de diferenciais reutilizados nas apresentações adicionais: TEP,
-pneumotórax, tamponamento, anafilaxia, sepse, meningite bacteriana, compressão
-medular, gravidez ectópica e SCA. Arritmias primárias, AVC e hemorragia digestiva
-massiva ainda dependem de conhecimento específico e não são inferidas por este
-mapeamento.
+Invariantes cobertos por teste (`registry-integrity.test.ts`): IDs únicos por tipo,
+toda hipótese perigosa primária existe, todo achado de hipótese é coletável por uma
+pergunta e todo alerta possui gatilho alcançável pela interface.
 
 ---
 
 ## 6. Validação e Testes Automatizados
 
 A suíte de testes em Vitest (`src/lib/idg/__tests__/`) cobre:
-1. `bayesian.test.ts`: Conversões exatas de probabilidade e odds, cálculo de VPP/VPN com prevalências customizadas e recusa de combinação de RVs sem independência validada.
-2. `safety-engine.test.ts`: Garantia de que ausência de dados nunca equivale a negativo; disparo imediato de alertas críticos; permanência obrigatória de hipóteses perigosas no Eixo 2 até exclusão definitiva.
-3. `differentials.test.ts`: Geração automática de diferenciais independentemente da opinião prévia do médico; apresentações individuais e combinadas; estados de evidência; Cognitive Forcing; ausência de pós-teste sem prevalência validada.
-4. `modules.test.ts`: Cenários clínicos completos para os módulos existentes (típicos, atípicos, incompletos, contraditórios e com resultados falsamente tranquilizadores, como lactato normal na isquemia mesentérica e RX normal na dissecção).
-5. `privacy.test.ts`: Verificação de que nenhuma escrita em `sessionStorage` ou `localStorage` ocorre durante a investigação.
+1. `bayesian.test.ts` e `bayesian-oraculos.test.ts`: conversões de probabilidade/odds, VPP/VPN, recusa de combinação de RVs sem independência e oráculos em grade.
+2. `safety-engine.test.ts`: ausência de dados nunca equivale a negativo; alertas críticos; hipóteses perigosas permanecem no Eixo 2 até exclusão definitiva.
+3. `differentials.test.ts` e `patient-sex-filter.test.ts`: geração de diferenciais, apresentações combinadas, estados de evidência, Cognitive Forcing e supressão por sexo apenas com dado estruturado.
+4. `modules.test.ts` e um teste por apresentação (`choque`, `dispneia`, `sincope`, `palpitacoes-arrhythmia`, `alteracao-consciencia`, `deficit-neurologico`, `sangramento`, `cefaleia-aguda`, `endocardite`): cenários típicos, atípicos, incompletos, contraditórios e falsamente tranquilizadores.
+5. `registry-integrity.test.ts`: invariantes do conhecimento (IDs únicos, referências resolvíveis, achados coletáveis, alertas alcançáveis).
+6. `privacy.test.ts`: nenhuma escrita em `sessionStorage`/`localStorage` durante a investigação.
 
 ---
 

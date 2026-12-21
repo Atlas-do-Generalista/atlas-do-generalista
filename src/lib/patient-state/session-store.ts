@@ -18,6 +18,7 @@ import {
   type MetadadoCampoClinico,
   type RegistroMetadadosClinicos,
   type OrigemDadoClinico,
+  type ValorClinico,
 } from '../calc-engine/types';
 import { createEmptyPatientSession, validateAndSanitizeSessionState } from './validator';
 import { DERIVED_FIELD_DEPENDENCIES } from './derived-dependencies';
@@ -290,7 +291,7 @@ export function reviseClinicalTimelineRecord(
     provenance: patch.provenance ?? previous.provenance,
     metadata: patch.metadata ?? previous.metadata,
     clinicalAt: patch.clinicalAt ?? previous.clinicalAt,
-    recordedAt: patch.recordedAt,
+    recordedAt: patch.recordedAt ?? new Date().toISOString(),
     data: patch.data ?? previous.data,
     }),
     supersedesId: previous.id,
@@ -370,7 +371,12 @@ export function getPatientSession(): PatientSessionState {
     parsed = JSON.parse(raw);
     sanitized = validateAndSanitizeSessionState(parsed);
   } catch (error) {
-    console.warn('[PatientState] Erro ao recuperar sessão do sessionStorage. Reinicializando.', error);
+    // Não registrar o objeto de erro: mensagens de JSON.parse podem conter
+    // trecho do conteúdo bruto, que inclui dados clínicos do paciente.
+    console.warn(
+      '[PatientState] Sessão do sessionStorage inválida. Reinicializando.',
+      error instanceof Error ? error.name : 'erro desconhecido',
+    );
     const fresh = createEmptyPatientSession();
     savePatientSession(fresh);
     return fresh;
@@ -454,7 +460,7 @@ export function updateGeneralData(
     if (key === '_meta') continue;
 
     const incomingMeta: MetadadoCampoClinico = {
-      valor: val as any,
+      valor: val as ValorClinico,
       unidadeCanonica: options?.unidadeCanonica || UNIDADES_CANONICAS[key] || currentMeta[key]?.unidadeCanonica,
       origem: defaultOrigem,
       estado: options?.estado || (val === null || val === undefined ? 'nao_avaliado' : 'avaliado'),

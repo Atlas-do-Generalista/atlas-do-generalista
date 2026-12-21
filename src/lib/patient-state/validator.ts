@@ -12,6 +12,7 @@ import {
   UNIDADES_CANONICAS,
   type MetadadoCampoClinico,
   type RegistroMetadadosClinicos,
+  type ValorClinico,
 } from '../calc-engine/types';
 
 function saveBackupIfBrowser(keySuffix: string, data: unknown): void {
@@ -71,7 +72,7 @@ export function migrateSessionV1ToV2(
     cleanedGeneral[key] = val;
     if (val !== undefined && val !== null && val !== '') {
       meta[key] = {
-        valor: val as any,
+        valor: val as ValorClinico,
         unidadeCanonica: UNIDADES_CANONICAS[key] || undefined,
         origem: 'legado',
         estado: 'desconhecido',
@@ -231,12 +232,12 @@ export function validateAndSanitizeSessionState(raw: unknown): PatientSessionSta
     if (val && typeof val === 'object' && !Array.isArray(val)) {
       const m = val as Record<string, unknown>;
       meta[key] = {
-        valor: m.valor as any,
+        valor: m.valor as ValorClinico,
         unidadeCanonica: typeof m.unidadeCanonica === 'string' ? m.unidadeCanonica : (UNIDADES_CANONICAS[key] || undefined),
         origem: (m.origem === 'manual' || m.origem === 'importado' || m.origem === 'derivado' || m.origem === 'legado') ? m.origem : 'legado',
         estado: (m.estado === 'avaliado' || m.estado === 'nao_avaliado' || m.estado === 'nao_aplicavel' || m.estado === 'indisponivel' || m.estado === 'recusado' || m.estado === 'desconhecido') ? m.estado : 'desconhecido',
         timestamp: typeof m.timestamp === 'string' ? m.timestamp : updatedAt,
-        derivacao: m.derivacao && typeof m.derivacao === 'object' ? (m.derivacao as any) : undefined,
+        derivacao: m.derivacao && typeof m.derivacao === 'object' ? (m.derivacao as MetadadoCampoClinico['derivacao']) : undefined,
       };
     }
   }
@@ -246,7 +247,7 @@ export function validateAndSanitizeSessionState(raw: unknown): PatientSessionSta
     if (key === '_meta') continue;
     if (val !== undefined && val !== null && val !== '' && !meta[key]) {
       meta[key] = {
-        valor: val as any,
+        valor: val as ValorClinico,
         unidadeCanonica: UNIDADES_CANONICAS[key] || undefined,
         origem: 'legado',
         estado: 'desconhecido',

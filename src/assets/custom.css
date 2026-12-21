@@ -9,6 +9,9 @@
    Tokens
    ----------------------------------------- */
 :root {
+  /* Controles nativos (select/input/scrollbar) seguem o tema. */
+  color-scheme: light;
+
   /* Rampa neutra quente (papel) */
   --atlas-bg: #f7f4ee;
   --atlas-surface: #fdfbf7;
@@ -16,7 +19,7 @@
   --atlas-hairline: rgb(31 27 22 / 0.1);
   --atlas-text: #1f1b16;
   --atlas-text-secondary: #5e554a;
-  --atlas-text-muted: #7b7266;
+  --atlas-text-muted: #766d61;
 
   /* Accent único: petróleo de instrumento */
   --atlas-accent: #0f6b63;
@@ -30,6 +33,16 @@
   --atlas-warning-soft: #fbf1e3;
   --atlas-positive: #166534;
   --atlas-positive-soft: #e8f3ec;
+
+  /* Cor de texto sobre cada superfície semântica (WCAG AA) */
+  --atlas-on-accent: #ffffff;
+  --atlas-on-critical: #ffffff;
+  --atlas-on-warning: #ffffff;
+  --atlas-on-positive: #ffffff;
+  /* Texto semântico sobre superfície suave (--atlas-*-soft) */
+  --atlas-critical-ink: #b42318;
+  --atlas-warning-ink: #a15c00;
+  --atlas-positive-ink: #166534;
 
   /* Grade de 4px */
   --space-1: 4px;
@@ -71,7 +84,7 @@
   --sl-color-text: var(--atlas-text);
   --sl-color-text-accent: var(--atlas-accent);
 
-  --sl-color-gray-1: #efe9df;
+  --sl-color-gray-1: var(--atlas-text);
   --sl-color-gray-2: var(--atlas-text-secondary);
   --sl-color-gray-3: var(--atlas-text-muted);
   --sl-color-gray-4: #9a9184;
@@ -83,6 +96,7 @@
 }
 
 :root[data-theme='dark'] {
+  color-scheme: dark;
   --atlas-bg: #161513;
   --atlas-surface: #1c1a18;
   --atlas-raised: #262421;
@@ -102,6 +116,16 @@
   --atlas-positive: #4cc38a;
   --atlas-positive-soft: #17281f;
 
+  /* No tema escuro as superfícies semânticas são claras: texto escuro. */
+  --atlas-on-accent: #10201e;
+  --atlas-on-critical: #14110e;
+  --atlas-on-warning: #14110e;
+  --atlas-on-positive: #14110e;
+  /* Texto semântico precisa clarear para contrastar com a superfície suave escura. */
+  --atlas-critical-ink: #ff8f92;
+  --atlas-warning-ink: #ffc061;
+  --atlas-positive-ink: #7fe0b0;
+
   --sl-color-accent-low: var(--atlas-accent-soft);
   --sl-color-accent: var(--atlas-accent);
   --sl-color-accent-high: #9ad9d0;
@@ -112,7 +136,7 @@
   --sl-color-text: var(--atlas-text);
   --sl-color-text-accent: var(--atlas-accent);
 
-  --sl-color-gray-1: #262421;
+  --sl-color-gray-1: var(--atlas-text);
   --sl-color-gray-2: var(--atlas-text-secondary);
   --sl-color-gray-3: var(--atlas-text-muted);
   --sl-color-gray-4: #6f695f;
@@ -227,4 +251,49 @@ a, button {
     background-color var(--dur-fast) var(--ease),
     border-color var(--dur-fast) var(--ease),
     opacity var(--dur-fast) var(--ease);
+}
+
+/* -----------------------------------------
+   Impressão: resumos clínicos legíveis em papel
+   ----------------------------------------- */
+@media print {
+  /* Controles de navegação e ação não pertencem ao documento impresso. */
+  nav,
+  aside,
+  button,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #111111;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  /* Evita cortar cards e tabelas clínicas entre páginas. */
+  .result-card,
+  .soap-block,
+  table,
+  tr {
+    break-inside: avoid;
+  }
+
+  main {
+    max-width: none !important;
+  }
+}
+
+/* -----------------------------------------
+   Mermaid: rótulos de arestas legíveis nos dois temas
+   ----------------------------------------- */
+.mermaid .edgeLabel,
+.mermaid .edgeLabel .labelBkg,
+.mermaid .edgeLabel p {
+  background-color: var(--atlas-surface) !important;
+  color: var(--atlas-text) !important;
 }

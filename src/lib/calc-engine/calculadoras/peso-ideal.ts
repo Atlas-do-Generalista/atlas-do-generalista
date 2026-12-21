@@ -1,4 +1,5 @@
 import type { Calculadora, ContextoPaciente, ResultadoCalculadora } from '../types';
+import { isValidClinicalNumber } from '../../clinical-fields/contracts';
 
 export const pesoIdeal: Calculadora = {
   id: 'peso-ideal',
@@ -25,6 +26,9 @@ export const pesoIdeal: Calculadora = {
       ],
       avisos: [
         'O peso ideal de Devine é uma estimativa antropométrica histórica; não representa necessariamente um peso-alvo individual.',
+        ...(altura < 152.4
+          ? ['Altura abaixo de 152,4 cm: a fórmula de Devine foi proposta para adultos nessa faixa e pode produzir estimativas pouco confiáveis.']
+          : []),
       ],
     };
   },
@@ -51,7 +55,9 @@ export const pesoIdeal: Calculadora = {
     if (dados.sexo !== 'feminino' && dados.sexo !== 'masculino') {
       erros.push('Selecione feminino ou masculino para a fórmula de Devine.');
     }
-    if ((dados.altura as number) <= 0) erros.push('Altura deve ser maior que zero.');
+    if (!isValidClinicalNumber(dados.altura, 120, 250)) {
+      erros.push('Altura deve ser um número entre 120 e 250 cm (adultos).');
+    }
     if (typeof dados.idade === 'number' && dados.idade < 18) {
       erros.push('Esta implementação é destinada a adultos.');
     }

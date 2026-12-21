@@ -44,6 +44,42 @@ import {
   TESTS_SINCOPE,
   SAFETY_ALERTS_SINCOPE,
 } from './modules/sincope';
+import {
+  HYPOTHESES_CHOQUE,
+  QUESTIONS_CHOQUE,
+  TESTS_CHOQUE,
+  SAFETY_ALERTS_CHOQUE,
+} from './modules/choque';
+import {
+  HYPOTHESES_DISPNEIA,
+  QUESTIONS_DISPNEIA,
+  TESTS_DISPNEIA,
+  SAFETY_ALERTS_DISPNEIA,
+} from './modules/dispneia';
+import {
+  HYPOTHESES_ALTERACAO_CONSCIENCIA,
+  QUESTIONS_ALTERACAO_CONSCIENCIA,
+  TESTS_ALTERACAO_CONSCIENCIA,
+  SAFETY_ALERTS_ALTERACAO_CONSCIENCIA,
+} from './modules/alteracao-consciencia';
+import {
+  HYPOTHESES_DEFICIT_NEUROLOGICO,
+  QUESTIONS_DEFICIT_NEUROLOGICO,
+  TESTS_DEFICIT_NEUROLOGICO,
+  SAFETY_ALERTS_DEFICIT_NEUROLOGICO,
+} from './modules/deficit-neurologico';
+import {
+  HYPOTHESES_SANGRAMENTO,
+  QUESTIONS_SANGRAMENTO,
+  TESTS_SANGRAMENTO,
+  SAFETY_ALERTS_SANGRAMENTO,
+} from './modules/sangramento';
+import {
+  HYPOTHESES_CEFALEIA_AGUDA,
+  QUESTIONS_CEFALEIA_AGUDA,
+  TESTS_CEFALEIA_AGUDA,
+  SAFETY_ALERTS_CEFALEIA_AGUDA,
+} from './modules/cefaleia-aguda';
 
 export interface KnowledgeModuleMetadata {
   id: string;
@@ -65,6 +101,12 @@ export class IDGKnowledgeRegistry {
     ...HYPOTHESES_SUSPEITA_INFECCAO,
     ...HYPOTHESES_PALPITACOES,
     ...HYPOTHESES_SINCOPE,
+    ...HYPOTHESES_CHOQUE,
+    ...HYPOTHESES_DISPNEIA,
+    ...HYPOTHESES_ALTERACAO_CONSCIENCIA,
+    ...HYPOTHESES_DEFICIT_NEUROLOGICO,
+    ...HYPOTHESES_SANGRAMENTO,
+    ...HYPOTHESES_CEFALEIA_AGUDA,
   ];
 
   private static questions: DiagnosticQuestionDef[] = [
@@ -74,6 +116,12 @@ export class IDGKnowledgeRegistry {
     ...QUESTIONS_SUSPEITA_INFECCAO,
     ...QUESTIONS_PALPITACOES,
     ...QUESTIONS_SINCOPE,
+    ...QUESTIONS_CHOQUE,
+    ...QUESTIONS_DISPNEIA,
+    ...QUESTIONS_ALTERACAO_CONSCIENCIA,
+    ...QUESTIONS_DEFICIT_NEUROLOGICO,
+    ...QUESTIONS_SANGRAMENTO,
+    ...QUESTIONS_CEFALEIA_AGUDA,
   ];
 
   private static tests: DiagnosticTestDef[] = [
@@ -83,6 +131,12 @@ export class IDGKnowledgeRegistry {
     ...TESTS_SUSPEITA_INFECCAO,
     ...TESTS_PALPITACOES,
     ...TESTS_SINCOPE,
+    ...TESTS_CHOQUE,
+    ...TESTS_DISPNEIA,
+    ...TESTS_ALTERACAO_CONSCIENCIA,
+    ...TESTS_DEFICIT_NEUROLOGICO,
+    ...TESTS_SANGRAMENTO,
+    ...TESTS_CEFALEIA_AGUDA,
   ];
 
   private static alerts: ClinicalSafetyAlert[] = [
@@ -92,6 +146,12 @@ export class IDGKnowledgeRegistry {
     ...SAFETY_ALERTS_SUSPEITA_INFECCAO,
     ...SAFETY_ALERTS_PALPITACOES,
     ...SAFETY_ALERTS_SINCOPE,
+    ...SAFETY_ALERTS_CHOQUE,
+    ...SAFETY_ALERTS_DISPNEIA,
+    ...SAFETY_ALERTS_ALTERACAO_CONSCIENCIA,
+    ...SAFETY_ALERTS_DEFICIT_NEUROLOGICO,
+    ...SAFETY_ALERTS_SANGRAMENTO,
+    ...SAFETY_ALERTS_CEFALEIA_AGUDA,
   ];
 
   static getAllPresentations(): ClinicalPresentationDef[] {
@@ -260,6 +320,60 @@ export class IDGKnowledgeRegistry {
         reviewer: 'Pendente de revisão clínica independente',
         reviewedAt: '2026-12-20',
         referencesCount: 5,
+      },
+      {
+        id: 'choque',
+        title: 'Módulo 7: Choque / Hipoperfusão tecidual',
+        presentationId: 'choque',
+        version: '1.0.0',
+        reviewer: 'Pendente de revisão clínica independente',
+        reviewedAt: '2026-12-20',
+        referencesCount: new Set(HYPOTHESES_CHOQUE.flatMap((h) => h.clinicalReferences)).size,
+      },
+      {
+        id: 'dispneia',
+        title: 'Módulo 8: Dispneia / Falta de ar',
+        presentationId: 'dispneia',
+        version: '1.0.0',
+        reviewer: 'Pendente de revisão clínica independente',
+        reviewedAt: '2026-12-20',
+        referencesCount: new Set(HYPOTHESES_DISPNEIA.flatMap((h) => h.clinicalReferences)).size,
+      },
+      {
+        id: 'alteracao-consciencia',
+        title: 'Módulo 9: Alteração de consciência / Delirium / Coma',
+        presentationId: 'alteracao_consciencia',
+        version: '1.0.0',
+        reviewer: 'Pendente de revisão clínica independente',
+        reviewedAt: '2026-12-20',
+        referencesCount: new Set(HYPOTHESES_ALTERACAO_CONSCIENCIA.flatMap((h) => h.clinicalReferences)).size,
+      },
+      {
+        id: 'deficit-neurologico',
+        title: 'Módulo 10: Déficit neurológico focal agudo',
+        presentationId: 'deficit_neurologico',
+        version: '1.0.0',
+        reviewer: 'Pendente de revisão clínica independente',
+        reviewedAt: '2026-12-20',
+        referencesCount: new Set(HYPOTHESES_DEFICIT_NEUROLOGICO.flatMap((h) => h.clinicalReferences)).size,
+      },
+      {
+        id: 'sangramento',
+        title: 'Módulo 11: Sangramento agudo',
+        presentationId: 'sangramento',
+        version: '1.0.0',
+        reviewer: 'Pendente de revisão clínica independente',
+        reviewedAt: '2026-12-20',
+        referencesCount: new Set(HYPOTHESES_SANGRAMENTO.flatMap((h) => h.clinicalReferences)).size,
+      },
+      {
+        id: 'cefaleia-aguda',
+        title: 'Módulo 12: Cefaleia aguda / Trovoada',
+        presentationId: 'cefaleia_aguda',
+        version: '1.0.0',
+        reviewer: 'Pendente de revisão clínica independente',
+        reviewedAt: '2026-12-20',
+        referencesCount: new Set(HYPOTHESES_CEFALEIA_AGUDA.flatMap((h) => h.clinicalReferences)).size,
       },
     ];
   }

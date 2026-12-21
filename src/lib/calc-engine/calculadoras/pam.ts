@@ -1,4 +1,5 @@
 import type { Calculadora, ContextoPaciente, ResultadoCalculadora } from '../types';
+import { isPositiveClinicalNumber, isNonNegativeClinicalNumber } from '../../clinical-fields/contracts';
 
 export const pam: Calculadora = {
   id: 'pam',
@@ -58,8 +59,8 @@ export const pam: Calculadora = {
   ultimaRevisao: '2026-11-14',
   validar: (dados) => {
     const erros: string[] = [];
-    if (typeof dados.pas !== 'number' || dados.pas <= 0) erros.push('PAS deve ser maior que zero.');
-    if (typeof dados.pad !== 'number' || dados.pad < 0) erros.push('PAD não pode ser negativa.');
+    if (!isPositiveClinicalNumber(dados.pas)) erros.push('PAS deve ser maior que zero.');
+    if (!isNonNegativeClinicalNumber(dados.pad)) erros.push('PAD não pode ser negativa.');
     if (typeof dados.pas === 'number' && typeof dados.pad === 'number' && dados.pas <= dados.pad) {
       erros.push('PAS deve ser maior que a PAD.');
     }

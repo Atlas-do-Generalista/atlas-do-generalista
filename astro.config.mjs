@@ -15,6 +15,9 @@ export default defineConfig({
 
     starlight({
       title: 'Atlas do Generalista: Manual Aberto de Medicina para o Generalista',
+      locales: {
+        root: { label: 'Português (Brasil)', lang: 'pt-BR' },
+      },
       customCss: ['./src/assets/custom.css'],
 
       components: {
@@ -35,6 +38,29 @@ export default defineConfig({
             name: 'citation_language',
             content: 'pt-BR',
           },
+        },
+        {
+          // Tabelas largas viram regiões roláveis; torná-las focáveis permite
+          // rolagem por teclado (axe: scrollable-region-focusable).
+          tag: 'script',
+          content: `document.addEventListener('DOMContentLoaded', () => {
+  const syncTable = (table) => {
+    if (table.scrollWidth > table.clientWidth) table.setAttribute('tabindex', '0');
+    else table.removeAttribute('tabindex');
+  };
+  const observer = new ResizeObserver((entries) => entries.forEach((entry) => syncTable(entry.target)));
+  for (const region of document.querySelectorAll('table, pre.mermaid')) {
+    syncTable(region);
+    observer.observe(region);
+  }
+  // Checkboxes de listas de tarefas (gerados pelo Mermaid) são desabilitados e
+  // precisam de nome acessível derivado do texto do item.
+  for (const input of document.querySelectorAll('.task-list-item input[type="checkbox"]')) {
+    if (!input.getAttribute('aria-label')) {
+      input.setAttribute('aria-label', input.closest('li')?.textContent?.trim() || 'Item de lista de tarefas');
+    }
+  }
+});`,
         },
       ],
 

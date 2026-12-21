@@ -337,6 +337,15 @@ export const QUESTIONS_PALPITACOES: DiagnosticQuestionDef[] = [
     priority: 'critica',
   },
   {
+    id: 'q_ecg_taquicardia_estreita',
+    text: 'O ECG durante o episódio mostrou taquicardia regular de QRS estreito?',
+    targetFindingId: 'ecg_taquicardia_regular_estreita',
+    clinicalUtility: 'Favorece taquicardia supraventricular; não exclui outras causas.',
+    discriminatesBetween: ['taquicardia_supraventricular_paroxistica', 'fibrilacao_atrial_alta_resposta'],
+    category: 'exame_fisico',
+    priority: 'alta',
+  },
+  {
     id: 'q_ritmo_irregular',
     text: 'O pulso ou o ECG é irregularmente irregular, sem onda P organizada?',
     targetFindingId: 'ritmo_irregularmente_irregular',
