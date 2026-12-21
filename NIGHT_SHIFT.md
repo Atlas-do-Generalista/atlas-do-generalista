@@ -114,6 +114,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | NS-M14 | E | Aviso técnico na exportação psiquiátrica | P3 | **pending** | — |
 | NS-M15 | D | Revisão clínica independente de módulos `pendente_revisao` | P1 | **blocked** | revisor humano |
 | NS-M16 | D | Resolver referências órfãs dos módulos legados (NS-007) | P2 | **resolved** | achados órfãos: 49 → 0; referências de pergunta/exame: 68 → 0 |
+| NS-M18 | A | Detecção de contradições nos achados de entrada | P2 | **resolved** | pares mutuamente exclusivos sinalizados no SOAP (informativo, não altera probabilidades); lista clínica `pendente_revisao` |
 | NS-M17 | B | Completar hipóteses perigosas das apresentações legadas (NS-009) | P2 | **resolved** | teste de integridade global |
 
 ## 6. Arquivos afetados neste ciclo
@@ -138,7 +139,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | Momento | Arquivos | Testes | Build |
 |---|---|---|---|
 | Inicial (origin/main) | 50 | 523 | OK |
-| Checkpoint atual | 90 | **1187** | OK (17 páginas) |
+| Checkpoint atual | 91 | **1196** | OK (17 páginas) |
 
 Verificação em navegador real (Chromium do app, 320×498): axe-core sem violações em 9 páginas do motor nos dois temas; 8 páginas do motor × 2 temas sem violações de contraste WCAG AA após corrigir o override invertido de `--sl-color-gray-1` e o botão de histórico da psiquiatria. A interação do IDG também foi exercitada ponta a ponta (seleção de apresentação → perguntas → reordenação de hipóteses) sem erros de console. O motor de calculadoras foi verificado no navegador: IMC 70 kg / 175 cm → 22,90 kg/m²; peso 0 remove o resultado inválido e exibe a faixa permitida, sem erros de console. Na psiquiatria, PHQ-9 todo em 3 → 27/27 grave, com alerta explícito do item 9 (risco de suicídio) e sem erros de console. O redirecionamento de `quadro-especifico` foi confirmado no navegador. Também foi confirmado no navegador que um único achado de instabilidade em Sangramento dispara o alerta "Choque hemorrágico" com conduta imediata e sem erros de console (valida o `triggerMode: any`). O leitor de ECG foi verificado contra cálculo independente: R-R 4 → 75 bpm; QRS em 10 s 12 → 72 bpm; PR 4 → 160 ms; QRS 2 → 80 ms; QT 400 ms com RR 800 ms → QTc 447 ms, sem erros de console.
 

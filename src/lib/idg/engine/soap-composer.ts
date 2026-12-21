@@ -8,6 +8,7 @@ import type {
   DiagnosticTestDef,
 } from '../types';
 import { normalizeFindingStatus } from '../types';
+import { detectContradictions } from './contradictions';
 
 export function composeSOAPSummary(
   state: IDGState,
@@ -284,6 +285,8 @@ export function composeSOAPSummary(
     if (general.lactato == null && !state.testResults.lactato) criticalGaps.push('lactato sérico, se indicado pelo contexto');
   }
 
+  const contradictions = detectContradictions(findings).map((item) => item.message);
+
   // 4. P — Plano / Conduta: deriva de alertas e exames realmente cadastrados.
   const planImmediate = alerts.map((alert) => {
     const firstAction = alert.immediateActionRequired.split(/[.;]/)[0].trim();
@@ -331,7 +334,8 @@ ${priorityDifferentials.map((d, idx) => `${idx + 1}. **${d.name}** — ${d.oneLi
 ${unruledOutDangerous.length > 0 ? unruledOutDangerous.map((d) => `- **${d.name}** — ${d.whatIsMissingToExclude}`).join('\n') : '- Nenhuma outra hipótese grave pendente fora dos diferenciais prioritários.'}
 
 *Grau de incerteza:* **${uncertaintyDegree}** (${uncertaintyReason})  
-*Lacunas críticas:* ${criticalGaps.length > 0 ? criticalGaps.join(', ') : 'Nenhuma lacuna crítica pendente'}.
+*Lacunas críticas:* ${criticalGaps.length > 0 ? criticalGaps.join(', ') : 'Nenhuma lacuna crítica pendente'}.  
+*Dados contraditórios:* ${contradictions.length > 0 ? contradictions.join('; ') : 'Nenhum par contraditório identificado'}.
 
 **P — Plano / Conduta** *(Sugestões da IDG — confirme antes de executar)*  
 ${planLines}
@@ -352,6 +356,7 @@ ${planLines}
       unruledOutDangerous,
       uncertaintyDegree,
       criticalGaps,
+      contradictions,
     },
     plan: {
       immediate: planImmediate,
