@@ -131,7 +131,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | Momento | Arquivos | Testes | Build |
 |---|---|---|---|
 | Inicial (origin/main) | 50 | 523 | OK |
-| Checkpoint atual | 88 | **1156** | OK (17 páginas) |
+| Checkpoint atual | 88 | **1171** | OK (17 páginas) |
 
 Executados: `npm test`, `npm run build`, `npm run smoke` (18 HTML verificados), `npx vitest run` por suíte e a suíte Python da infraestrutura Night Shift (`python3 -m unittest`, 71 testes).
 

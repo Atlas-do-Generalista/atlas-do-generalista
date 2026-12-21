@@ -128,4 +128,34 @@ describe('Oráculos bioquímicos', () => {
     const baixo = find('anion-gap').calcular({ sodio: 130, cloro: 110, hco3: 14 }); // 6
     expect(baixo.nivelGravidade).toBe('atencao');
   });
+
+  it.each([
+    [{ sodio: 140, glicemia: 90 }, 'normal'], // 285
+    [{ sodio: 150, glicemia: 90 }, 'atencao'], // 305
+    [{ sodio: 165, glicemia: 360 }, 'critico'], // 350
+    [{ sodio: 120, glicemia: 90 }, 'atencao'], // 245
+  ])('faixa da osmolaridade efetiva %o → %s', (dados, gravidade) => {
+    expect(find('osmolaridade-efetiva').calcular(dados).nivelGravidade).toBe(gravidade);
+  });
+
+  it.each([
+    [{ sodio: 140, glicemia: 90, ureia: 30 }, 'normal'], // 290
+    [{ sodio: 150, glicemia: 90, ureia: 30 }, 'atencao'], // 310
+    [{ sodio: 165, glicemia: 360, ureia: 60 }, 'critico'], // 360
+    [{ sodio: 120, glicemia: 90, ureia: 30 }, 'critico'], // 250
+    [{ sodio: 130, glicemia: 90, ureia: 30 }, 'atencao'], // 270
+  ])('faixa da osmolaridade plasmática %o → %s', (dados, gravidade) => {
+    expect(find('osmolaridade-plasmatica').calcular(dados).nivelGravidade).toBe(gravidade);
+  });
+
+  it.each([
+    [{ sodio: 140, glicemia: 100 }, 'normal'],
+    [{ sodio: 124, glicemia: 100 }, 'critico'],
+    [{ sodio: 128, glicemia: 100 }, 'alerta'],
+    [{ sodio: 133, glicemia: 100 }, 'atencao'],
+    [{ sodio: 150, glicemia: 100 }, 'alerta'],
+    [{ sodio: 157, glicemia: 100 }, 'critico'],
+  ])('faixa do sódio corrigido %o → %s', (dados, gravidade) => {
+    expect(find('sodio-corrigido-glicemia').calcular(dados).nivelGravidade).toBe(gravidade);
+  });
 });
