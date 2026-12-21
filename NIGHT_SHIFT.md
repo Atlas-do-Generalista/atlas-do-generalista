@@ -89,6 +89,10 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | NS-025 | P2 | Módulos IDG citavam 5 evidências inexistentes no registro de governança (`acls-2020`, `esc-syncope-2018`, `esc-va-2022`, `esc-svt-2019`, `esc-af-2020`) | **resolved** | registros adicionados com DOI e teste de integridade das citações |
 | NS-026 | P2 | Idade gestacional usava a data UTC: no Brasil (UTC−3) à noite aparecia 1 dia adiantada | **resolved** | `todayUTC()` passa a usar a data local do usuário; verificado no navegador (DUM 01/06/2026: 29s0d → 28s6d) |
 | NS-027 | P2 | Botões de resposta do IDG indicavam seleção apenas por cor (WCAG 1.4.1/4.1.2) | **resolved** | `aria-pressed` adicionado; confirmado na árvore de acessibilidade do navegador |
+| NS-028 | P2 | axe: checkboxes de listas de tarefas do Mermaid sem rótulo acessível em capítulos (`label`, critical) | **pending** | gerado pelo Mermaid a partir do markdown; exige ajuste editorial/configuração |
+| NS-029 | P2 | axe: tabelas em região rolável sem foco de teclado em capítulos (`scrollable-region-focusable`, serious) | **pending** | requer wrapper com `tabindex=0` |
+| NS-030 | P2 | axe: contraste insuficiente em rótulos de arestas do Mermaid em capítulos (`color-contrast`, serious) | **pending** | exige tema Mermaid com contraste verificado |
+| NS-031 | P3 | axe: cabeçalho de tabela vazio em capítulo (`empty-table-header`, minor) | **pending** | correção editorial no markdown |
 
 ## 5. Missões
 
