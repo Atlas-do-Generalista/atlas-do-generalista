@@ -199,4 +199,26 @@ describe('Oráculos de escores clínicos', () => {
     const noLimite = find('meld-3').calcular({ ...base, creatinina: 3, sodio: 125, albumina: 3.5 });
     expect(limitado.valor).toBeCloseTo(noLimite.valor, 5);
   });
+
+  // KDIGO 2024: G1 >=90, G2 60-89, G3a 45-59, G3b 30-44, G4 15-29, G5 <15.
+  function estagioKdigo(egfr: number): string {
+    if (egfr >= 90) return 'G1';
+    if (egfr >= 60) return 'G2';
+    if (egfr >= 45) return 'G3a';
+    if (egfr >= 30) return 'G3b';
+    if (egfr >= 15) return 'G4';
+    return 'G5';
+  }
+
+  it.each([
+    [0.5, 30, true],
+    [0.9, 60, false],
+    [1.2, 70, true],
+    [3.0, 75, true],
+    [6.0, 80, false],
+  ])('CKD-EPI classifica estágio KDIGO (Cr %s, idade %s, feminino=%s)', (creatinina, idade, feminino) => {
+    const resultado = find('ckd-epi-2021').calcular({ creatinina, idade, sexo: feminino ? 'feminino' : 'masculino' });
+    const esperado = estagioKdigo(ckdEpi2021(creatinina, idade, feminino));
+    expect(resultado.resumo).toContain(esperado);
+  });
 });
