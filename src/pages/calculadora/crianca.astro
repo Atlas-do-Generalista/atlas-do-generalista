@@ -12,7 +12,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     tableOfContents: false,
   }}
 >
-  <main class="child-page">
+  <div class="child-page">
     <nav class="top-nav" aria-label="Navegação">
       <a class="back-link" href={`${base}/calculadora/`}>← Voltar ao Motor de Decisão Clínica</a>
       <button type="reset" form="child-form" class="btn-clear">Limpar formulário</button>
@@ -367,7 +367,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <a href="https://www.rch.org.au/clinicalguide/guideline_index/Dehydration/" target="_blank" rel="noreferrer">RCH — avaliação clínica da desidratação</a>
       <a href="https://www.rch.org.au/clinicalguide/guideline_index/Intravenous_fluids/" target="_blank" rel="noreferrer">RCH — fluidos intravenosos e limites de aplicação</a>
     </footer>
-  </main>
+  </div>
 </StarlightPage>
 
 <script>

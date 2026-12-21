@@ -73,6 +73,7 @@
 | NS-020 | P2 | 9 calculadoras aceitavam NaN/Infinity na validação (`typeof number` + comparação) | **resolved** | migradas para `isValid/isPositive/isNonNegativeClinicalNumber`; `validacao-calculadoras.test.ts` |
 | NS-021 | P2 | Documento HTML declarava `lang="en"` em site em português | **resolved** | `locales.root.lang: 'pt-BR'` no Starlight; smoke test verifica o atributo |
 | NS-022 | P4 | Hierarquia de títulos: 2 `<h1>` nas páginas do motor (título Starlight + hero) e capítulos com vários `<h1>` | **pending** | revisão editorial de conteúdo; não é falha WCAG automática |
+| NS-023 | P2 | Páginas do motor aninhavam um segundo `<main>` dentro do `<main>` do Starlight | **resolved** | containers convertidos para `<div>`; smoke exige exatamente 1 `<main>` |
 
 ## 5. Missões
 

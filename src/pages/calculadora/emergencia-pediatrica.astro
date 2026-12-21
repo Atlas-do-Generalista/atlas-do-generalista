@@ -11,7 +11,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     tableOfContents: false,
   }}
 >
-  <main class="emergency-page">
+  <div class="emergency-page">
     <nav class="top-nav" aria-label="Navegação">
       <a href={base + '/calculadora/'}>← Voltar ao Motor de Decisão Clínica</a>
       <a href={base + '/calculadora/crianca/'}>Avaliação pediátrica geral</a>
@@ -72,7 +72,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <h2>3. Resultado de apoio</h2>
       <div id="result" aria-live="polite">Informe a idade para iniciar a avaliação.</div>
     </section>
-  </main>
+  </div>
 </StarlightPage>
 
 <style>

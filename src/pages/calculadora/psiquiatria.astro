@@ -18,7 +18,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     tableOfContents: false,
   }}
 >
-  <main class="psychiatry-page">
+  <div class="psychiatry-page">
     <div class="topbar">
       <a class="back-link" href={base + '/calculadora/'}>← Voltar ao Motor de Decisão Clínica</a>
       <span class="privacy-note"><span class="privacy-dot"></span> Processamento local · sem envio de dados clínicos</span>
@@ -502,7 +502,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       ))}
       <p><em>{PHQ9_INSTRUMENTO.limitacoes.join(' ')}</em></p>
     </footer>
-  </main>
+  </div>
 </StarlightPage>
 
 <script>
