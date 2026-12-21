@@ -8,8 +8,11 @@ export function evaluateIntegratedScores(
   axis1: EvaluatedHypothesis[],
   axis2: EvaluatedHypothesis[],
 ): ScoreAdapterResult[] {
+  // importedPatientContext é validado/sanitizado pelo Patient State antes de
+  // chegar aqui; o contrato em runtime é ContextoPaciente (Record<string, unknown>
+  // no tipo do estado).
   const patientContext: ContextoPaciente = {
-    ...state.importedPatientContext,
+    ...(state.importedPatientContext as ContextoPaciente),
   };
 
   // Achados qualitativos não são convertidos em valores numéricos fictícios.

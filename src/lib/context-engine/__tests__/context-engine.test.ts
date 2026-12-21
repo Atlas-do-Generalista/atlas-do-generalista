@@ -1,3 +1,4 @@
+import type { MetadadoCampoClinico } from '../../calc-engine/types';
 import { describe, it, expect } from 'vitest';
 import { avaliarContextoClinico } from '../index';
 import { createEmptyPatientSession } from '../../patient-state/validator';
@@ -22,13 +23,13 @@ function evaluatedGeneral(data: Record<string, unknown>, overrides: Record<strin
       Object.entries(data).map(([campo, valor]) => [
         campo,
         {
-          valor,
+          valor: valor as never,
           unidadeCanonica: UNIDADES_CANONICAS[campo],
           origem: 'manual',
           estado: 'avaliado',
           timestamp,
           ...overrides[campo],
-        },
+        } as MetadadoCampoClinico,
       ]),
     ),
   };

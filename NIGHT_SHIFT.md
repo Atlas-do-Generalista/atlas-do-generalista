@@ -87,6 +87,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | NS-023 | P2 | Páginas do motor aninhavam um segundo `<main>` dentro do `<main>` do Starlight | **resolved** | containers convertidos para `<div>`; smoke exige exatamente 1 `<main>` |
 | NS-024 | P3 | Teste da infraestrutura Night Shift chamava o executável `python` (inexistente em ambientes só com `python3`) | **resolved** | usa `sys.executable`; suíte Python da infra: 71 testes OK |
 | NS-025 | P2 | Módulos IDG citavam 5 evidências inexistentes no registro de governança (`acls-2020`, `esc-syncope-2018`, `esc-va-2022`, `esc-svt-2019`, `esc-af-2020`) | **resolved** | registros adicionados com DOI e teste de integridade das citações |
+| NS-032 | P1 | `tsc` reportava 33 erros de tipo (7 em produção: comparação número/string no APACHE II, status inexistente em next-steps, contrato de `importedPatientContext`, propriedade inválida em pergunta, `recordedAt` possivelmente indefinido, tipagem do diff da linha do tempo) | **resolved** | `npm run typecheck` (tsconfig.check.json) agora em 0 erros; integração no CI aguarda aprovação humana (AA-005) |
 | NS-026 | P2 | Idade gestacional usava a data UTC: no Brasil (UTC−3) à noite aparecia 1 dia adiantada | **resolved** | `todayUTC()` passa a usar a data local do usuário; verificado no navegador (DUM 01/06/2026: 29s0d → 28s6d) |
 | NS-027 | P2 | Botões de resposta do IDG indicavam seleção apenas por cor (WCAG 1.4.1/4.1.2) | **resolved** | `aria-pressed` adicionado; confirmado na árvore de acessibilidade do navegador |
 | NS-028 | P2 | axe: checkboxes de listas de tarefas do Mermaid sem rótulo acessível em capítulos (`label`, critical) | **resolved** | script de aprimoramento copia o texto do item para `aria-label`; axe limpo no capítulo |
@@ -115,6 +116,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | NS-M15 | D | Revisão clínica independente de módulos `pendente_revisao` | P1 | **blocked** | revisor humano |
 | NS-M16 | D | Resolver referências órfãs dos módulos legados (NS-007) | P2 | **resolved** | achados órfãos: 49 → 0; referências de pergunta/exame: 68 → 0 |
 | NS-M18 | A | Detecção de contradições nos achados de entrada | P2 | **resolved** | pares mutuamente exclusivos sinalizados no SOAP (informativo, não altera probabilidades); lista clínica `pendente_revisao` |
+| NS-M19 | D | Script de typecheck | P1 | **resolved** | `npm run typecheck` limpo; CI depende de aprovação humana (AA-005) |
 | NS-M17 | B | Completar hipóteses perigosas das apresentações legadas (NS-009) | P2 | **resolved** | teste de integridade global |
 
 ## 6. Arquivos afetados neste ciclo

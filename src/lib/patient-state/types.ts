@@ -156,7 +156,7 @@ export interface ClinicalTimelineRecord {
 
 export type NewClinicalTimelineRecord = Omit<
   ClinicalTimelineRecord,
-  'id' | 'status' | 'supersedesId' | 'removedAt' | 'removalReason'
+  'id' | 'status' | 'supersedesId' | 'removedAt' | 'removalReason' | 'recordedAt'
 > & { recordedAt?: string };
 
 export interface PatientSessionState {
@@ -165,7 +165,7 @@ export interface PatientSessionState {
   createdAt: string;
   updatedAt: string;
   /** Dados clínicos gerais do paciente (compatíveis com ContextoPaciente) */
-  general: Record<string, unknown>;
+  general: Record<string, unknown> & { _meta?: RegistroMetadadosClinicos };
   /** Dados específicos obstétricos / pré-natal */
   obstetric: DadosObstetricos;
   /** Dados do contexto pediátrico e puericultura */

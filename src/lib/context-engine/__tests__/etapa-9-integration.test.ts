@@ -53,7 +53,8 @@ describe('Etapa 9 — Integração Clínica Ponta a Ponta', () => {
       presentations: ['dor_toracica'],
       findings: { dor_toracica: 'present', sudorese: 'not_assessed' },
       testResults: {},
-      clinicalContext: {},
+      freeTextDescription: '',
+      userInitialHypotheses: [],
       importedPatientContext,
       importedPatientContextMetadata,
     };

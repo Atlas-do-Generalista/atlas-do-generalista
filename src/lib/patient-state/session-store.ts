@@ -290,7 +290,7 @@ export function reviseClinicalTimelineRecord(
     provenance: patch.provenance ?? previous.provenance,
     metadata: patch.metadata ?? previous.metadata,
     clinicalAt: patch.clinicalAt ?? previous.clinicalAt,
-    recordedAt: patch.recordedAt,
+    recordedAt: patch.recordedAt ?? new Date().toISOString(),
     data: patch.data ?? previous.data,
     }),
     supersedesId: previous.id,

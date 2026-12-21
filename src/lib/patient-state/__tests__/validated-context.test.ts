@@ -6,7 +6,7 @@ import type { PatientSessionState } from '../types';
 const T0 = '2026-12-20T10:00:00.000Z';
 const T1 = '2026-12-20T11:00:00.000Z';
 
-function meta(valor: unknown, overrides: Partial<MetadadoCampoClinico> = {}): MetadadoCampoClinico {
+function meta(valor: MetadadoCampoClinico['valor'], overrides: Partial<MetadadoCampoClinico> = {}): MetadadoCampoClinico {
   return { valor, origem: 'manual', estado: 'avaliado', timestamp: T0, ...overrides };
 }
 
@@ -29,7 +29,7 @@ describe('getValidatedGeneralContext', () => {
     ['valor NaN', { peso: Number.NaN, _meta: { peso: meta(Number.NaN) } }],
     ['string vazia', { peso: '   ', _meta: { peso: meta('   ') } }],
     ['valor nulo', { peso: null, _meta: { peso: meta(null) } }],
-    ['objeto como valor', { peso: { x: 1 }, _meta: { peso: meta({ x: 1 }) } }],
+    ['objeto como valor', { peso: { x: 1 }, _meta: { peso: meta({ x: 1 } as never) } }],
     ['unidade canônica divergente', { peso: 70, _meta: { peso: meta(70, { unidadeCanonica: 'cm' }) } }],
   ])('exclui campo inválido: %s', (_caso, general) => {
     expect(contexto(general as Record<string, unknown>).data).toEqual({});

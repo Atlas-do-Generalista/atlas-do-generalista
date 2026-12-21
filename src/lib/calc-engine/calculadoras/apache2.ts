@@ -4,7 +4,7 @@ import type {
   DetalheCalculo,
   ResultadoCalculadora,
 } from '../types';
-import { isPositiveClinicalNumber, isNonNegativeClinicalNumber } from '../../clinical-fields/contracts';
+import { isAbsentClinicalValue, isPositiveClinicalNumber, isNonNegativeClinicalNumber } from '../../clinical-fields/contracts';
 
 /**
  * Temperatura corporal (°C) no APACHE II (Knaus et al., 1985, Tabela 1).
@@ -214,8 +214,8 @@ export const apache2: Calculadora = {
     );
 
     // Knaus 1985: exige pH arterial; se ausente, aceita HCO3 venoso
-    const temPh = dados.ph !== null && dados.ph !== undefined && dados.ph !== '';
-    const temHco3 = dados.hco3 !== null && dados.hco3 !== undefined && dados.hco3 !== '';
+    const temPh = !isAbsentClinicalValue(dados.ph);
+    const temHco3 = !isAbsentClinicalValue(dados.hco3);
     if (!temPh && !temHco3) {
       faltando.push('ph ou hco3');
     }

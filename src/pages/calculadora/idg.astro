@@ -1007,6 +1007,9 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations().map((presentati
           ${soap.assessment.criticalGaps.length
             ? `<p><strong>Lacunas relevantes:</strong> ${escapeHtml(soap.assessment.criticalGaps.join('; '))}</p>`
             : ''}
+          ${soap.assessment.contradictions.length
+            ? `<div class="soap-axis-subblock soap-contradiction-subblock"><strong>Dados contraditórios (revise antes de concluir):</strong><ul>${soap.assessment.contradictions.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul></div>`
+            : ''}
         </div>
       </div>
 
@@ -1883,6 +1886,13 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations().map((presentati
     margin-top: 8px;
     padding-top: 6px;
     border-top: 1px dashed var(--sl-color-gray-6);
+  }
+  .soap-contradiction-subblock {
+    background: var(--atlas-warning-soft);
+    border-left: 3px solid var(--atlas-warning);
+    border-radius: 4px;
+    padding: 6px 8px;
+    margin-top: 6px;
   }
   .soap-critical-subblock {
     background: color-mix(in srgb, var(--atlas-critical) 8%, transparent);

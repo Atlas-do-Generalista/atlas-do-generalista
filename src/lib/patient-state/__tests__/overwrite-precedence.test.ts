@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { canOverwriteClinicalField } from '../session-store';
 import type { MetadadoCampoClinico, OrigemDadoClinico } from '../../calc-engine/types';
 
-function meta(origem: OrigemDadoClinico, timestamp: string, valor: unknown = 1): MetadadoCampoClinico {
+function meta(origem: OrigemDadoClinico, timestamp: string, valor: MetadadoCampoClinico['valor'] = 1): MetadadoCampoClinico {
   return { valor, origem, estado: 'avaliado', timestamp };
 }
 

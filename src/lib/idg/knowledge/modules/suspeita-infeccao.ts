@@ -471,7 +471,6 @@ export const QUESTIONS_SUSPEITA_INFECCAO: DiagnosticQuestionDef[] = [
     id: 'q_lactato_estavel',
     text: 'Lactato normal e sinais vitais plenamente estáveis?',
     targetFindingId: 'lactato_normal_ssvv_plenamente_estaveis',
-    expectedState: 'presente',
     clinicalUtility: 'Reduz a probabilidade de choque, sem excluir sepse.',
     discriminatesBetween: ['sepse_choque_septico'],
     category: 'exame_fisico',

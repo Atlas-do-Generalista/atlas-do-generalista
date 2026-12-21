@@ -10,7 +10,9 @@ function createBaseIDGState(overrides: Partial<IDGState> = {}): IDGState {
     presentations: [],
     findings: {},
     testResults: {},
-    clinicalContext: {},
+    freeTextDescription: '',
+    userInitialHypotheses: [],
+    importedPatientContext: {},
     ...overrides,
   };
 }
