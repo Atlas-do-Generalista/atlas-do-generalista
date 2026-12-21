@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { IDGKnowledgeRegistry } from '../knowledge/registry';
+import { ICONS } from '../../icons';
 
 /**
  * Integridade das referências literais no código do motor.
@@ -57,5 +58,13 @@ describe('Referências literais do motor IDG', () => {
     for (const modulo of IDGKnowledgeRegistry.getModulesMetadata()) {
       expect(ids.has(modulo.presentationId as never), modulo.id).toBe(true);
     }
+  });
+
+  it('todo ícone declarado nas apresentações existe no catálogo de ícones', () => {
+    const disponiveis = new Set(Object.keys(ICONS));
+    const ausentes = IDGKnowledgeRegistry.getAllPresentations()
+      .map((presentation) => presentation.icon)
+      .filter((icon) => !disponiveis.has(icon));
+    expect(ausentes).toEqual([]);
   });
 });
