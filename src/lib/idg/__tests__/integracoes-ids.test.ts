@@ -67,4 +67,12 @@ describe('Referências literais do motor IDG', () => {
       .filter((icon) => !disponiveis.has(icon));
     expect(ausentes).toEqual([]);
   });
+
+  it('toda apresentação referenciada na síntese cruzada existe no catálogo', () => {
+    const fonte = readFileSync('src/lib/idg/engine/cross-synthesis.ts', 'utf8');
+    const referenciadas = [...fonte.matchAll(/\bhas\('([^']+)'\)/g)].map((m) => m[1]);
+    expect(referenciadas.length).toBeGreaterThan(0);
+    const ids = new Set(IDGKnowledgeRegistry.getAllPresentations().map((p) => p.id));
+    expect([...new Set(referenciadas)].filter((id) => !ids.has(id as never))).toEqual([]);
+  });
 });
