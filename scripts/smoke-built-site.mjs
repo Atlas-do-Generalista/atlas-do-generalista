@@ -62,8 +62,17 @@ for (const page of pages) {
     if (!/\balt=/.test(match[1])) problems.push(`${label}: <img> sem atributo alt`);
   }
 
-  // Controles de formulário renderizados no HTML precisam de nome acessível.
   const semScript = html.replace(/<script[\s\S]*?<\/script>/gi, '');
+
+  // Links precisam de texto ou nome acessível.
+  for (const match of semScript.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+    const texto = match[2].replace(/<[^>]+>/g, '').trim();
+    if (!texto && !/aria-label=|aria-labelledby=|\btitle=/.test(match[1])) {
+      problems.push(`${label}: <a> sem texto acessível`);
+    }
+  }
+
+  // Controles de formulário renderizados no HTML precisam de nome acessível.
   const labelFor = new Set([...semScript.matchAll(/<label[^>]*\bfor="([^"]+)"/g)].map((m) => m[1]));
   for (const match of semScript.matchAll(/<(input|textarea|select)\b([^>]*)>/g)) {
     const attrs = match[2];

@@ -72,6 +72,7 @@
 | NS-019 | P1 | Critérios de elegibilidade não aplicados a SOFA-2, APACHE II, CKD-EPI e Cockcroft-Gault (chaves divergentes do registry) | **resolved** | chaves alinhadas; teste de inventário + cenários pediátrico/adulto/sexo |
 | NS-020 | P2 | 9 calculadoras aceitavam NaN/Infinity na validação (`typeof number` + comparação) | **resolved** | migradas para `isValid/isPositive/isNonNegativeClinicalNumber`; `validacao-calculadoras.test.ts` |
 | NS-021 | P2 | Documento HTML declarava `lang="en"` em site em português | **resolved** | `locales.root.lang: 'pt-BR'` no Starlight; smoke test verifica o atributo |
+| NS-022 | P4 | Hierarquia de títulos: 2 `<h1>` nas páginas do motor (título Starlight + hero) e capítulos com vários `<h1>` | **pending** | revisão editorial de conteúdo; não é falha WCAG automática |
 
 ## 5. Missões
 
