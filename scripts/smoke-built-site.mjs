@@ -64,6 +64,16 @@ for (const page of pages) {
 
   const semScript = html.replace(/<script[\s\S]*?<\/script>/gi, '');
 
+  // Um único landmark principal por página.
+  const mains = (semScript.match(/<main\b/gi) ?? []).length;
+  if (!isRedirect && mains !== 1) problems.push(`${label}: esperado 1 <main>, encontrado(s) ${mains}`);
+
+  // Âncoras internas (#id) precisam de destino no mesmo documento.
+  const idsNoDocumento = new Set(ids);
+  for (const match of semScript.matchAll(/href="#([^"]+)"/g)) {
+    if (!idsNoDocumento.has(match[1])) problems.push(`${label}: âncora quebrada #${match[1]}`);
+  }
+
   // Links precisam de texto ou nome acessível.
   for (const match of semScript.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
     const texto = match[2].replace(/<[^>]+>/g, '').trim();
