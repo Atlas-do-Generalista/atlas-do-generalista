@@ -88,6 +88,7 @@ Os 18 findings (8 high, 10 medium) eram todos de legibilidade/contraste e foram 
 | NS-024 | P3 | Teste da infraestrutura Night Shift chamava o executável `python` (inexistente em ambientes só com `python3`) | **resolved** | usa `sys.executable`; suíte Python da infra: 71 testes OK |
 | NS-025 | P2 | Módulos IDG citavam 5 evidências inexistentes no registro de governança (`acls-2020`, `esc-syncope-2018`, `esc-va-2022`, `esc-svt-2019`, `esc-af-2020`) | **resolved** | registros adicionados com DOI e teste de integridade das citações |
 | NS-026 | P2 | Idade gestacional usava a data UTC: no Brasil (UTC−3) à noite aparecia 1 dia adiantada | **resolved** | `todayUTC()` passa a usar a data local do usuário; verificado no navegador (DUM 01/06/2026: 29s0d → 28s6d) |
+| NS-027 | P2 | Botões de resposta do IDG indicavam seleção apenas por cor (WCAG 1.4.1/4.1.2) | **resolved** | `aria-pressed` adicionado; confirmado na árvore de acessibilidade do navegador |
 
 ## 5. Missões
 

@@ -849,13 +849,13 @@ const presentations = IDGKnowledgeRegistry.getAllPresentations().map((presentati
             </div>
             <small class="question-utility"><strong>Utilidade Clínica:</strong> ${escapeHtml(q.clinicalUtility)}</small>
             <div class="answer-buttons">
-              <button type="button" class="btn-ans btn-ans-pos ${currentVal === 'presente' ? 'ans-active' : ''}" data-fid="${escapeHtml(q.targetFindingId)}" data-val="presente">
+              <button type="button" class="btn-ans btn-ans-pos ${currentVal === 'presente' ? 'ans-active' : ''}" aria-pressed="${currentVal === 'presente'}" data-fid="${escapeHtml(q.targetFindingId)}" data-val="presente">
                 Presente
               </button>
-              <button type="button" class="btn-ans btn-ans-neg ${currentVal === 'ausente' ? 'ans-active' : ''}" data-fid="${escapeHtml(q.targetFindingId)}" data-val="ausente">
+              <button type="button" class="btn-ans btn-ans-neg ${currentVal === 'ausente' ? 'ans-active' : ''}" aria-pressed="${currentVal === 'ausente'}" data-fid="${escapeHtml(q.targetFindingId)}" data-val="ausente">
                 Ausente
               </button>
-              <button type="button" class="btn-ans btn-ans-unk ${currentVal === 'desconhecido' || currentVal === 'nao_avaliado' ? 'ans-active' : ''}" data-fid="${escapeHtml(q.targetFindingId)}" data-val="desconhecido">
+              <button type="button" class="btn-ans btn-ans-unk ${currentVal === 'desconhecido' || currentVal === 'nao_avaliado' ? 'ans-active' : ''}" aria-pressed="${currentVal === 'desconhecido' || currentVal === 'nao_avaliado'}" data-fid="${escapeHtml(q.targetFindingId)}" data-val="desconhecido">
                 ? Desconhecido
               </button>
             </div>
