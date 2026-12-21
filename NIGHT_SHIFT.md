@@ -156,6 +156,7 @@ SOFA-2: testes de propriedade (monotonicidade por domínio) elevam para ~71%; o 
 - Sem testes de acessibilidade dinâmicos.
 - 6 vulnerabilidades moderate em dependências de build.
 - Módulos clínicos aguardando revisão médica humana (NS-005/NS-M15).
+- `astro preview` não pôde ser exercitado neste ambiente: Node 22.23.2, e o Astro exige ≥22.23.4 para o servidor de preview. Build e smoke do `dist/` passaram.
 
 ## 10. Continuidade / prompt de retomada
 
